@@ -934,10 +934,8 @@ void get_time(obssection* section, int ncid, size_t* size, double** time)
     for (i = 0; i < *size; ++i)
         (*time)[i] = (*time)[i] * tunits_multiple + tunits_offset;
 
-    if (timenames[0] != NULL)
-        free(timenames[0]);
-    if (timenames[1] != NULL)
-        free(timenames[1]);
+    free(timenames[0]);
+    free(timenames[1]);
 }
 
 #define NINSTNAMES 6

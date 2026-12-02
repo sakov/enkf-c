@@ -1161,8 +1161,7 @@ void das_update(dasystem* das)
 
                     grid_getsize(g, &mni, &mnj, NULL);
                     for (i = 0; i < das->fieldbufsize; ++i)
-                        if (fieldbuffer[i] != NULL)
-                            free(fieldbuffer[i]);
+                        free(fieldbuffer[i]);
                     if (mnj > 0) {
                         isize = mni;
                         jsize = f->j2 - f->j1 + 1;
@@ -1258,8 +1257,7 @@ void das_update(dasystem* das)
             }                   /* while (1) */
 
             for (i = 0; i < das->fieldbufsize; ++i)
-                if (fieldbuffer[i] != NULL)
-                    free(fieldbuffer[i]);
+                free(fieldbuffer[i]);
             free(fieldstowrite);
             free(fieldbuffer);
         }                       /* if (worker) */
@@ -1408,8 +1406,7 @@ void das_update(dasystem* das)
         }                       /* for gid */
     }
 #endif                          /* USE_MPIQUEUE */
-    if (noise != NULL)
-        free(noise);
+    free(noise);
 
 #if defined(MPI)
     MPI_Barrier(MPI_COMM_WORLD);

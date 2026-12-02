@@ -415,8 +415,7 @@ void das_destroy(dasystem* das)
     free(das->prmfname);
     free(das->ensdir_dynamic);
     for (i = 0; i < das->nstatic; ++i)
-        if (das->ensdir_static[i] != NULL)
-            free(das->ensdir_static[i]);
+        free(das->ensdir_static[i]);
     if (das->nstatic > 0) {
         free(das->ensdir_static);
         free(das->nmem_static);
@@ -425,16 +424,11 @@ void das_destroy(dasystem* das)
     model_destroy(das->m);
 #if defined(ENKF_CALC)
     obs_destroy(das->obs);
-    if (das->S != NULL)
-        free(das->S);
-    if (das->s_f != NULL) {
-        free(das->s_f);
-        free(das->std_f);
-    }
-    if (das->s_a != NULL) {
-        free(das->s_a);
-        free(das->std_a);
-    }
+    free(das->S);
+    free(das->s_f);
+    free(das->std_f);
+    free(das->s_a);
+    free(das->std_a);
 #endif
 #if defined (USE_SHMEM)
     if (das->sm_comm_win_S != MPI_WIN_NULL) {
@@ -445,8 +439,7 @@ void das_destroy(dasystem* das)
         MPI_Win_free(&das->sm_comm_win_St);
         assert(das->sm_comm_win_St == MPI_WIN_NULL);
     }
-    if (das->St != NULL)
-        free(das->St);
+    free(das->St);
 #endif
 #if defined(ENKF_CALC)
     if (das->nregions > 0) {

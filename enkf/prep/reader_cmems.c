@@ -263,11 +263,10 @@ void reader_cmems(char* fname, int fid, obssection* section, grid* g, observatio
             }
             z[0][i] = (j < 4) ? zall[j][i] : NAN;
         }
-        for (i = 0; i < 4; ++i)
-            if (zall[i] != NULL) {
-                free(zall[i]);
-                free(zall_qc[i]);
-            }
+        for (i = 0; i < 4; ++i) {
+            free(zall[i]);
+            free(zall_qc[i]);
+        }
     }
 
     if (strncmp(section->type, "TEM", 3) == 0) {

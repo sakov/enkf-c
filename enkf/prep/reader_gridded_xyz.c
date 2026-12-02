@@ -279,10 +279,8 @@ void reader_gridded_xyz(char* fname, int fid, obssection* section, grid* g, obse
     free(lat);
     free(z);
     free(var);
-    if (npoints != NULL)
-        free(npoints);
-    if (time != NULL)
-        free(time);
+    free(npoints);
+    free(time);
     obsatts_free(&oa);
 }
 

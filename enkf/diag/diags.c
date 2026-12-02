@@ -272,14 +272,10 @@ void das_preassemble(dasystem* das, char rootname[])
         printf(".");
         fflush(stdout);
     }
-    if (vin != NULL)
-        free(vin);
-    if (vout != NULL)
-        free(vout);
-    if (tiles != NULL)
-        free(tiles);
-    if (fids != NULL)
-        free(fids);
+    free(vin);
+    free(vout);
+    free(tiles);
+    free(fids);
 #if defined(MPI)
     MPI_Barrier(MPI_COMM_WORLD);
 #endif

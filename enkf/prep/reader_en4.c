@@ -274,8 +274,7 @@ void reader_en4(char* fname, int fid, obssection* section, grid* g, observations
     free(status);
     free(v);
     free(z);
-    if (qc != NULL)
-        free(qc);
+    free(qc);
     free(type);
   noprofiles:
     if (st_exclude != NULL)

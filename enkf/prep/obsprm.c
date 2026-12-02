@@ -237,8 +237,7 @@ void obsprm_read(char fname[], int* nsection, obssection** sections)
     }
 
     fclose(f);
-    if (buf != NULL)
-        free(buf);
+    free(buf);
 
     /*
      * print summary 
@@ -268,10 +267,8 @@ void obsprm_destroy(int nsection, obssection sections[])
             for (j = 0; j < section->nestds; ++j) {
                 std_entry* std = &section->estds[j];
 
-                if (std->data != NULL)
-                    free(std->data);
-                if (std->varname != NULL)
-                    free(std->varname);
+                free(std->data);
+                free(std->varname);
             }
             free(section->estds);
         }
@@ -283,8 +280,7 @@ void obsprm_destroy(int nsection, obssection sections[])
             free(section->pars);
         }
     }
-    if (sections != NULL)
-        free(sections);
+    free(sections);
 }
 
 /**

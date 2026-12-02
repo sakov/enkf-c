@@ -1779,7 +1779,6 @@ void das_calcpointlogtransforms(dasystem* das)
         }
     }
 
-    if (T != NULL)
-        free(T);
+    free(T);
     free(w);
 }

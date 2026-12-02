@@ -352,15 +352,10 @@ void obsatts_free(obsatts* oa)
         }
         free(oa->addvars);
     }
-    if (oa->std != NULL)
-        free(oa->std);
-    if (oa->estd != NULL)
-        free(oa->estd);
-    if (oa->batch != NULL)
-        free(oa->batch);
-    if (oa->nqcflagvars > 0) {
-        free(oa->qcflagvarnames);
-        free(oa->qcflagmasks);
-        free(oa->qcflag);
-    }
+    free(oa->std);
+    free(oa->estd);
+    free(oa->batch);
+    free(oa->qcflagvarnames);
+    free(oa->qcflagmasks);
+    free(oa->qcflag);
 }

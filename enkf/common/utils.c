@@ -326,22 +326,16 @@ void enkf_finish(void)
 #if defined (USE_SHMEM)
     if (sm_comm != MPI_COMM_NULL)
         MPI_Comm_free(&sm_comm);
-    if (sm_comm_ranks != NULL)
-        free(sm_comm_ranks);
+    free(sm_comm_ranks);
     if (node_comm != MPI_COMM_NULL)
         MPI_Comm_free(&node_comm);
-    if (node_comm_ranks != NULL)
-        free(node_comm_ranks);
+    free(node_comm_ranks);
 #endif
     enkf_printtime("  ");
-    if (enkf_cmd != NULL)
-        free(enkf_cmd);
-    if (enkf_cwd != NULL)
-        free(enkf_cwd);
-    if (enkf_time != NULL)
-        free(enkf_time);
-    if (enkf_analysistime != NULL)
-        free(enkf_analysistime);
+    free(enkf_cmd);
+    free(enkf_cwd);
+    free(enkf_time);
+    free(enkf_analysistime);
     enkf_printf("  finished\n");
     enkf_flush();
 #if defined(MPI)

@@ -203,11 +203,9 @@ void reader_scattered(char* fname, int fid, obssection* section, grid* g, observ
 
     free(lon);
     free(lat);
-    if (z != NULL)
-        free(z);
+    free(z);
     free(var);
-    if (time != NULL)
-        free(time);
+    free(time);
     obsatts_free(&oa);
 }
 

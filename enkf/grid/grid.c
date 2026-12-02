@@ -345,12 +345,9 @@ void grid_destroy(grid* g)
     if (g->aliasid < 0)
         hgrid_destroy(g->hgrid);
 
-    if (g->numlevels != NULL)
-        free(g->numlevels);
-    if (g->depth != NULL)
-        free(g->depth);
-    if (g->nzints > 0)
-        free(g->zints);
+    free(g->numlevels);
+    free(g->depth);
+    free(g->zints);
     free(g);
 }
 

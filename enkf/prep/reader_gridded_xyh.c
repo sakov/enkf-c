@@ -212,10 +212,8 @@ void reader_gridded_xyh(char* fname, int fid, obssection* section, grid* gdst, o
     enkf_printf("        nobs = %zu\n", nobs_read);
 
     free(var);
-    if (npoints != NULL)
-        free(npoints);
-    if (time != NULL)
-        free(time);
+    free(npoints);
+    free(time);
     obsatts_free(&oa);
 }
 

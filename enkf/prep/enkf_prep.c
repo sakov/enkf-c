@@ -450,8 +450,7 @@ int main(int argc, char* argv[])
 
   finalise:
 
-    if (sobs != NULL)
-        obs_destroy(sobs);
+    obs_destroy(sobs);
     obs_destroy(obs);
     model_destroy(m);
     enkfprm_destroy(prm);

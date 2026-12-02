@@ -57,10 +57,8 @@ void plogs_destroy(int nplog, pointlog plogs[])
     for (i = 0; i < nplog; ++i) {
         pointlog* plog = &plogs[i];
 
-        if (plog->gridname != NULL)
-            free(plog->gridname);
-        if (plog->fij != NULL)
-            free(plog->fij);
+        free(plog->gridname);
+        free(plog->fij);
     }
     if (nplog > 0)
         free(plogs);
@@ -342,8 +340,7 @@ void das_createplog(dasystem* das, int plogid, int ploc, int* lobs, double* lcoe
         free(oestd);
         free(ofij0);
         free(ofij1);
-        if (ofij2 != NULL)
-            free(ofij2);
+        free(ofij2);
         free(ofk);
         free(otype);
         free(oinst);
@@ -698,10 +695,8 @@ static void plogs_writeens(dasystem* das, int isanalysis)
 
             free(dst2);
         }
-        if (src != NULL)
-            free(src);
-        if (dst != NULL)
-            free(dst);
+        free(src);
+        free(dst);
         enkf_printf("\n");
         enkf_flush();
     }

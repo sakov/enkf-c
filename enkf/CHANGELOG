@@ -1,26 +1,29 @@
+v2.51.1
+   PS 20261201
+   -- Removed redundant checks "if (p != NULL) free(p)" throughout.
 v2.51.0
-   PS 18112026
+   PS 20261118
    -- Moved handling of parameters ADDVAR and SUBVAR in reader_scattered.c
       and reader_gridded_xy.c to obsatts.c. The associated functionality now
       applies to all generic readers.
 v2.50.3
-   PS 17112026
+   PS 20261117
    -- Fixed a defect in ncu_apply_masks() that failed "make enoi" in
-      examples/1. 
+      examples/1.
 v2.50.3
-   PS 17112026
+   PS 20261117
    -- Factored processing attributes in generic readers to obsatts.c and
       obsatts.h.
 v2.50.2
-   PS 17112026
+   PS 20261117
    -- Consolidated typed read/write attribute handling and 2D slice logic in
       ncutils.c.
 v2.50.1
-   PS 16112026
+   PS 20261116
    -- Collapsed type-specific blocks in ncutils into a single typed raw read.
    -- Cosmetic change in dasystem.c.
 v2.50.0
-   14112026: The code has been audited by Claude. (Thanks to Paul Sandery for
+   20261114: The code has been audited by Claude. (Thanks to Paul Sandery for
       running it.) Although there was no change in funcionality the version is
       advanced from 2.49 to 2.50 due to the sheer number of changes.
 
@@ -142,17 +145,17 @@ v2.50.0
    -- examples/3/stats.prm added; examples/1 hybrid-prep uses hybrid.prm.
    -- Documentation (User Guide, READMEs) updated.
 v2.49.2
-   PS 12112026
+   PS 20261112
    -- Modified das_getmemberfname_async() to use asynchronous ensemble anomalies
       for a static ensemble when available. (While the dynamic ensemble must
       have asynchronous dumps for asynchronous observation data types, for
       static ensembles it now optional.) The idea is to use this option when
       a second (low-res) dynamic ensemble is treated as static.
 v2.49.1
-   PS 12112026
+   PS 20261112
    -- Fixed bug in printf() in enkfprm_print().
 v2.49.0
-   PS 03112026
+   PS 20261103
    -- Enable multiple static ensembles:
       >bin/enkf_prep --describe-prm-format
       <...>
@@ -180,10 +183,10 @@ v2.49.0
    -- Added target "enoi2" to examples/1 as an example of EnOI setting with two
       ensembles.
 v2.48.1
-   PS 02112026
+   PS 20261102
    -- Eliminated field "enssize" from struct enkfprm.
 v2.48.0
-   PS 30102026
+   PS 20261030
       This is a very substantial update ahead of the planned development to
       enable multiple static ensembles. The main change involves eliminating the
       separate codebase for the EnOI mode. Both EnKF and EnOI modes are now just
@@ -194,60 +197,60 @@ v2.48.0
       Also:
    -- Some changes in handling --single-observation option in CALC.
 v2.47.15
-   PS 25102026
+   PS 20261025
    -- Removed MPI_Barrier() when it immediately followed MPI_Win_fence().
 v2.47.14
-   PS 25102026
+   PS 20261025
    -- Changed obs_create_fromsingleob().
 v2.47.13
-   PS 25102026
+   PS 20261025
    -- In ensobs.c added several calls of MPI_Win_fence(). Not sure why they
       were not in place. They might (and expected to) have affected innovation
       statistics for analysed observations.
 v2.47.12
-   PS 23102026
+   PS 20261023
    -- In ncw.c added static char* size_t2str() to fix some error messages with
       variables that were initially declared as int but later became size_t.
    -- In triangulation.c fixed access to fields of triangulation that was
       put into shared memory by nodes with sm_comm_rank != 0.
 v2.47.11
-   PS 30092026
-   -- Modified reader "scattered" to accept observations with "std" and "error_std" variables
-      (or specified corresponding variables) set to NaN if all values of the variable are NaNs.
-      (Ignore these variables in that case.)
+   PS 20260930
+   -- Modified reader "scattered" to accept observations with "std" and
+      "error_std" variables (or specified corresponding variables) set to NaN if
+      all values of the variable are NaNs. (Ignore these variables in that case.)
 v2.47.10
-   PS 22092026
+   PS 20260922
    -- Added global attribute "analysis time" to outputs. Set as specified in the
       main parameter file.
 v2.47.9
-   PS 18092026
+   PS 20260918
    -- Rewrote section 1.3.4 "Ensemble reduction" of the User Guide, edited
       section 1.6 "EnKF/EnOI hybrid. Thanks to Michael Haythorpe for spotting a
       discrepancy in the earlier version.
 v2.47.8
-   PS 17092026
+   PS 20260917
    -- A couple of edits in section 1.7 (EnKF/EnOI hybrid) of the User Guide,
       including correction of a typo in (1.55).
 v2.47.7
-   PS 16092026
+   PS 20260916
    -- Modified README.md and enkf/README.
 v2.47.6
-   PS 25082026
+   PS 20260825
    -- Corrected call to MPI_Gatherv() in pointlog.c that (correctly) triggerred
       errors on some platforms. Thanks to Marina Duran Moro for the report.
 v2.47.5
-   PS 23072026
+   PS 20260723
    -- Renamed arch/make.inc.linux-server-mkl -> arch/make.inc.linux-mkl and
       edited it.
    -- Slightly edited arch/make.inc.linux-desktop-lapack.
    -- Cosmetically modified utils.c and pointlog.c to get rif of warnings
       from icx (but by all means use gcc if possible).
 v2.47.4
-   PS 09072026
+   PS 20260709
    -- A couple of corrections in transforms related attributes in pointlog
       files.
 v2.47.3
-   PS 29062026
+   PS 20260629
    -- Unified "m1" and "m2" dimensions as "m" in pointlog files for mode =
       MODE_ENKF.
    -- Added description of dimensions in pointlog files using variable
@@ -260,15 +263,15 @@ v2.47.3
       pointlog files global attribute "command" written by CALC.
    -- Added target "hybrid" in example 4.
 v2.47.2
-   PS 25062026
+   PS 20260625
    -- Multiple minor changes.
 v2.47.1
-   PS 24062026
+   PS 20260624
    -- Semi-cosmetic changes in alloc2d(), realloc2d(), cast2d(), copy2d(),
       alloc3d(), copy3d() to increase robustness and portability (particularly
       to prevent modern compilers from playing some optimisation tricks).
 v2.47.0
-   PS 24062026
+   PS 20260624
    -- Corrected calculation of partial DFS and SRF (pdfs and psrf) in
       das_calctransforms(). Previously when calculating G = S'(1 + S S')^-1
       the global S was used inside brackets to save an inversion. This often
@@ -278,12 +281,12 @@ v2.47.0
       increased the time for calculating transforms from about 11 minutes to
       13.5 minutes (with overall time for CALC of about 34 minutes).
 v2.46.1
-   PS 18052026
+   PS 20260518
    -- A minor correction of error message in tunits_convert().
    -- Changed file name definitions.h to global.h because the term "definition"
       (along with "declaration") has a specific meaning in C.
 v2.46.0
-   PS 15052026
+   PS 20260515
       Two changes, one concerning options for model output file names for
       for matching binned observations (asynchronous DA), and another for
       increasing the overall rigour to exclude accidental errors in system
@@ -310,34 +313,34 @@ v2.46.0
       calculation, now the entries "ASYNCHRONOUS" must be removed or replaced by
       "ASYNCHRONOUS NO" when calculating persistence.
 v2.45.2
-   PS 05052026
+   PS 20260505
    -- Another minor correction for v2.45.0.
 v2.45.1
-   PS 05052026
+   PS 20260505
    -- Corrected defect in v2.45.0.
 v2.45.0
-   PS 04062026
+   PS 20260604
    -- Moved specification of observation "exclude" regions from obsdata
       parameter file to obstypes parameter file.
 v2.44.0
-   PS 04062026
+   PS 20260604
    -- In prep/obsprm.c and prep/prep_utils.c -- added an option to exclude
       observations of a certain type in a region specified by grid mask. The
       immediate purpose is to run an experiment when all SST obs except those
       from Himawari-9 are excluded in the H9 support region.
    -- A number of cosmetic changes.
 v2.43.14
-   PS 01062026
+   PS 20260601
    -- A bit of cleanup of definitions.
 v2.43.13
-   PS 26052026
+   PS 20260526
    -- Cleaned up workflow in enkf_prep.c.
 v2.43.12
-   PS 22052026
+   PS 20260522
    -- Consolidated calls to creating directory ".enkftmp" in UPDATE. This fixes
       the inconsistency introduced for ENOI mode in v2.43.0.
 v2.43.11
-   PS 20052026
+   PS 20260520
    -- Modified utils.c:find_files() to exit with error if no files are found
       for a template. (The check for existence is supposed to be made outside
       of PREP when generating observation data parameter file.) Please let me
@@ -345,19 +348,19 @@ v2.43.11
    -- A minor modification of enkf_quit() not to report the rank when running
       on a single CPU.
 v2.43.10
-   PS 19052026
+   PS 20260519
    -- Corrected bug in enkfprm.c introduced in v2.34.8.
 v2.43.9
-   PS 19052026
+   PS 20260519
    -- Changed several "=" by "==" in recent assertions.
    -- Removed "-lgfortran" in make.inc.linux-desktop-lapack (no longer needed
       in openSUSE-Tumbleweed)
 v2.43.8
-   PS 14052026
+   PS 20260514
    -- Modified obsprm_read() to permit "=" in observation file names.
    -- Several cosmetic changes.
 v2.43.7
-   PS 08052026
+   PS 20260508
    -- Modified mpiqueue.c. The change is supposed to improve the code
       consistency but has no implications for EnKF-C.
       (It is now possible to cleanly destroy the queue before starting running
@@ -365,31 +368,31 @@ v2.43.7
       creation resulted in a host of MPI errors because of unmatched
       sends/receives.)
 v2.43.6
-   PS 02042026
+   PS 20260402
    -- A few changes in logging regarding shared memory allocations.
 v2.43.5
-   PS 06032026
+   PS 20260306
    -- A minor correction in obsprm.c that allows one to have a PARAMETER entry
       before specifying TYPE. (Note that this may reduce functionality of
       reader "z".)
 v2.43.4
-   PS 10022026
+   PS 20260210
    -- Added chapter 3 "Setting up a DA system" to the User Guide.
 v2.43.3
-   PS 14012026
+   PS 20260114
    -- Cosmetic changes.
 v2.43.2
-   PS 05012026
+   PS 20260105
    -- Cosmetic changes.
 v2.43.1
-   PS 25122025
+   PS 20251225
    -- Added realloc2d() to reduce number of allocations in situations with
       multiple calls to alloc2d().
    -- Replaced calls to alloc2d() by calls to realloc2d() in das_preassemble().
    -- Corrected checks in *alloc*() functions in utils.c (the arguments used to
       be int but are now size_t, while checks were still on <= 0).
 v2.43.0
-   PS 24122025
+   PS 20251224
       A major update, mainly related with introduction of FIELDSPLIT entry.
       Defects are possible and likely due to the scale of changes.
    -- Added entry FIELDSPLIT in the main parameter file. When specified, UPDATE
@@ -420,24 +423,24 @@ v2.43.0
       approach but the previous one does not work on fractional fields.
    -- Writing inflation and spread are now done by the same procedures.
 v2.42.4
-   PS 08122025
+   PS 20251208
    -- Fixed defect in das_getHE() manifested when running CALC in ENOI mode with
       "--skip-bad-forecast-obs" (a recent option introduced in v2.39.7,v2.39.8).
       Thanks to Dan Boettger for the report.
 v2.42.3
-   PS 04122025
+   PS 20251204
    -- In das_writefields_toassemble() corrected the written ensemble size from
       "nmem" to "nmem_dynamic". For hybrid systems this reduces the size of
       written tiles by a substantial factor.
 v2.42.2
-   PS 03122025
+   PS 20251203
    -- Fixed defect in das_assemblemembers() introduced in v2.42.0.
 v2.42.1
-   PS 02122025
+   PS 20251202
    -- Fixed two recently introduced defects in ncutils.c manifested with
       unstructured grids.
 v2.42.0
-   PS 02122025
+   PS 20251202
    -- Removed UPDATE option "--joint-output". Firstly, one should avoid
       modifying restarts because of the associated i/o risks, and secondly,
       in the case of restarts containing multiple updated variables there are
@@ -446,7 +449,7 @@ v2.42.0
       than only over files for a specific variable. For a prototype of OceanMAPS
       v5.0 this reduced the assembly time from 498s to 214s.
 v2.41.0
-   PS 28112025
+   PS 20251128
    -- Added vertical grid type "ZT". Unlike for "Z" grid, where the fractional
       vertical index is assumed to be equal k + 0.5 at the boundary between
       layers k and k + 1 (and, accordingly, the interpolated value at this
@@ -454,42 +457,42 @@ v2.41.0
       index changes linearly with depth between the middle of layer k and the
       middle of layer k + 1.
 v2.40.3
-   PS 14112025
+   PS 20251114
    -- A couple of minor fixes in update.c.
 v2.40.2
-   PS 13112025
+   PS 20251113
    -- Changed name of generic reader "z" to "profile". (The old name still can
       be used.)
 v2.40.1
-   PS 11112025
+   PS 20251111
    -- A bit of cosmetic reshuffling, mainly concerning dasystem.h, and related
       stuff.
 v2.40.0
-   PS 07112025
+   PS 20251107
    -- Added entry MANDATORY for sections in observation data parameter file.
       It is flag for whether a section has to yield observations; 0 by default.
 v2.39.11
-   PS 06112025
+   PS 20251106
    -- Removed option "--allow-logspace-with-static-ens" from PREP. (PREP does
       not read any ensemble data.)
 v2.39.10
-   PS 05112025
+   PS 20251105
    -- Upgraded reader "z" to handle batch data formatted as an array of strings.
    -- Added missing code for handling parameters INSTATTNAME and INSTPREFIX in
       generic readers "gridded_xyz", "gridded_xyh", "gridded_xy".
 v2.39.9
-   PS 28102025
+   PS 20251028
    -- A correction to v2.39.8 in das_getHE() for the case of compiling CALC
       without -DUSE_SHMEM.
    -- In model2obs.c added possible options to error message in case of bad fc
       obs.
 v2.39.8
-   PS 27102025
+   PS 20251027
    -- Continued handling CALC option --skip-bad-forecast-obs: added syncing
       status of bad forecast obs between nodes of shared memory communicator
       via "obs" array.
 v2.39.7
-   PS 27102025
+   PS 20251027
    -- Modified kd_findnodeswithinrange() to return nresults = 0 when
       tree = NULL.
    -- In observations.nc removed two assertions ot->nobs == ot->ngood that
@@ -497,30 +500,30 @@ v2.39.7
    -- For the above case in das_calcinnandspread() added check that obs. status
       is STATUS_OK.
 v2.39.6
-   PS 27102025
+   PS 20251027
    -- Added record number to reports about invalid forecast obs. in model2obs.c.
 v2.39.5
-   PS 24102025
+   PS 20251024
    -- Modified ncu_read3dfield() to handle multi-record data. Updated H
       functions in model2obs.c.
 v2.39.4
-   PS 24102025
+   PS 20251024
    -- Merged model_readfield_multirecord() and model_readfield() into
       model_readfield().
 v2.39.3
-   PS 24102025
+   PS 20251024
    -- Fixed a few minor things for reader "z". This includes specifying
       BATCHNAME for the sake of consistency with other generic readers. By
       default the observation batch ID is set to the profile ID in the file,
       which normally does the job.
 v2.39.2
-   PS 23102025
+   PS 20251023
    -- Elimiated redundant option "--thin-vertically" from the PREP usage.
 v2.39.1
-   PS 22102025
+   PS 20251022
    -- (cosmetic) Changes names of some structures and variables in PREP.
 v2.39.0
-   PS 21102025
+   PS 20251021
    -- Moved specification of location based observation thinning to observation
       data parameter file. The specified thinning type applies to all
       observations from the section it is defined in. The possible types are
@@ -529,10 +532,10 @@ v2.39.0
       (including location) while using observation error from the very first
       observation in the batch.
 v2.38.2
-   PS 20102025
+   PS 20251020
    -- Removed redundant PREP option "--log-all-obs" from usage().
 v2.38.0
-   PS 19102025
+   PS 20251019
    -- Added new parameters to generic readers:
         INSTATTNAME - name of the global attribute for the instrument string;
         INSTPREFIX - prefix that will be added in front of the instrument
@@ -540,38 +543,38 @@ v2.38.0
    -- Moved description of common parameters for generic readers to
       describe_commongenericreaderparams().
 v2.37.8
-   PS 10102025
+   PS 20251010
    -- Fixed defect in ncu_readfield() that affected reading 2D variables.
 v2.37.7
-   PS 05102025
+   PS 20251005
    -- Moved repeated code in das_getmemberfname_async() and
       das_getbgfname_async() to getfname_async().
 v2.37.6
-   PS 01102025
+   PS 20251001
    -- Mirrored development of v2.36.0 for EnOI mode.
 v2.37.5
-   PS 05092025
+   PS 20250905
    -- Completed fixes in v2.37.4.
 v2.37.4
-   PS 05092025
+   PS 20250905
    -- Fixed a defect in ncu_readvardouble() that showed up reading SWOT data
       with gridded_xy reader. Also fixed a similar defect in ncu_readvarfloat().
       Thanks to Paul Sandery for the report.
 v2.37.3
-   PS 05092025
+   PS 20250905
    -- Fixed a very rare bug in interpolate3d_structured() and
       interpolate3d_unstructured(). Thanks to Paul Sandery for the report.
 v2.37.2
-   PS 12082025
+   PS 20250812
    -- Modified thinning in obs_superob() so that the retained observation has
       not only value but also time set to the lot average.
 v2.37.1
-   PS 04072025
+   PS 20250704
    -- Fixed several inconsistencies in read3dfield() in the case of
       unstructured grid.
    -- A few cosmetic changes in error messages in ncutils.c.
 v2.37.0
-   PS 30062025
+   PS 20250630
    -- Renamed diag/enkf_diag.c to diag/ens_diag.c; bin/enkf_diag to
       bin/ens_diag.
    -- In ens_diag.c added option "--describe-prm-format" to parse_commandline().
@@ -580,14 +583,14 @@ v2.37.0
    -- In enkf_prep.c, enkf_calc.c, enkf_update.c, ens_diag.c moved enkf_init()
       after parse_commandline().
 v2.36.2
-   PS 17062025
+   PS 20250617
    -- Fixed a defect in calc_transforms() that activated in the case nobs = 0.
 v2.36.1
-   PS 17062025
+   PS 20250617
    -- Corrected call to distribute_iterations() at l.1075 in transforms.c
       for the case with no -DUSE_MPIQUEUE.
 v2.36.0
-   PS 01062025
+   PS 20250601
    -- Made it possible get forecast obs. from model dumps with multiple records.
       The dumps should be either with single record or with multiple records
       covering the whole observation window. In the latter case for each time
@@ -599,41 +602,41 @@ v2.36.0
       the very first record.
    -- Added model_readfield_multirecord() with an extra argument "r".
 v2.35.0
-   PS 23052025
+   PS 20250523
    -- Added a new procedure enkf_writeinfo() to utils.c. It copies two new
       global variables "enkf_cmd" and "enkf_cwd" as well as the EnKF-C version
       as global attributes to a NetCDF file.
    -- Added writing the above info to observations.nc, enkf_diag*.nc, pointlogs,
       and all diagnostic outputs created by enkf_update or enkf_diag.
 v2.34.4
-   PS 19052025
+   PS 20250519
    -- A few cosmetic changes in das_updatefields() and das_updatebg().
 v2.34.3
-   PS 28042025
+   PS 20250428
    -- In plog_writestatevars_direct() and plog_writestatevars_toassemble() --
       if (das->mode == MODE_HYBRID) -- undo the scaling of the hybrid ensemble
       to write the actual values.
 v2.34.2
-   PS 24042025
+   PS 20250424
    -- In plog_create() changed the order of attributes for observation types
       (variable "type"): first write the type IDs, and then all other type
       settings.
 v2.34.1
-   PS 13042025
+   PS 20250413
    -- In grid_xy2fij() added a check on inputs being finite.
 v2.34.0
-   PS 11042025
+   PS 20250411
    -- ENKF_DIAG: added a new option "--calculate-vertical-sensitivities-with".
       It calculates s = \sigma_{xy} / \sigma_{yy}, so that s * dy gives the
       increment of x for a given increment of y.
 v2.33.17
-   PS 07042025
+   PS 20250407
    -- Modified parse_commandline() in enkf_diag.c to exit with a proper message
       if the layer number is missing after options
       "--calculate-vertical-correlations-with" and
       "--calculate-vertical-covariances-with".
 v2.33.16
-   PS 26112024
+   PS 20241126
    -- In ensobs.c: introduced flag HEUPDATE_ONFIRSTSMCOMM, currently set to 1.
       It switches between updating HE/Hx on all slots or only on slots belonging
       to the first shared memory communicator. It turned out that either way
@@ -641,17 +644,17 @@ v2.33.16
       the old way. Note: running gather_St() seems redundant in that case and is
       no longer performed.
 v2.33.15
-   PS 22112024
+   PS 20241122
    -- A few cosmetic changes in distribute.c.
 v2.33.14
-   PS 26102024
+   PS 20241026
    -- Tidied distribute.c, including removing argument "myrank" from
       distribute_iterations().
 v2.33.13
-   PS 18102024
+   PS 20241018
    -- A couple of modifications in ncw.[ch].
 v2.33.12
-   PS 18102024
+   PS 20241018
    -- Added ncw_get_var_float_fixerange() and ncw_get_vara_float_fixerange()
       to bypass NC_ERANGE NetCDF errors ("numeric conversion not
       representable") when reading data of type NC_DOUBLE.
@@ -659,22 +662,22 @@ v2.33.12
       ncu_readfield(); and ncw_get_var_float() by ncw_get_var_float_fixerange()
       in ncu_readvarfloat().
 v2.33.11
-   PS 26092024
+   PS 20240926
    -- Corrected a bad defect in gz_numeric_create() in the case of numeric
       unstructred grids (a rare animal, I guess). Picked by gcc v14.2.0.
 v2.33.10
-   PS 24092024
+   PS 20240924
    -- In mpiqueue_manage() replaced MPI_Isend() by MPI_Send(). This eliminates
       MPI communication defects in CALC (resulting in hanging up) with NEMO on
       ORCA12.
 v2.33.9
-   PS 15082024
+   PS 20240815
    -- Modified ncw_def_var_as() to call ncw_copy_atts() rather than just copying
       non-special attributes in a cycle.
    -- Updated "indent" section of Makefile; there are some cosmetic changes
       associated with re-indenting in ncutils.c.
 v2.33.8
-   PS 14082024
+   PS 20240814
    -- ncu_readvarfloat() and ncu_readvardouble(): fixed mismatch between
       allocation and deallocation conditions (could lead to memory leak).
    -- ncu_readfield() and ncu_read3dfield(): read into native type if
@@ -682,17 +685,17 @@ v2.33.8
       before. The old condition could lead to wrong treatment of fill values
       etc.
 v2.33.7
-   PS 28072024
+   PS 20240728
    -- A minor modification in obstypes_read() to skip reading the rest of the
       entry ASYNCHRONOUS when it is set to NO.
 v2.33.6
-   PS 28072024
+   PS 20240728
    -- In das_update() replaced overlooked das_writespread() by
       das_writespread_inupdate(), manifested when compiled without
       -DUSE_MPIQUEUE.
    -- Modified H_subsurf_standard() to allow 2D offsets.
 v2.33.5
-   PS 19072024
+   PS 20240719
    A few minor changes:
    -- In reader_z() corrected id_orig with excluded profiles.
    -- In reader_en4() and reader_mmt() added report on the number of profiles
@@ -701,16 +704,16 @@ v2.33.5
       grid_z2fk() returning STATUS_OK. VTYPE = NONE is rarely used; we will see
       if this causes problems, but it works OK in a test case.
 v2.33.4
-   PS 27062024
+   PS 20240627
    -- Propagated modification of v2.33.3 to all generic readers.
 v2.33.3
-   PS 27062024
+   PS 20240627
    --- In reader_z() in the "qcflag" section replaced two instances of
        ncw_get_var_uint() by ncw_get_var_int() to handle use of signed variables
        for QC flag. (Perhaps, this needs to be done in other generic readers as
        well.)
 v2.33.2
-   PS 25062024
+   PS 20240625
    -- In obs_write() and obs_read() in case (structuredonly) changed storage
       format for fi and fj from NC_FLOAT to NC_DOUBLE, similarly to the general
       case. Reason: encounterred a case when a superobservation was formed
@@ -719,70 +722,70 @@ v2.33.2
       CALC due to round-up turned out to be exactly on the cell boundary and
       returned NaN when estimating the forecast ob.
 v2.33.1
-   PS 20062024
+   PS 20240620
    -- Moved error message about attempting running mpiqueue on 1 CPU from
       enkf_init() to just before calling mpiqueue_create(). (There are two such
       instances, in das_calctransforms() and das_update().)
 v2.33.0
-   PS 20062024
+   PS 20240620
    -- Added reader "en4" for EN4 in-situ profile dataset. Thanks to Yonghong
       Yin for the initial code.
    -- Come cosmetic changes to mmt reader.
 v2.32.0
-   PS 13062024
+   PS 20240613
    -- Changed entry "DATE" in the main parameter file to "TIME" ("DATE" is also
       allowed for backward compatibility).
    -- Introduced global flag "enkf_geophysical" to make it possible using EnKF-C
       with toy models; 1 by default. It is set to 0 if TIME entry does not
       contain the units part (e.g. "days since ...").
 v2.31.2
-   PS 13062024
+   PS 20240613
    -- In obs_createkdtrees() corrected the tree dimension to 2 when the
       corresponding model variable is not on geographic grid.
 v2.31.1
-   PS 13062024
+   PS 20240613
    -- In transforms.c corrected calls to obs_findlocal() in the case
       !defined(USE_MPIQUEUE).
 v2.31.0
-   PS 31052024
+   PS 20240531
    -- Added observation type parameter ERROR_DOUBLING_TIME, in days from
       analysis time. (Not needed normally IMO, but some folks want it.)
 v2.30.0
-   PS 14052024
+   PS 20240514
    -- Added common reader parameter VARSCALE (e.g. to convert ice concentration
       from percent to fraction).
 v2.29.8
-   PS 14052024
+   PS 20240514
    -- Corrected defect in ncu_readfloat() and ncu_readdouble() that might
       manifest in situations when the size of the type of the variable was
       equal to that of NC_FLOAT or NC_DOUBLE.
 v2.29.7
-   PS 13052024
+   PS 20240513
    -- Upgraded reader "cmems" to handle a possibly wrong "scale_factor" for
       depth variables. (Observed for DEPH in files *_PR_GL.nc. Thanks to
       Yonghong Yin for the report.)
    -- Corrected defect in hgrid_describe().
 v2.29.6
-   PS 10052024
+   PS 20240510
    -- Fixed typo in gxy_curb_create().
 v2.29.5
-   PS 09052024
+   PS 20240509
    -- Minor changes in curvilinear grid code.
 v2.29.4
-   PS 08052024
+   PS 20240508
    -- For all calls to ll2xyz(): made sure to bypass it when (geographic == 0).
 v2.29.3
-   PS 08052024
+   PS 20240508
    -- Conducted some straightforward harmonisation of the horizontal grid
       structures. Not supposed to affect running the code.
 v2.29.2
-   PS 07052024
+   PS 20240507
    -- Fixed two simple compile errors.
 v2.29.1
-   PS 07052024
+   PS 20240507
    -- Added handling the new grid type in hgrid_gettreeXYZ().
 v2.29.0
-   PS 07052024
+   PS 20240507
    -- Added grid/gxy_curv2.[ch]. This code handles geographic curvilinear grids
       using stereographic projections. It is supposed to be indifferent to grid
       singularities in lon/lat (such as discontinuity in node latitudes on ORCA
@@ -791,14 +794,14 @@ v2.29.0
       file.
       For now, this code should be considered experimental.
 v2.28.7
-   PS 07052024
+   PS 20240507
    -- Fixed a potentially disruptive code in gxy_curv_xy2fij(). It could
       manifest when in singular grids (e.g. when there are discontinuities
       in longitude between adjacent grid nodes, like in ORCA grids). The "fix"
       returns failure for the mapping attempt, avoiding potential NANs during
       HE calculation.
 v2.28.6
-   PS 05052024
+   PS 20240505
    -- Fixed defects in nc_assembletransforms() and nc_assemblediag() manifested
       when the number of CPUs exceeded the number of tiles (e.g. when running
       "make global" in examples/1).
@@ -811,7 +814,7 @@ v2.28.6
    -- Updated all logs in examples, mainly because the number of TEM obs
       has increased with the improved "cmems" reader for CORA datasets.
 v2.28.5
-   PS 30042024
+   PS 20240430
    -- Substantially modified reader "cmems". It now uses TEMP_ADJUSTED or
       TEMP, PSAL_ADJUSTED or PSAL based on whether individual profiles have
       valid data, with preference given to adjusted variables. In the previous
@@ -821,18 +824,18 @@ v2.28.5
    -- Some cosmetic changes in the PREP log: added "Section summary" title at
       the end of each data section.
 v2.28.4
-   PS 28042024
+   PS 20240428
    -- A (hopefully, final) correction for superobing on unstructured grids.
 v2.28.3
-   PS 26042024
+   PS 20240426
    -- A correction for superobing on unstructured grids.
 v2.28.2
-   PS 25042024
+   PS 20240425
    -- "id_orig" in "struct observation" is now assigned to the serial number of
        the observation in the data file. For a superobservation it is assigned
        to "id_orig" of the very first observation merged.
 v2.28.1
-   PS 24042024
+   PS 20240424
    -- In obs_superob() fixed a piece of code that supposed to take care about
       averaging longitudes of the superobed observations when the longitude
       range of these obs. exceeded 180 degrees. It did not work at all but has
@@ -840,7 +843,7 @@ v2.28.1
       not used in the following analysis, they are just saved in
       observations.nc.
 v2.28.0
-   PS 26032024
+   PS 20240326
    -- Introduced "empty" grids to simplify estimation of global scalar
       parameters. Each such parameter can be associated with an "empty"
       grid defined by specifying their vertical and horizontal types as
@@ -853,12 +856,12 @@ v2.28.0
       Note that like ``normal'' grids, the empty grids can be associated with
       particular domains to be updated from observations of certain types only.
 v2.27.5
-   PS 26032024
+   PS 20240326
    -- In examples/1/Makefile for targets enkf-update and hybrid-update --
       removed redundant option --calculate-vertical-correlations. (This
       functionality has been outsourced to enkf_diag.)
 v2.27.4
-   PS 05032024
+   PS 20240305
    -- In ncw.c introduced a global flag "ncw_chunkbylayers" (1 by default) to
       enable avoiding setting chunking by layers (e.g. when manipulating
       with NEMO ice restart, which requires to preserve chunking by tiles).
@@ -866,72 +869,72 @@ v2.27.4
       ncw_copy_vardef() to ncw_copy_atts() for e.g. re-gridding situations, when
       definition can not be completely mirrored.
 v2.27.3
-   PS 23022024
+   PS 20240223
    -- A minor fix in ncw_copy_vardata(). (Necessary for variable of very large
       size.)
 v2.27.2
-   PS 13022024
+   PS 20240213
    -- A couple of modifications for ingesting L3 data from SWOT with reader
       gridded_xy: handling time[nj] rather than time[nj][ni] or time[1]; and
       handling time units "microseconds from" (LOL).
 v2.27.1
-   PS 02022024
+   PS 20240202
    -- For each stage (PREP, CALC, UPDATE, DIAG) excluded reporting irrelevant
       parameter from logs.
 v2.27.0
-   PS 31012024
+   PS 20240131
    -- Introduced a new binary enkf_diag. It is supposed to calculate diagnostics
       with the ehsemble that do not involve assimilation, such as spread,
       correlations, and covariances. "--calculate-spread" option in UPDATE
       stays in place for now.
 v2.26.13
-   PS 16012024
+   PS 20240116
    -- Cosmetic changes in mpiqueue.c.
 v2.26.12
-   PS 10012024
+   PS 20240110
    -- Reverted the change in v2.26.11 (which was useless upon consideration).
    -- Made changes in enkf_read(), enkf_calc.c:main(), das_writemoderatedobs()
       aimed at reproducing the original results of CALC after repeats. There
       are still minor numerical differences, probably related to conversions
       float <-> double at i/o from/to observations.nc.
 v2.26.11
-   PS 10012024
+   PS 20240110
    -- Improved (hopefully) mpiqueue_manage().
 v2.26.10
-   PS 21122023
+   PS 20231221
    -- Corrected handling of static/dynamic ensemble sizes in pointlogs. Full
       ensemble is written for forecast variables, and dynamic ensemble only is
       written for analysed variables.
 v2.26.9
-   PS 20122023
+   PS 20231220
    -- Fixed attributes "gridid" and "INFLATION" in pointlogs.
 v2.26.8
-   PS 13122023
+   PS 20231213
    - Simplified reader_cmems.c, taking advantage of internal checks in
      ncu_readvardouble().
 v2.26.7
-   PS 13122023
+   PS 20231213
    - Eliminated warnings from clang. (Cosmetics.)
 v2.26.6
-   PS 12122023
+   PS 20231212
    -- Added an #endif in mpiqueue.c to permit compiling with no -DMPI .
 v2.26.5
-   PS 11122023
+   PS 20231211
    -- A couple of fixes in reader_z.c.
 v2.26.4
-   PS 09122023
+   PS 20231209
    -- Minor changes in reader_z.c.
 v2.26.3
-   PS 09122023
+   PS 20231209
    -- Modified reader_z.c.
 v2.26.2
-   PS 08122023
+   PS 20231208
    -- Another bug fix in reader "z".
 v2.26.1
-   PS 08122023
+   PS 20231208
    -- A bug fixed in reader "z".
  v2.26.0
-   PS 08122023
+   PS 20231208
    -- Upgraded reader "z" (prep/reader_z.c) to handle multiple profiles. It
       seems now quite close to replicate output of readers "mmt" and "cmems".
       This code is still alpha, be careful!
@@ -941,37 +944,37 @@ v2.26.1
    -- The modification of reader "cmems" is probably an overkill, it does not
       seem to make any difference.
 v2.25.5
-   PS 17112023
+   PS 20231117
    -- Added time units "millisec". (Yes, some people do use it.)
 v2.25.4
-   PS 16112023
+   PS 20231116
    -- Fixed a defect in das_updatefields() manifested in models with the 0th
       level at bottom and the last layer at surface. Thanks to Roger Scott for
       the report.
 v2.25.3
-   PS 13112023
+   PS 20231113
    -- Fixed a few #ifs for calculating CALC with no MPI.
 v2.25.2
-   PS 13112023
+   PS 20231113
    -- Reverted p.1 (clobber the analysis file) of v2.22.10. Preserving the
       existing definitions works better/is essential for our MOM systems.
 v2.25.1
-   PS 06112023
+   PS 20231106
    -- Corrected a few #endifs (cosmetics).
 v2.25.0
-   PS 04112023
+   PS 20231104
    -- Implemented -DUSE_MPIQUEUE for CALC. This option can be particularly
       useful in case of computationally unbalanced rows in the grid when
       calculating local transforms. Similarly to introducing this option for
       UPDATE in v2.24.2, it is not a default yet for safety reasons, but
       everyone is encouraged to use it.
 v2.24.3
-   PS 27102023
+   PS 20231027
    -- Replaced blocking MPI_Send() by non-blocking MPI_ISend() in mpiqueue.c.
    -- Added missing update on the worker status  after this send.
    -- Cosmetic changes in das_update().
 v2.24.2
-   PS 18102023
+   PS 20231018
    -- Replaced compile option -DUNBALANCED in UPDATE by -DUSE_MPIQUEUE. It is
       not a default yet for safety reasons, but everyone is encouraged to
       use it.
@@ -982,10 +985,10 @@ v2.24.2
    -- Modified CALC code in the case with -DTW_VIAFILE to write tiles with
       arbitrary set of layers (preparing for mpiqueue).
 v2.24.1
-   PS 18102023
+   PS 20231018
    -- Some fixes in mpiqueue.c.
 v2.24.0
-   PS 18102023
+   PS 20231018
    -- Added a new compile option -DUNBALANCED to UPDATE. With this option
       during update the fields are not distributed evenly to CPUs, but
       get assigned to CPUS on "as it goes" basis.
@@ -995,58 +998,58 @@ v2.24.0
       (2) one CPU works as master during calculation of the updated fields.
    -- Added files common/mpiqueue.h and common/mpiqueue.c.
 v2.23.2
-   PS 13102023
+   PS 20231013
    -- Added log report about skipped observations with bad forecast values.
 v2.23.1
-   PS 13102023
+   PS 20231013
    -- Added two calls of obs_calcstats() in CALC for general consistency.
 v2.23.0
-   PS 13102023
+   PS 20231013
    -- Added option "-skip-bad-forecast-obs" to CALC. This is done specially for
       NEMO, which turns to be able to write some fill values into watered cells
       for time average outputs. Note that normally each case of error with "no
       point to continue" message has a good reason behind it and should be
       investigated and fixed properly.
 v2.22.11
-   PS 12102023
+   PS 20231012
    -- In das_calcpointlogtransforms() - skip aliased grids, similar to
       das_calctransforms().
 v2.22.10
-   PS 02102023
+   PS 20231002
    -- Clobber analysis file in das_update() (previously used the existing file
       when possible).
    -- Moved barrier das_update() to improve log.
 v2.22.9
-   PS 01102023
+   PS 20231001
    -- A minor tweak in gxy_curv_xy2fij().
    -- Minor changes in log from CALC.
 v2.22.8
-   PS 13092023
+   PS 20230913
    -- A minor fix in enkf_calc.c to permit clean compiling without -DUSE_SHMEM.
 v2.22.7
-   PS 15082023
+   PS 20230815
    -- Fixed handling of "geographic" flag in curvilinear grids. (Was not really
       fixed in v2.22.6.) The actual issue was not passing the flag (which was
       fine except printing the grid summary), but using kd-tree for getting
       min and max longitude: in case of gepgraphic = 1 the tree contains
       cartesian coordinates...
 v2.22.6
-   PS 14082023
+   PS 20230814
    -- In hgrid_create() added passing flag "geographic" from grid parameter file
       to grid structure. Missing this bit was a serious defect introduced into
       the master branch in v2.19.0 when the grid code was replaced by that from
       the development branch. It did manifest for systems with rectandular
       grids. Thanks to Marina Duran Moro for the bug report.
 v2.22.5
-   PS 03072023
+   PS 20230703
    -- Removed setting id_orig to id in obs_compact(). (It clearly looks wrong,
       and I have no recollection why it might be there.)
 v2.22.4
-   PS 30062023
+   PS 20230630
    -- A couple of minor technical fixes in triangulation.h and enkf_calc.c to
       make it possible run CALC with no MPI.
 v2.22.3
-   PS 30062023
+   PS 20230630
    -- Following POSIX suggestion increased MAXSTRLEN from 2048 to 4096.
    -- Modified obsprm_read(): replaced gets() by getline() to enable reading
       unlimited lines (paths can become really long in some operational
@@ -1056,14 +1059,14 @@ v2.22.3
    -- Corrected two small glitches in interpolate2d_structured() and
       interpolate3d_structured().
 v2.22.2
-   PS 29062023
+   PS 20230629
    -- Modified interpolate2d_structured() and interpolate3d_structured() to
       take care of a rare exception caused by round-off during superobing.
 v2.22.1
-   PS 28062023
+   PS 20230628
    -- Added optional parameters ADDVAR and SUBVAR to reader "gridded_xy".
 v2.22.0
-   PS 24062023
+   PS 20230624
    -- Added PREP option "--thin-vertically". Currently, during superobing
       the observations with identical locations are thinned by default. This
       aims to prevent excessive impact from high-frequency instruments such as
@@ -1072,23 +1075,23 @@ v2.22.0
       considering observations within essentially the same parsel of water as
       independent.
 -
-   PS 23062023
+   PS 20230623
    -- Corrected data for example 1 (also used in examples 2,4,5) available from
       https://github.com/sakov/enkf-c/releases/download/data/
       example1-data-v3.tar.gz (CORA data should be in subdirectory "2007").
 v2.21.3
-   PS 21062023
+   PS 20230621
    -- Removed read_cars.c.
    -- Replaced CARS obs. by CORA52 obs. in examples.
    -- Updated examples logs.
 v2.21.2
-   PS 16062023
+   PS 20230616
    -- Further to v2.21.0 - added averaging of fk.
 v2.21.1
-   PS 16062023
+   PS 20230616
    -- A minor improvement in obs_superob().
 v2.21.0
-   PS 15062023
+   PS 20230615
    -- Modified position based thinning during superobing: along with value
       averaging for the batch it now also averages the depth.
    -- In get_time() replaced incorrect sizeof(size_t) by sizeof(double).
@@ -1096,19 +1099,19 @@ v2.21.0
    -- Made a few cosmetic changes in obsstats.c.
    -- Restored reader_cars.c -- it is needed for examples.
 v2.20.0
-   PS 08062023
+   PS 20230608
    -- Removed reader_h8.c. The pre-processed obs. from the new dataset by BoM
       are read by generic reader "scattered".
    -- Removed reader_cars.c. The CARS dataset is much inferior to CORA.
    -- Upgraded reader "cmems" to read the latest version of CORA, which contains
       packed profile data.
 v2.19.15
-   PS 16052031
+   PS 20310516
    -- Fixed non-initialised variable in gz_z_create() -- thanks to Prasanth
       Divarkan for reporting the inconsistency.
    -- Removed redundant entry in grid.h.
 v2.19.14
-   PS 16052023
+   PS 20230516
    -- Corrected grid_island() to handle fk = NAN (for obs. with no vertical
       coordinate).
 v2.19.13
@@ -1118,16 +1121,16 @@ v2.19.13
       the current treatment of field->level for 2D variables on grids with
       surface layer ID != 0. Thanks to Paul Sandery for the bug report.
 v2.19.12
-   PS 29032023
+   PS 20230329
    -- Further to v2.19.6 -- corrected assembling of spread and inflation in the
       case of grids with surface layer id != 0. Thanks to Paul Sandery for the
       bug report.
 v2.19.11
-   PS 24032023
+   PS 20230324
    -- In obs_add() fixed the depth check for models with negative z coordinate
       (and hence negative depths). Thanks to Paul Sandery for the bug report.
 v2.19.10
-   PS 22032023
+   PS 20230322
       This update concerns mainly calculating analysed obs. on unstructured
       grids. It reverses some tweaks for code on structured grids for handling
       unstructured grids, making it a bit cleaner.
@@ -1147,48 +1150,48 @@ v2.19.10
       to update all fields used for calculating forecast observations, not just
       the restarts.)
 v2.19.9
-   PS 15032023
+   PS 20230315
    -- "kd" and "triangulation" now use enkf_quit() as a quit function.
 v2.19.8
-   PS 09032023
+   PS 20230309
    -- Added example 3 with an unstructured grid.
 v2.19.7
-   PS 09032023
+   PS 20230309
    -- Corrected an inconsistency in CALC on unstructured grids that causes
       hanging up when run on multiple CPUs.
    -- Corrected an inconsistency in das_assemblespread() in the case of grids
       with surface layer id != 0.
 v2.19.6
-   PS 28022023
+   PS 20230228
    -- Corrected defect in das_updatebg() for unstructured grids.
    -- Harmonised (I hope) surface layer treatment in UPDATE in the case
       of grids with surface layer id != 0.
 v2.19.5
-   PS 28022023
+   PS 20230228
    -- Fixed (hopefully) inconsistencies in tile names for models with top layer
       index != 0.
 v2.19.4
-   PS 28022023
+   PS 20230228
    -- Bypass calculating analysed obs in CALC if there are unstructured grids --
       noticed that the current approach does not work :(. (Run CALC with
       "--forecast-stats-only" on analysis after UPDATE for it in that case.)
    -- A couple of minor changes in pointlog.c to enable run UPDATE without
       "--output-increment" after running with it.
 v2.19.3
-   PS 22022023
+   PS 20230222
    -- In enkf_diag*.nc - added global attributes describing observation types.
 v2.19.2
-   PS 22022023
+   PS 20230222
    -- Updated logs in examples.
    -- Changed vgrid.c to get through example 6.
 v2.19.1
-   PS 22022023
+   PS 20230222
    -- Cosmetic change of diags.c to improve UPDATE log.
 v2.19.0
-   PS 22022023
+   PS 20230222
    -- Moved branch "unstructured" into master; deleted some leftovers.
 v.2.18.1dev
-   PS 21022023
+   PS 20230221
    -- Exit with error if during UPDATE the stride is different to that in the
       transform file.
    -- Changed analysis variable names in the spread file from <var>_an to
@@ -1196,13 +1199,13 @@ v.2.18.1dev
       case the spread is calculated for increments rather than for analysed
       variables.
 v.2.18.0dev
-   PS 09022023
+   PS 20230209
    -- Added UPDATE option "--calculate-spread-only" to calculate forecast and
       ensemble spread without updating the ensemble. Note that it will still
       do the full update without saving the analysis (rather than reading
       the analysis when available).
 v.2.16.0dev
-   PS 05012023
+   PS 20230105
    -- Implemented detection and elimination of bad observation batches
       (background check) in a single pass.
 
@@ -1216,56 +1219,56 @@ v.2.16.0dev
 
    The analysed bad obs. in observations.nc (Hx_a) are set to NaN.
 v.2.14.12dev
-   PS 12122022
+   PS 20221212
    Two technical modifications:
    -- in ncw_copy_vardata()
    -- in str2bool()
 v.2.14.11dev
-   PS 01122022
+   PS 20221201
    Cosmetic change: changed qualifiers for the time binning intervals in the
    obstypes parameter file from "c" and "e" to "centre" and "endpoint". The
    one-letter entries will continue to work.
 v.2.14.10dev
-   PS 28112022
+   PS 20221128
    Completed the previous development.
 v.2.14.9dev
-   PS 28112022
+   PS 20221128
    Streamlined code RE asynchronous DA. Modest changes, affected
    das_getmemberfname_async(), das_getbgfname_async(), and das_getHE().
 v.2.14.8dev
-   PS 21112022
+   PS 20221121
    -- A couple of changes to improve time handling.
 v.2.14.7dev
-   PS 24102022
+   PS 20221024
    -- Fixed a minor defect das_calcinnandspread().
 2.14.6dev
-   PS 06102022
+   PS 20221006
    -- ncw_copy_vardef() now copies deflation settings.
 2.14.5dev
-   PS 28092022
+   PS 20220928
    -- Slightly (I think) modified readfield() and writefield() regarding
       treatment of fill value.
 2.14.4dev
-   PS 28092022
+   PS 20220928
    -- Updated ncw.[ch] to v2.29.2. The main change is in ncw_copy_vardef() --
       it now sets chunking by the horizontal layer of the model
       (1, ..., 1, nj, ni).
 2.14.3dev
-   PS 28092022
+   PS 20220928
    -- In the diagnostic output "inflation.nc" replaced values < 1 by the actual
       inflation value for these elements = 1.
 2.14.2dev
-   PS 15092022
+   PS 20220915
    -- Optimised inflation calculation in das_updatefields().
 2.14.1dev
-   PS 31082022
+   PS 20220831
    -- Further work with 2.14.0dev to get it through simple tests with VTYPE =
       NUMERIC.
 2.14.0dev
-   PS 30082022
+   PS 20220830
    -- Added vertical grid type NUMERIC.
 2.12.34dev
-   PS 10082022
+   PS 20220810
    -- Added possibility to define vertical intervals for innovation statistics
       common for all grids in the (top level) enkf parameter file.
 2.12.33dev
@@ -1285,7 +1288,7 @@ v.2.14.7dev
 2.12.17dev-2.12.25dev
    PS Mirror the trunk developments.
 2.12.0dev-2.12.17dev
-   PS 14012022
+   PS 20220114
    -- In "struct observation" replaced fields "float fi" and "float fj" by
       "double fij[3]". In "xy2fij" functions replaced arguments "double* fi,
       double* fj" by "double* fij".
@@ -1295,143 +1298,143 @@ v.2.14.7dev
    -- Added unstructured grids as a new horizontal grid type, with the new code
      in grid/gxy_unstr.[ch] and grid/triangulation.[ch].
 v.2.11.0
-   PS 14012022
+   PS 20220114
    -- Write all tiles to .enkftmp; remove all tiles after assembling.
 v.2.10.5
-   PS 14012022
+   PS 20220114
    -- For struct gz_sigma -- added (missed) setting of fi_prev and fj_prev in
       gz_sigma_z2fk() and grid_fk2z().
 v.2.10.4
-   PS 04012022
+   PS 20220104
    -- Introduced fk2z_basic(); made a few related trivial changes.
 v.2.10.3
-   PS 04012022
+   PS 20220104
    -- (Almost) cosmetic modification of z2fk_basic().
 v.2.10.2
-   PS 04012022
+   PS 20220104
    -- Corrected z2fk_basic(). (Looks good now.)
 v.2.10.1
-   PS 04012022
+   PS 20220104
    -- Two corrections, in island() and z2fk_basic(), to fix (fairly rare)
       failures of CALC in ROMS systems with error messages "no point to
       continue".
 v.2.10.0
-   PS 24122021
+   PS 20211224
    -- In prep option "--log-all-obs" became "write-all-orig-obs".
 v.2.9.27
-   PS 22112021
+   PS 20211122
    -- Replaced common reader parameter THIN by more intuitive STRIDE.
       (Backward compatible.)
 v.2.9.26
-   PS 16112021
+   PS 20211116
    -- Fixed defect in obs_create_fromprm(). (Surprised it has not manifested
       before.) Thanks to Paul Sandery for the report.
 v.2.9.25
-   PS 12112021
+   PS 20211112
    -- Added sec. 2.9.1 "On the asynchronous DA in a hybrid system" to the User Guide.
 v.2.9.24
-   PS 11112021
+   PS 20211111
    -- Minor changes in PREP to get timing on sorting and actual superobing.
 v.2.9.23
-   PS 04112021
+   PS 20211104
    -- In das_update() removed an extra ncw_close() occurred in v2.9.20
 v.2.9.22
-   PS 04112021
+   PS 20211104
    -- A few supposedly cosmetic changes in transforms.c.
 v.2.9.21
-   PS 03112021
+   PS 20211103
    -- In das_calctransforms() fixed missed setting of w to 0 when (ploc == 0)
       and (das->mode == MODE_ENKF || das->mode == MODE_HYBRID). Thanks to Jeremy
       Silver for the bug report.
 v.2.9.20
-   PS 03112021
+   PS 20211103
    -- A few changes in update.c to make sure that no background is needed in
       ENOI mode if UPDATE is run with "--output-increment" and there are no
       pointlogs. This simplifies calculating increments in single observation
       experiments.
 v.2.9.19
-   PS 02112021
+   PS 20211102
    -- Removed duplicate free(zc) in grid_create(). Thanks to Jeremy Silver for
       reporting.
 v.2.9.18
-   PS 02112021
+   PS 20211102
    -- In tunits_convert() fixed the sign of correction caused by non-zero time
       entries HH:MM:SS in the time units string. Thanks to Paul Sandery for
       reporting.
 v.2.9.17
-   PS 24092021
+   PS 20210924
    -- in das_updatefields() and das_updatebg() -- set all state vector elements
       outside grid to zero (this was the case only when outputing the
       increments).
    -- in taper_gc() -- set taper to zero when it is negative because of the
       round-off error.
 v.2.9.16
-   PS 16092021
+   PS 20210916
    -- enkf_printversion(): changed printing "EnKF" to "EnKF-C".
 v.2.9.15
-   PS 11092021
+   PS 20210911
    -- In obs_superob(): when thinning observations with identical positions --
 	replace the value of the kept observation with the average of the batch rather
 	than with the first observation in the batch.
 v.2.9.14
-   PS 02092021
+   PS 20210902
    -- Cosmetic changes.
 v.2.9.13
-   PS 23072021
+   PS 20210723
    -- In readers "cars", "mmt", "cmems" -- skip values that are !finite().
 v.2.9.12
-   PS 23072021
+   PS 20210723
    -- In obs_write() allow !isfinite(o->value) if o->status != STATUS_OK.
 v.2.9.11
-   PS 23072021
+   PS 20210723
    -- Moving "badbatches.out" to "badbatches.out.used" (introduced in v2.5.11)
       only if enkf_fstatsonly = 0.
 v.2.9.10
-   PS 14072021
+   PS 20210714
    -- Reversed v.2.9.7 as it has potentially unexpected effect of interfering
       with other instances of CALC and UPDATE run in the enkf work directory.
    -- For CALC and UPDATE -- exit with error if ".enkftmp" exists.
 v.2.9.9
-   PS 08072021
+   PS 20210708
    -- Fixed a major defect in grid_create() that manifested regularly (but not
       always) in systems using sigma vertical coordinates, resulting in error
       message "no point to continue" in CALC. Not sure when it was introduced,
       probably not very long ago. Thanks to Sindre Fritzner for the report.
 v.2.9.8
-   PS 08072021
+   PS 20210708
    -- Fixed number of arguments of obs_findlocal() in
       das_calcpointlogtransforms() when compiled without -DMINIMISE_ALLOC.
 v.2.9.7
-   PS 24062021
+   PS 20210624
    -- In enkf_init(): in CALC: remove .enkftmp directory with content if it
       exists.
 v.2.9.6
-   PS 20062021
+   PS 20210620
    -- Added missing creating DIRNAME_TMP when running UPDATE with
       "--calculate-vertical-correlations-only".
 v.2.9.5
-   PS 18062021
+   PS 20210618
    -- A cosmetic change in calc_wT_etkf().
 v.2.9.4
-   PS 16062021
+   PS 20210616
    -- Refurbished calc_wT_etkf().
 v.2.9.3
-   PS 16062021
+   PS 20210616
    -- Modified das_calctransforms() for the ETKF. The calculations are now
       done in observation space when the number of obs. is smaller than the
       ensemble size (p < m).
    -- Synced das_calcpointlogtransforms() with das_calctransforms() (it now
       writes w and T rather than X5).
 v.2.9.2
-   PS 09062021
+   PS 20210609
    -- Simplified get_timenames(); synced this with descriptions of generic
       readers.
 v.2.9.1
-   PS 08062021
+   PS 20210608
    -- Completed reader descriptions available by "--describe-reader" in PREP.
    -- Introduced parameter ZVALUE for reader "gridded_xy".
 v.2.9.0
-   PS 07062021
+   PS 20210607
    -- Made a correction in the user guide RE andrews' solution (1.28).
    -- Made sure that reader "scattered" can be run with ZVALUE = NaN.
    -- Added 2 new options for PREP: "--list-readers" and "--describe-reader".
@@ -1455,19 +1458,19 @@ v.2.9.0
       TO USERS -- apologies for the inconvenience (one will need to edit the
       observation data parameter files after this update).
 v.2.8.3
-   PS 26052021
+   PS 20210526
    -- Fixed defect in printing "geographic" flag in grid_print().
 v.2.8.2
-   PS 21052021
+   PS 20210521
    -- Modified island() to fix a subtle defect that resulted in (very rare)
       misses of land obs in obs_checkforland(). Thanks to Paul Sandery for
       reporting the problem.
 v.2.8.1
-   PS 04052021
+   PS 20210504
    -- Changed default value for the flag "geographic" in the grid parameter file
       from "no" to "yes".
 v.2.8.0
-   PS 27042021
+   PS 20210427
    -- Added flag "geographic" to grid parameter file. It is introduced to
       deal with failures of the mapping algorithm in areas where the grid cells
       in lon/lat are highly skewed (e.g. in polar regions). While the default
@@ -1478,98 +1481,98 @@ v.2.8.0
       to Yumeng Chen and NERSC ocean modelling group for the bug report and
       the suggestion how to fix it.
 v2.7.15
-   PS 15042021
+   PS 20210415
    -- Rewrote obs_compact(). It scales linearly now instead of Nlog(N) before.
 v2.7.14
-   PS 15042021
+   PS 20210415
    -- A number of supposedly cosmetic changes in generic readers.
    -- Simplified checks of definitions for CALC in definitions.h.
 v2.7.13
-   PS 13042021
+   PS 20210413
    -- Added writing obs. batch to obs_write() missed in v2.7.10.
    -- A few cosmetic changes.
 v2.7.12
-   PS 09042021
+   PS 20210409
    -- Eliminated redundant now (since v2.7.11) read/write of observations.nc
       in enkf_prep.c:main().
    -- A minor modification of the lookout lists of names for depth/lon/lat in
       prep_utils.c.
    -- A minor fix in grid_destroy().
 v2.7.11
-   PS 08042021
+   PS 20210408
    -- In `struct observation' changed "double" fields to "float". This is
       consistent with the format of "observations.nc" and reduces memory
       footprint of the observation array.
    -- Modified obs_read() to reduce memory footprint during reading.
 v2.7.10
-   PS 22032021
+   PS 20210322
    -- Modified obs_write() to reduce memory footprint of PREP.
 v2.7.9
-   PS 18032021
+   PS 20210318
    -- A subtle defect, fixed by adding a check in obs_add() that the obs. depth
       does not exceed the model depth. Thanks to Terry O'Kane for the report.
 v2.7.8
-   PS 09032021
+   PS 20210309
    -- Modified kdtree.[ch] to reduce the number of allocations. Modified the
       associated and range searches in obs_findlocal() and evaluate_2d_obs().
 v2.7.7
-   PS 05032021
+   PS 20210305
    -- Modified obs_findlocal() so that the found observations are only sorted
       by distance if there is a limit on the number of local obs. (parameter
       NLOBSMAX). Thanks to Joerg Henrichs for the profiling info.
 v2.7.6
-   PS 04032021
+   PS 20210304
    -- Modified transforms.c to make -DTW_VIAFILE working for EnOI.
 v2.7.5
-   PS 22022021
+   PS 20210222
    -- Returned to superobing across batches by default. (Otherwhile, there are
       too many obs. from mooring arrays.)
 v2.7.4
-   PS 18022021
+   PS 20210218
    -- Added examples/6 demonstrating sharing horizontal grid between grids.
 v2.7.3
-   PS 11022021
+   PS 20210211
    -- A fix in das_getfields() in case of horizontal grid aliasing.
    -- A correction in grid_z2fk() for GRIDVTYPE_NONE.
 v2.7.2
-   PS 11022021
+   PS 20210211
    -- Changed grid parameter file settings for horizontal grid aliasing.
 v2.7.1
-   PS 11022021
+   PS 20210211
    -- A correction to v2.7.0 made after realising that grids with common
       horizontal grid may have different vertical types.
 v2.7.0
-   PS 11022021
+   PS 20210211
    -- Added possibility to specify common horizontal grid for different grids.
       This saves memory, reduces initialisation time, and uses transforms
       calculated on the common grid for all variables defined on common
       horizontal grids.
 v2.6.1
-   PS 11022021
+   PS 20210211
    -- in CALC removed command line option "--no-mean-update".
 v2.6.0
-   PS 11022021
+   PS 20210211
    -- Removed SFACTOR (spread factor) from grid structure and elsewhere.
 v2.5.11
-   PS 10022021
+   PS 20210210
    -- Moving "badbatches.out" to "badbatches.out.used" after reading badbatches
       in PREP.
 v2.5.10
-   PS 09022021
+   PS 20210209
    -- Fixed a defect in H_subsurf_lowmem() -- thanks to Joerg Henrichs for
       finding it.
 v2.5.9
-   PS 01022021
+   PS 20210201
    -- Checked (and made a few minor changes) that CALC and UPDATE work without
       being compiled with -DMPI (on a single CPU).
 v2.5.8
-   PS 01022021
+   PS 20210201
    -- Cosmetics
 v2.5.7
-   PS 01022021
+   PS 20210201
    -- Mainly cosmetics, eliminated some shadowing.
 v2.5.6
-   PS 01022021
+   PS 20210201
    -- A couple of changes in transforms.c related with MINIMISE_ALLOC flag:
       - Removed redundant definition of plobs and sloc at the top of the file.
         (It seems that those have not caused damage.)
@@ -1577,31 +1580,31 @@ v2.5.6
         NULL in case when MINIMISE_ALLOC is undefined , as M is initialised to
         NULL in this case.
 v2.5.5
-   PS 30012021
+   PS 20210130
    -- Replaced in definitions.h 2 #undef(...) by #undef ...
    -- Corrected size in MPI_Recv() das_calctransforms() for mode = Hybrid.
       Somehow the wrong (larger) size worked without crashes...
 v2.5.4
-   PS 30012021
+   PS 20210130
    -- Added missing free() in das_calctransforms().
 v2.5.3
-   PS 28012021
+   PS 20210128
    -- A technicality in destroying observation kd-trees.
 v2.5.2
-   PS 28012021
+   PS 20210128
    -- Added missed #include <stdlib.h> in global.c that caused compilation error
       on some systems.
    -- Corrected "double* plobs" to "int* plobs" in transforms.c that somehow
       seems not to have caused problems.
 v2.5.1
-   PS 15012021
+   PS 20210115
    -- A minor correction to v2.5.0.
 v2.5.0
-   PS 15012021
+   PS 20210115
    -- Added entry EXCLUDE to observation data parameter file format to specify
       regions with no observations.
 v2.4.0
-   PS 15012021
+   PS 20210115
    -- Added parameter BATCHNAME for the variable to be used as batch ID to
       reader_scattered(), reader_xy_gridded(), reader_xyz_gridded(),
       reader_xyh_gridded().
@@ -1615,22 +1618,22 @@ v2.4.0
       reader_scattered(). (It was somehow lost when merging
       reader_xy_scattered() and reader_xyz_scattered()).
 v2.3.2
-   PS 15012021
+   PS 20210115
    -- Cosmetic changes.
 v2.3.1
-   PS 14012021
+   PS 20210114
    -- Cosmetics, mainly in kdtree.[ch].
 v2.3.0
-   PS 05012021
+   PS 20210105
    -- Added a new flag PERMIT_LOCATION_BASED_THINNING (default = yes) to
       obstypes parameter file. This can be useful for synchronous assimilation
       of gridded SST observations, when some of the observations can be on the
       same grid.
 v2.2.3
-   PS 05012021
+   PS 20210105
    -- Cosmetic changes.
 v2.2.2
-   PS 17122020
+   PS 20201217
    -- Changes to allow log transform in EnOI or Hybrid mode. The static ensemble
       must be in log space. One needs to run PREP, CALC and UPDATE with option
       --allow-logspace-with-static-ens to confirm that the static ensemble is
@@ -1644,17 +1647,17 @@ v2.2.2
    -- Corrected scalings for Hybrid mode in das_standardise() and
       das_destandardise().
 v2.2.1
-   PS 09122020
+   PS 20201209
    -- replaced pow10() with exp10() as pow10() is not present in some GCC
       versions
 v2.2.0
-   PS 08122020
+   PS 20201208
    -- Introduced a new flag for variables in model parameter file:
       APPLYLOG = [true | false]. When set to true the assimilation is done in
       log-transformed space. This option can only be defined with MODE = ENKF.
    -- Changed default NetCDF format to NETCDF4.
 v2.1.0
-   PS 03122020
+   PS 20201203
    -- Slightly modified the ensemble update numerics in update_HE() and
       das_updatefields(). The new numerics seems to have little effect in most
       cases, but sometimes it can eliminate large effects from systematic
@@ -1662,117 +1665,117 @@ v2.1.0
       the new version and the previous version for target "global" in
       examples/1. This change does not affect EnOI systems.
 v2.0.17
-   PS 02122020
+   PS 20201202
    -- Added obs_calcstats() to obs_superob() if nthinned > 0 to get the number
       of thinned obs. reported correctly in the PREP summary.
    -- Corrected defect in enkf_update.c:main() that prevented adding model
       variables to pointlogs.
    -- A couple of cosmetic changes in PREP's log.
 v2.0.16
-   PS 01122020
+   PS 20201201
    -- In plog_create() - removed writing global attribute "date", as the time
       units are already specified for variable "obs_time".
 v2.0.15
-   PS 30112020
+   PS 20201130
    -- Modified das_writespread() so that the analysis spread in the case MODE =
       HYBRID is calculated from dynamic members only, as described in the user
       manual. (Calculating analysis spread from the combined ensemble makes
       little sense because the static members are not updated.)
 v2.0.14
-   PS 30112020
+   PS 20201130
    -- Corrected checking of UPDATE flags to permit writing of inflation in the
       case MODE = HYBRID.
    -- Minor addition to sec. 2.9 (Hybrid covariance) of the user guide.
 v2.0.13
-   PS 19112020
+   PS 20201119
    -- In obs_add() added a check that an observation value is finite.
 v2.0.12
-   PS 14112020
+   PS 20201114
    -- Fixed a number of coding and maths defects in commits v2.0.10 and 2.0.0.
 v2.0.11
-   PS 14112020
+   PS 20201114
    -- Modified checks for fill value in ncu_readfield() and ncu_read3dfield()
       to skip checks if nofill = 1.
 v2.0.10
-   PS 13112020
+   PS 20201113
    -- Changes to ensure that MODE = HYBRID with ENSSIZE_DYNAMIC = 1 is
       equivalent to MODE = ENOI. This involves changing (correcting?) scaling
       in das_standardise() and das_destandardise().
 v2.0.9
-   PS 11112020
+   PS 20201111
    -- Corrected H_vertsum() to handle obs just outside the bottom layer (to
       match interpolate3d() and island()). Should eliminate some recently
       occurred messages "no point to continue".
    -- Minor corrections in das_getHE().
 v2.0.8
-   PS 11112020
+   PS 20201111
    -- Modified island() for correct handling of surface cells.
 v2.0.7
-   PS 10112020
+   PS 20201110
    -- In das_printobsstats() and das_printfobsstats() -- do not skip regions
       with no obs.
    -- In das_printobsstats() and das_printfobsstats() - replaced %.3f entries by
       %.3g.
    -- Generated new logs in examples.
 v2.0.6
-   PS 06112020
+   PS 20201106
    -- Corrected das_setnmem() for the case when the specifiied ensemble size is
       smaller than the available one.
 v2.0.5
-   PS 03112020
+   PS 20201103
    -- Two subtle corrections in island() and gz_z_create() that are supposed to
       handle the case nk = 1, vdir = fromsurf.
 v2.0.4
-   PS 28102020
+   PS 20201028
    -- Skip initialisation of pointlogs in CALC and UPDATE if not necessary.
    -- Removed "beta" after testing mode = hybrid with real system.
 v2.0.3beta
-   PS 28102020
+   PS 20201028
    -- In das_getHE() - do not allocate das->St if enkf_fstatsonly = 1.
 v2.0.2beta
-   PS 28102020
+   PS 20201028
    -- Bug fix in das_setnmem().
 v2.0.1beta
-   PS 27102020
+   PS 20201027
    -- Bug fix in das_calctransforms().
 v2.0.0beta
-   PS 22102020
+   PS 20201022
    -- Added mode MODE_HYBRID for using hybrid dynamic/static ensemble. See
       sections 1.7 and 2.9 of user guide for description, and
       examples/1/hybrid.prm for example.
 v1.118.1
-   PS 08102020
+   PS 20201008
    -- Improved handling of situations when due to roundup errors the
       observation time gets outside allowed interval.
 v1.118.0
-   PS 22092020
+   PS 20200922
    -- Added UPDATE option "--calculate-forecast-spread-only".
    -- Moved all UPDATE tiles except the ensemble ones to .enkftmp directory.
    Note: these changes have not been havily tested, stuff possible.
 v1.117.1
-   PS 22092020
+   PS 20200922
    -- A minor correction in H_vertwavg().
 v1.117.0
-   PS 16092020
+   PS 20200916
    -- Added "vertwavg" (VERTical Weighted AVeraGe) H-function by Paul Sandery.
       It can be used e.g. for assimilating sea ice thickness when the model
       prognostic variables are concentration and thickness by ice category.
 v1.116.6
-   PS 16092020
+   PS 20200916
    -- Merged reader_xy_scattered() and reader_xyz_scattered() into
       reader_scattered(). The new reader is pretty much equivalent to
       reader_xyz_scattered(); for it to operate as reader_xy_scattered() one
       needs to specify "parameter ZVALUE = 0".
 v1.116.5
-   PS 14092020
+   PS 20200914
    -- A few cosmetic modifications: added the list of generic reader parameters
       to be displayed after requesting "--decsribe-prm-format obsdata"; added
       a couple of time stamps to PREP.
 v1.116.4
-   PS 24082020
+   PS 20200824
    -- In generic readers - moved a few calls outside the main loop.
 v1.116.3
-   PS 24082020
+   PS 20200824
    -- Removed reader_rads.c. For newer pre-processed data from RADS use
       reader_xy_scattered.c.
    -- Replaced old RADS data in examples by RADS data in current format used
@@ -1783,49 +1786,49 @@ v1.116.3
    -- Added GLOB_BRACE to glob() in find_files() to allow curly braces in file
       name templates.
 v1.116.2
-   PS 19082020
+   PS 20200819
    -- Removed reader_viirs.c; use reader_xy_scattered.c instead for
       observations in vector (1D) format, and reader_xy_gridded.c for gridded
       (2D) observations.
 v1.116.1
-   PS 14082020
+   PS 20200814
    -- A few minor corrections concerning calculation of observation statistics
       (counts) in PREP, including fixing crash from failing assertion activated
       in v1.116.0.
 v1.116.0
-   PS 14082020
+   PS 20200814
    -- Added a common parameter THIN for observation parameter files. "PARAMETER
       THIN <N>" specifies that only every <N>th observation is considered in
       this group.
 v1.115.5
-   PS 10072020
+   PS 20200710
    -- A few minor changes to compile and run cleanly on Ubuntu 20.04 GCC 9.3.0.
 v1.115.4
-   PS 21062020
+   PS 20200621
    -- Correction to v1.115.3: added exception for the case
       (das->mode == MODE_ENOI && enkf_fstatsonly).
 v1.115.3
-   PS 09062020
+   PS 20200609
    -- Added a check in CALC that the ensemble size is greater than 1.
 v1.115.2
-   PS 02062020
+   PS 20200602
    -- Added another fence in das_getHE().
 v1.115.1
-   PS 02062020
+   PS 20200602
    -- Removed #2 v1.114.5; now reading Hx as an extra member in HE array.
 v1.115.0
-   PS 28052020
+   PS 20200528
    -- Changed default settings in PREP:
       -- by default there is no writing of the original (not superobed) obs now;
          to switch it on use "--write-orig-obs" argument
       -- by default there is no superobing across instruments now; to switch it
          on use "--superob-across-instruments" argument
 v1.114.6
-   PS 26052020
+   PS 20200526
    -- Added check on node_comm before broadcasting Hx in das_getHE.
    -- Added back the rogue barrier in das_calcinnandspread()...
 v1.114.5
-   PS 25052020
+   PS 20200525
    -- Removed MPI_Win_sync() added in v1.114.4. Added MPI_Win_fence() a number
       of times instead. Not sure if all of them are really needed, but some of
       these fences helped to remove a barrier in das_calcinnandspread() that
@@ -1835,11 +1838,11 @@ v1.114.5
       broadcasting. This (so far) has eliminated an occasional corruption of
       ensemble observations on some EnOI systems.
 v1.114.4
-   PS 19052020
+   PS 20200519
    -- Added call to MPI_Win_sync() in das_getHE().
    -- Minor changes in log output in enkf_init().
 v1.114.3
-   PS 13052020
+   PS 20200513
    -- Removed redundant EPSDs in das_printobsstats() and das_printfobsstats().
    -- Added barrier in das_sortobs_byij().
    -- In das_getHE() replaced two barriers for MPI_COMM_WORLD by barriers for
@@ -1847,123 +1850,123 @@ v1.114.3
    -- Restored somehow lost critical barrier in das_calcinnandspread().
    -- A few cosmetic obs.
 v1.114.2
-   PS 18052020
+   PS 20200518
    -- A number of cosmetic or semi-cosmetic modifications, mainly around
       -DUSE_SHMEM.
 v1.114.1
-   PS 12052020
+   PS 20200512
    -- Modified obsprmread() to allow multiple entries of parameters
       "QCFLAGNAME", "QCFLAGVARNAME", "QCFLAGVALS".
    -- Modified reader_xy_scattered(), reader_xy_gridded(),
       reader_xyz_scattered(), reader_xyz_gridded(), reader_xyh_gridded(),
       reader_z() to allow using "QCFLAGVARNAME" along with "QCFLAGNAME".
 v1.114.0
-   PS 29042020
+   PS 20200429
    -- Added option --write-HE to CALC.
 v1.113.12
-   PS 29042020
+   PS 20200429
    -- Modified das_addforecast() not to write std_f to observations.nc for
       EnOI system when calculating forecast stats only. (The ensemble obs are
       not calculated in this case to speed up CALC, so that std_f are NaNs
       anyway.)
 v1.113.11
-   PS 27042020
+   PS 20200427
    -- Fixed (I hope) an odd and rare crash with message "Numeric conversion not
       representable" in das_writevcorrs().
 v1.113.10
-   PS 23042020
+   PS 20200423
    -- modified evaluate_2d_obs() to give a proper error message for obs with
       non-zero footprint when there are no grid nodes within the footprint
       distance.
 v1.113.9
-   PS 21042020
+   PS 20200421
    -- Reversing v1.108.6 and v1.113.8 due to a better fix.
    -- Initialising HE (das->S) by NaNs to make sure that no observations are
       missed during time binning.
    -- Eliminated ENSOBSTYPE; using plain float instead.
 v1.113.8
-   PS 21042020
+   PS 20200421
    -- A correction to modification v1.108.6
 v1.113.7
-   PS 15042020
+   PS 20200415
    -- Fixed defect in reader_xy_scattered() in setting ADDVAR and SUBVAR.
 v1.113.6
-   PS 14042020
+   PS 20200414
    -- Fixed defect in reader_xy_scattered() in setting ADDVAR.
    -- In ncu_readvardouble() and ncu_readvarfloat() eliminated processing data
       according to the default fill value if nofill = 1.
    -- A few semi-cosmetic changes in das_writevcorrs().
 v1.113.5
-   PS 14042020
+   PS 20200414
    -- Added two options to UPDATE: "--no-update" and
       "--calculate-vertical-correlatons-only".
 v1.113.4
-   PS 09042020
+   PS 20200409
    -- Clobber (do not try to open) spread tiles left from the previous cycle.
 v1.113.3
-   PS 08042020
+   PS 20200408
    -- Introduced compile flag -DDEFLATE_ALL for CALC and UPDATE. By default
       the NetCDF deflation defined in the main parameter file applies only
       to observations.nc and analysis.
    -- In das_writefields_toassemble() -- if a tile does not open then clobber
       it.
 v1.113.2
-   PS 07042020
+   PS 20200407
    -- Fixed a couple of recently introduced bugs, the most severe one in
       update_Hx() has screwed up innovation stats in EnOI.
 v1.113.1
-   PS 07042020
+   PS 20200407
    -- In obs_read() when -DUSE_SHMEM - removed redundant setting of obs->data
       by slave processes.
 v1.113.0
-   PS 07042020
+   PS 20200407
    -- In CALC added option of communicating ensemble transforms via file system
       -DX5_VIAFILE. It seems to work well with 0.1-degree OM2, when the normal
       (default) communication via MPI somehow gets clogged.
 v1.112.5
-   PS 07042020
+   PS 20200407
    -- In obs_read() corrected missed initialisation of obs->data in the case
       -DUSE_SHMEM.
 v1.112.4
-   PS 07042020
+   PS 20200407
    -- A few minor changes in grid.c.
    -- Added ncw_inq_var_fill().
    -- Use ncw_inq_var_fill() in ncutils.c when no attribute _FillValue found.
 v1.112.3
-   PS 06042020
+   PS 20200406
    -- A few fixes and tweaks in grid.c for sigma grids defined with CVARNAME
       only.
 v1.112.2
-   PS 03042020
+   PS 20200403
    -- Added a barrier in das_calcinnandspread() that seems to eliminate
       "striping" occurring in some tests.
    -- Removed an unnecessary initialisation in das_calctransforms().
 v1.112.1
-   PS 02042020
+   PS 20200402
    -- Minor changes in pointlog intialisation.
 v1.112.0
-   PS 02042020
+   PS 20200402
    -- Added an H-function "vertsum". It can be used e.g. for estimating sea
       ice sheet properties from a layered sea ice model.
 v1.111.11
-   PS 01042020
+   PS 20200401
    -- CALC now uses shared memory for the observation array obs->data.
    -- A few cosmetic changes concerned the memory usage printing.
 v1.111.10
-   PS 01042020
+   PS 20200401
    -- Removed dependency of enkf_update on kdtree.c.
 v1.111.9
-   PS 01042020
+   PS 20200401
    -- Replaced the name of the preprocessor conditional from "HE_VIASHMEM" to
       "USE_SHMEM".
 v1.111.8
-   PS 01042020
+   PS 20200401
    -- Tidied up output after "--version".
 v1.111.7
-   PS 31032020
+   PS 20200331
    -- Semi-cosmetic: corrected deallocation of a constructed MPI type.
 v1.111.6
-   PS 27032020
+   PS 20200327
    -- In kd_setstorage() removed initialising top node on slave nodes.
    -- Destroying kd-trees of curvilinear grids in CALC on an early stage.
    -- In all shared memory allocations now using process with sm_rank = 0 as
@@ -1973,7 +1976,7 @@ v1.111.6
    -- Moved obs_createkdtrees() from das_calctransforms() to enkf_calc.c:main().
    -- A number of cosmetic changes.
 v1.111.5
-   PS 25032020
+   PS 20200325
    -- Further changes to kdtree.[ch] for relocatability of the trees, including
       fixing a number of defects from v1.111.4.
    -- Modified gxy_curv_create() to avoid creating temporal trees.
@@ -1981,232 +1984,232 @@ v1.111.5
       from "DOMAIN" to "domain", as "NAME" somehow started to cause NetCDF
       crashes with "String match to name in use".
 v1.111.4
-   PS 20032020
+   PS 20200320
    -- Modified kd-tree.c to make it possible copy information from one tree to
       another.
    -- Modified obs_createkdtrees() to avoid creating temporal trees.
 v1.111.3
-   PS 20032020
+   PS 20200320
    -- Modified kdtree.c to allocate kdtree.nodes and kdtree.coords as a single
       block of memory rather than two separate blocks.
 v1.111.2
-   PS 19032020
+   PS 20200319
    -- Removed redundant kd_printinfo() in gxy_curv_create().
 v1.111.1
-   PS 19032020
+   PS 20200319
    -- A minor change in obs_createkdtrees() to pre-allocate the known number of
       nodes in a tree.
 v1.111.0
-   PS 19032020
+   PS 20200319
    -- Created H_subsurf_lowmem() as an alternative to H_subsurf_standard(). The
       new function reads variable by two layers at a time rather than the whole
       3D field. This is aimed at reducing memory when dealing with very large
       models, but somehow I can not see the reduction in memory usage so far
       :(.
 v1.110.4
-   PS 17032020
+   PS 20200317
    -- Split das->S and das->St arrays, including allocating shared memory from
       different processes.
 v1.110.3
-   PS 17032020
+   PS 20200317
    -- In CALC added option "--print-memory-usage".
    -- Added global variables `sm_comm_size' and `sm_comm_rank_master' to manage
       process used for shared memory allocation (rather than using process with
       sm_comm_rank = 0 only).
 v1.110.2
-   PS 13032020
+   PS 20200313
    -- Replaced # of CPUs used for updating HE from "#define HE_NPROCMAX 20" to
       the number of cores used on the first node.
 v1.110.1
-   PS 11032020
+   PS 20200311
    -- Updated example logs.
 v1.110.0
-   PS 11032020
+   PS 20200311
    -- Using shared memory for the obs kd-trees in CALC.
 v1.109.1
-   PS 10032020
+   PS 20200310
    -- A fix to v1.109.0.
 v1.109.0
-   PS 10032020
+   PS 20200310
    -- Using shared memory for grid kd-trees in CALC.
 v1.108.12
-   PS 06032020
+   PS 20200306
    -- Further to v1.108.11.
 v1.108.11
-   PS 06032020
+   PS 20200306
    -- Moved MPI communicators etc. for handling shared memory stuff from
       `struct dasystem' to global.c; moved code for setting MPI communicators
       etc. from das_create() to enkf_init().
 v1.108.10
-   PS 04032020
+   PS 20200304
    -- Still more cosmetic changes related to v1.108.2.
 v1.108.9
-   PS 04032020
+   PS 20200304
    -- Some cosmetic changes related to v1.108.2.
 v1.108.8
-   PS 02032020
+   PS 20200302
    -- Some missing bits to v1.108.6.
 v1.108.7
-   PS 02032020
+   PS 20200302
    -- Some missing bits to v1.108.6.
 v1.108.6
-   PS 02032020
+   PS 20200302
    -- Minor changes to time binning for the first and last asynchronous
       intervals.
 v1.108.5
-   PS 25022020
+   PS 20200225
    -- Deallocating obs kd-trees straight after finishing with transforms in
       CALC.
 v1.108.4
-   PS 25022020
+   PS 20200225
    -- A minor change in XYZ node tree handling.
 v1.108.3
-   PS 25022020
+   PS 20200225
    -- Destroyed XYZ node trees (if there are any) after getting HE.
 v1.108.2
-   PS 25022020
+   PS 20200225
    -- Added reporting the size of kd-trees involved.
 v1.108.1
-   PS 22012020
+   PS 20200122
    -- Added code to obs_add() to remove standard parameters handled in obs_add()
       (these are VARSHIFT, MINDEPTH, MAXDEPTH, FOOTPRINT) from the paramaters
       passed to readers; then removed the checks for these parameters from all
       readers.
 v1.108.0
-   PS 21012020
+   PS 20200121
    -- Added parameters VARSHIFT, MINDEPTH, MAXDEPTH, FOOTPRINT to all readers
       (I think).
    -- Removed redundant parameter ADD from reader_rads_standard() and
       reader_rads_standard2() (the MDT is subtracted via for SLA in obstypes
       parameter file).
 v1.107.7
-   PS 24122019
+   PS 20191224
    -- Added an barrier in das_getHE(), just in case.
    -- Changed a number of "int"s to "size_t"s in ncutils.c to handle variables
       of larger size.
 v1.107.6
-   PS 19122019
+   PS 20191219
    -- Fixed a defect in get_insttag().
 v1.107.5
-   PS 18122019
+   PS 20191218
    -- Check that parameters are only entered once in each section of the
       observation data parameter file.
 v1.107.4
-   PS 16122019
+   PS 20191216
    -- Eliminated compile flag -DHE_VIAFILE.
 v1.107.3
-   PS 10122019
+   PS 20191210
    -- A few cosmetic changes.
 v1.107.2
-   PS 06122019
+   PS 20191206
    -- Added mask to arguments of kd_insertnodes(). Made a few internal changes
       in kdtree.c, mainly related to moving `id_orig' (the sequential number of
       the node) to `data'. It is still set to the sequential number of the node
       in kd_insertnodes() if parameter "data" is NULL.
 v1.107.1
-   PS 05122019
+   PS 20191205
    -- Cleaned up a mess with two kd-trees, one in struct grid (used for
       estimating observations with finite footprint), and another in struct
       gxy_curv (used for fij <-> xy mappings).
 v1.107.0
-   PS 04122019
+   PS 20191204
    -- A few modifications to make it possible to define 1D offsets for 3D
       observation types, treated as (negative) layer-wise model field offsets.
 v1.106.4
-   PS 02122019
+   PS 20191202
    A minor modification in kdtree.c to save a memory allocation per search.
 v1.106.3
-   PS 02122019
+   PS 20191202
    -- Replaced the point-in-quadrilateral test in gxy_curv.c by the one based on
       Algorithm 1 from Hao et al. (2018).
 v1.106.2
-   PS 29112019
+   PS 20191129
    -- A minor modification in initialising curvilinear grids in grid_create()
       that treats filled/missing values properly.
 v1.106.1
-   PS 28112019
+   PS 20191128
    -- A minor correction in inquadri(): correcting the cycle to be over 4 edges,
       not 5. I actually do not get why, but somehow the previous (obviously
       wrong) version seemed to work equally well in tests.
 v1.106.0
-   PS 27112019
+   PS 20191127
    -- Moved grid mapping stuff from libgu to gxy_curv.[ch] and thus eliminated
       dependence on libgu.
    -- Stripped the option parsing grid into a binary tree; the only option now
       is parsing into kd-tree.
 v1.105.2
-   PS 22112019
+   PS 20191122
    -- A few semi-cosmetic changes in update.c and diags.c to eliminate compiler
       warnings from gcc v8.2.1.
 v1.105.1
-   PS 21102019
+   PS 20191021
    -- In reader_cmems_standard() and reader_mmt_standard() modified reporting on
       the number of profiles and on the number of unique profile locations so
       that only profiles containing at least one good observation (this requires
       the observation to be in the model grid domain) are considered.
       considered.
 v1.105.0
-   PS 21102019
+   PS 20191021
    -- Added vertical coordinate type "none" to grid parameter file for handling
       purely 2D grids. (Before that they had to be treated as 1-layer 3D grids.)
 v1.104.13
-   PS 18102019
+   PS 20191018
    -- A correction to v1.104.12.
 v1.104.12
-   PS 18102019
+   PS 20191018
    -- Fixed inconsistency between description of QC flags specification in
       the file headers of generic readers and get_qcflags(). Also put in checks
       that (i) an entry of the QC flag name is always followed by QCFLAGVALS
       and (ii) an entry of QCFLAGVALS is always preceeded by QCGLAGVARNAME.
 v1.104.11
-   PS 16102019
+   PS 20191016
    -- Added a few convenience targets in Makefile.
 v1.104.10
-   PS 11102019
+   PS 20191011
    -- Changed das_printobsstats() and das_printfobsstats() to skip printing
       stats for asynchronous time intervals if there is only one such interval
       in the cycle.
 v1.104.9
-   PS 08102019
+   PS 20191008
    -- Fixed yet another redundancy in grid.c related to having -DNO_GRIDUTILS
       in UPDATE.
 v1.104.8
-   PS 08102019
+   PS 20191008
    -- Modified gridprm_create() to ignore "MAPTYPE" when compiled with
       -DNO_GRIDUTILS.
 v1.104.7
-   PS 07102019
+   PS 20191007
    -- Removed reader_pathfinder_standard() and the associated stuff.
 v1.104.6
-   PS 07102019
+   PS 20191007
    -- Initialised char instrument[] in generic readers to "".
    -- Deallocated "time" in reader_cmems_standard().
    -- Deallocated "gz" in gz_hybrid_destroy().
 v1.104.5
-   PS 01102019
+   PS 20191001
    -- Changed default indentification of time variable in generic readers. Now
       the default variable can be "time" (case insensitive) only. In case of
       offset/difference time variables they need to be specified explicitly via
       entry TIMENAMES (in any order).
 v1.104.4
-   PS 01102019
+   PS 20191001
    -- Fixed a defect at reading SOBSTRIDE in obstypes_read(). (Thanks to Paul
       Sandery for the report.)
 v1.104.3
-   PS 01102019
+   PS 20191001
    -- In generic readers fixed the check on matching the specified quality
       flags.
    -- In enkf_prep::main() added re-calculating the obs stats if some obs
       on land are removed.
 v1.104.2
-   PS 26092019
+   PS 20190926
    -- In reader_xy_scattered() added parameter SUBVAR -- the name of the
       variable to be subtracted from observations.
 v1.104.1
-   PS 26092019
+   PS 20190926
    -- A few insignificant changes to eliminate warnings from gcc v9.1.0.
 v1.104.0
-   PS 25092019
+   PS 20190925
    -- Added get_time() to prep_utils.c; modified reader_xyz_gridded(),
       reader_xyz_scattered(), reader_xy_gridded(), reader_z(), and
       reader_xyh_gridded() accordingly.
@@ -2214,42 +2217,42 @@ v1.104.0
    -- Modified treatment of qcflags in reader_xyh_gridded() to be in line with
       other generic readers.
 v1.103.3
-   PS 25092019
+   PS 20190925
    -- Fixed two defects in obsprm.c: a potentially major one in obsprm_read(),
       and an insignificant one in obsprm_destroy().
 v1.103.2
-   PS 23092019
+   PS 20190923
    -- Eliminated dynamic allocation of sloc and plobs at each cycle in
       das_calctransforms() with -DMINIMISE_ALLOC.
 v1.103.1
-   PS 20092019
+   PS 20190920
    -- A minor technical change in prepare_transforms().
 v1.103.0
-   PS 19092019
+   PS 20190919
    -- Reshuffled transform calculations (S,G,M,w,T,X5...) for simplicity.
    -- Introduced cast2d() for changing matrix size without reallocation.
    -- Added compile flag -DMINIMISE_ALLOC as a default for CALC. Modified a
       number of procedures in calcs.c to use pre-allocated storage when
       compiled with -DMINIMISE_ALLOC.
 v1.102.0
-   PS 12092019
+   PS 20190912
    -- Changed (actually, corrected) the "moderation of spread reduction" (sec.
       2.7.4 of the User Guide) for the ETKF, making it consistent with the
       "relaxation to prior" technique by Zhang et al. 2004.
    -- Reshuffled interfaces of a number of function in calcs.[ch].
    -- Eliminated compile flags -DCHECK_G and -DCHECK_X5 (no need).
 v1.101.3
-   PS 06092019
+   PS 20190906
    -- Added <stdarg.h> to ncutils.c.
 v1.101.2
-   PS 06092019
+   PS 20190906
    -- Renamed read_ncvardouble() to ncu_readvardouble(), read_ncvarfloat() to
       ncu_readvarfloat(), and moved from prep_utils.[ch] to ncutils.[ch].
 v1.101.1
-   PS 06092019
+   PS 20190906
    -- Moved NetCDF procedures from utils.[ch] to ncutils.[ch].
 v1.101.0
-   PS 06092019
+   PS 20190906
    -- Added an option to check the time of model dumps used in
       asynchronous/FGAT DA versus the time of the corresponding observation
       time windows. This check is activated by adding the time variable name at
@@ -2261,92 +2264,92 @@ v1.100.5
    -- Moved code for calculating and writing spread, inflation, and vertical
       correlations from update/update.c to update/diag.c.
 v1.100.4
-   PS 04072019
+   PS 20190704
    -- Modified reader_mmt_standard() to read time from the file rather than set
       it from the file name.
    -- Eliminated tolerances on the observation window (DT_EPS) in obs_add().
 v1.100.3
-   PS 04072019
+   PS 20190704
    -- Added a couple of routine checks in read_ncvardouble() and
       read_ncvarfloat().
 v1.100.2
-   PS 02072019
+   PS 20190702
    -- Modified generic readers to read instrument tag from an appropiate global
       or variable attribute (attribute name "instrument", "Instrument",
       "INSTRUMENT", "platform", "Platform", "PLATFORM") when it exists.
 v1.100.1
-   PS 25062019
+   PS 20190625
    -- Added ncw_att_exists2(); modified NetCDF i/o procedures in prep_utils.c
       and utils.c to honor _FillValue, valid_min, valid_max, and valid_range
       only if these attributes are of the same type as their host variable.
 v1.100.0
-   PS 25062019
+   PS 20190625
    -- Added reader_z() for single profiles.
    -- Added ncw_inq_varsize().
    -- A number of supposedly cosmetic changes in readers.
 v1.99.10
-   PS 24062019
+   PS 20190624
    -- Corrected a defect in read_ncvardouble().
 v1.99.9
-   PS 21062019
+   PS 20190621
    -- Corrected a typo in writefield() and writerow() introduced in v1.99.6.
 v1.99.8
-   PS 19062019
+   PS 20190619
    -- A number mainly cosmetic changes to eliminate warnings from gcc v9.1.0
       about strncat(), strncpy(), and snprintf().
 v1.99.7
-   PS 18062019
+   PS 20190618
    -- Cosmetic changes in readfield() and read3dfield() to avoid compiler
       warnings about violating strict aliasing rules.
 v1.99.6
-   PS 17062019
+   PS 20190617
    -- Modified writefield() and writerow() for (hopefully) more consistent
       treatment of _FillValue, missing_value, valid_min, valid_max, and
       valid_range attributes.
 v1.99.5
-   PS 17062019
+   PS 20190617
    -- Modified readfield() and read3dfield() to provide more robust treatment
       (hopefully) of _FillValue, missing_value, valid_min, valid_max, and
       valid_range attributes.
 v1.99.4
-   PS 17062019
+   PS 20190617
    -- Corrected read_ncvarfloat() and read_ncvardouble() for data types of
       size 8.
 v1.99.3
-   PS 17062019
+   PS 20190617
    -- Modified read_ncvarfloat() and read_ncvardouble() for slightly better
       efficiency.
 v1.99.2
-   PS 13062019
+   PS 20190613
    -- Modified read_ncvarfloat() and read_ncvardouble() to take care of
       missing_value, valid_min, valid_max, and valid_range.
 v1.99.1
-   PS 13062019
+   PS 20190613
    -- Corrected read_ncvarfloat() and read_ncvardouble() introduced in v1.98.26
       to avoid overwriting of invalid values just been set to NaN.
 v1.99.0
-   PS 13062019
+   PS 20190613
    -- Added parameter ADDVAR to reader_xy_scattered() to test reversing
       particular SLA compensations.
 v1.98.27
-   PS 13062019
+   PS 20190613
    -- Modified reader_xy_gridded(), reader_xyz_gridded(), reader_xyh_gridded(),
       and reader_viirs_standard() to accommodate read_ncvarfloat() and
       read_ncvardouble().
 v1.98.26
-   PS 13062019
+   PS 20190613
    -- Added read_ncvarfloat() and read_ncvardouble() that read the whole
       variable and handle _FillValue, scale_factor and add_offset.
    -- Modified reader_xy_scattered() and reader_xyz_scattered() to accommodate
       read_ncvardouble() (with the gridded readers on the way).
 v1.98.25
-   PS 12062019
+   PS 20190612
    -- Untangled attrubutes scale_factor and add_offset in reader_xy_scattered()
       and reader_xyz_scattered().
    -- In obs_add() consider tests on MINDEPTH and MAXDEPTH failing when model
       depth is NaN.
 v1.98.24
-   PS 05062019
+   PS 20190605
    -- Improved error_std operation message in PREP log (used to be "adding
       error_std of %.3g:\n" for any operation).
    -- Changed year of the internal time base from 1990 to 1970.
@@ -2362,145 +2365,145 @@ v1.98.23
    -- Corrected plog_writestatevars_toassemble() and
       plog_writestatevars_direct() to skip non-existent locations on a grid.
 v1.98.22
-   PS 20052019
+   PS 20190520
    -- Completing v1.98.21 by the corresponding change in getnlevels().
 v1.98.21
-   PS 17052019
+   PS 20190517
    -- In field read/write procedures in utils.c -- for 4D variables allow the
       first dimension to be not only unlimited but also of size 1.
 v1.98.20
-   PS 17052019
+   PS 20190517
    -- A fix for v1.98.18: should not ask to set the lonbase in UPDATE now.
 v1.98.19
-   PS 15052019
+   PS 20190515
    -- A few minor, basically cosmetic, changes in update.c and grid.c.
 v1.98.18
-   PS 14052019
+   PS 20190514
    -- Skip building curvilinear horizontal grid map in UPDATE to save memory.
    -- Replaced grid_getdims() by grid_getsize() and model_getvargriddims() by
       model_getvargridsize().
 v1.98.17
-   PS 09052019
+   PS 20190509
    -- A very minor, almost cosmetic correction of printing pointlogs in
       enkfprm_print().
 v1.98.16
-   PS 09052019
+   PS 20190509
    -- Corrected count of obs. modified due to subgrid variability (was in the
       wrong loop, for obs., now for superobs.).
 v1.98.15
-   PS 07052019
+   PS 20190507
    -- In H_subsurf_standard() and H_subsurf_wsurfbias() -- in the case nk = 0
       use model_readfield() instead of model_read3dfield().
    -- Corrected das_setnmem() to use specified ensemble size if it is smaller
       than than the available one.
 v1.98.14
-   PS 03052019
+   PS 20190503
    -- Moved putting attribute "output" in pointlog files from plog_create()
       to plog_definestatevars().
 v1.98.13
-   PS 03052019
+   PS 20190503
    -- In pointlog files added global attribute "output" (which has value of
       either "analysis" or "increment") and forecast variables attribute
       "gridid".
 v1.98.12
-   PS 02052019
+   PS 20190502
    -- Corrected plog_writetransform() to handle case of zero local obs.
 v1.98.11
-   PS 02052019
+   PS 20190502
    -- Corrected plog_assemblestatevars().
    -- Corrected das_update() to write correct forecasts and increments in
       pointlogs for EnOI.
 v1.98.10
-   PS 01052019
+   PS 20190501
    -- Corrected the writing of EnOI ensemble in plog_writestatevars_direct() and
       plog_writestatevars_toassemble().
 v1.98.9
-   PS 01052019
+   PS 20190501
    -- Fixed a defect in plog_writestatevars_toassemble().
 v1.98.8
-   PS 01052019
+   PS 20190501
    -- Fixed defects in plog_definestatevars() and plog_assemblestatevars().
 v1.98.7
-   PS 01052019
+   PS 20190501
    -- In pointlog files added instrument ids.
 v1.98.6
-   PS 01052019
+   PS 20190501
    -- In pointlog files for each observation type added attribute
       "GRIDID_<type>".
 v1.98.5
-   PS 30042019
+   PS 20190430
    -- In pointlog files added global parameter "ngrids".
 v1.98.4
-   PS 30042019
+   PS 20190430
    -- A minor correction in pointlog initialisation in das_create().
 v1.98.3
-   PS 30042019
+   PS 20190430
    -- In pointlog files added global parameters MODE and SCHEME.
    -- In pointlog files changed grid parameter "depth" to "model_depth".
 v1.98.2
-   PS 29042019
+   PS 20190429
    -- A minor correction in plog_definestatevars().
 v1.98.1
-   PS 29042019
+   PS 20190429
    -- A minor correction in plogs_add().
 v1.98.0
-   PS 29042019
+   PS 20190429
    -- Changed point logs: now a pointlog entry specifies a geographic location
       instead of a grid node. In CALC, the ensemble transforms on each grid are
       calculated for this location. In UPDATE, the forecast and analysis state
       variables on each grid are interpolated to this location.
 v1.97.2
-   PS 05042019
+   PS 20190405
    --Fixed a kdtree related compilation defect in grid.c and grid.h manifested on
      Intel compilers. Thanks to Prasanth Divarkan for the report.
 v1.97.1
-   PS 04042019
+   PS 20190404
    -- Fixed a compilation defect in grid.c manifested in the case -DNO_GIDUTILS.
       Thanks to Prasanth Divarkan for the report.
 v1.97.0
-   PS 03042019
+   PS 20190403
    -- Added an optional entry STATSONLY to obstypes parameter file.
 v1.96.3
-   PS 28032019
+   PS 20190328
    -- Eliminated seeding drand48 from a fixed seed in shuffle(), both in
       utils.c and kdtree.c, to eliminate posibility of the generator becoming
       (re-)synchronised on different processes.
 v1.96.2
-   PS 28032019
+   PS 20190328
    -- Tidied up log messages. Made sure that if enkf_verbose = 0 then no log
       appears.
 v1.96.1
-   PS 28032019
+   PS 20190328
    -- Some minor shuffling of barriers in das_update(), probably with no
       noticable implications.
 v1.96.0
-   PS 27032019
+   PS 20190327
    -- Moved SOBSTRIDE from grid parameter file to obstypes parameter file.
       Therefore, one can either specify a common stride for superobing in the
       main paramater file, or (override it with) observation type specific
       strides.
 v1.95.5
-   PS 27032019
+   PS 20190327
    -- Changed field names obstype.windowmin -> obstype.obswindow_min,
       obstype.windowmax -> obstype.obswindow_max, obstype.day_min ->
       obstype.time_min, obstype.day_max -> obstype.time_max,
       enkfprm.windowmin -> enkfprm.obswindow_min, enkfprm.windowmax ->
       enkfprm.obswindow_max, grid.tree -> grid.nodetree.
 v1.95.4
-   PS 27032019
+   PS 20190327
    -- Corrected variable name in das_addmodifiederrors(), related to v1.94.3.
 v1.95.3
-   PS 27032019
+   PS 20190327
    -- Fixed defects in grid_gettree() and evaluate_2d_obs() introduced in
       v1.95.0.
 v1.95.2
-   PS 26032019
+   PS 20190326
    -- Fixed defect in obs_superob() untroduced in v1.95.1.
 v1.95.1
-   PS 26032019
+   PS 20190326
    -- A minor change in obsprm_read().
 v1.95.0
-   PS 26032019
+   PS 20190326
    -- Introduced a new parameter FOOTPRINT in observation parameter file, which
       specifies the observation footprint radius in km. Added field "footprint"
       to "struct observation". Modified 2D readers in model2obs.c to handle
@@ -2508,498 +2511,498 @@ v1.95.0
       FOOTPRINT to reader_amsr2_standard(), reader_xy_gridded(),
       reader_xy_scattered(), reader_xyz_gridded(), reader_xyz_scattered().
 v1.94.4
-   PS 25032019
+   PS 20190325
    -- Changed field name in struct observation from "day" to "time". A few other
       cosmetic changes.
 v1.94.3
-   PS 25032019
+   PS 20190325
    -- Changes some names in structures as well as output file formats. "std"
       generally became "estd" for "error std"; "date" in situation where it
       represents time in days became "day", "DA_JULDAY" became "DA_DAY". This is
       supposed to be a cosmetic change aimed at improving code consistency and
       readability.
 v1.94.2
-   PS 22032019
+   PS 20190322
    -- An empty entry "ZSTATINTS =" in the grid parameter file now specifies
       no vertical statistical intervals (as opposed to default intervals in the
       case of no entry).
 v1.94.1
-   PS 22032019
+   PS 20190322
    -- A minor correction in das_calctransforms() that fixes numerics of
       calculating partial SRF ("psrf") when pdfs is close to 0.
 v1.94.0
-   PS 21032019
+   PS 20190321
    -- Added entry ERROR_STD_MIN to obstypes parameter file to specify minimal
       allowed error standard deviation for an observation type.
    -- Made HFUNCTION entry optional, with the default value "standard".
 v1.93.4
-   PS 15032019
+   PS 20190315
    -- Moved checks for observations being in allowed spatial domains for their
       type (XMIN, XMAX, YMIN, YMAX, ZMIN, ZMAX) from readers to obs_add().
 v1.93.3
-   PS 14032019
+   PS 20190314
    -- In obs_add() implemented filtering by ot->zmin and ot->zmax.
    -- In das_printfobsstats() and das_printobsstats() changed filtering by
       depth intervals: z > z1 && z <= z2 became z >= z1 && z < z2.
 v1.93.2
-   PS 12032019
+   PS 20190312
    - Another follow-on fix to v1.93.0.
 v1.93.1
-   PS 12032019
+   PS 20190312
    - A follow-on fix to v1.93.0.
 v1.93.0
-   PS 12032019
+   PS 20190312
    -- Added entry ALIAS to obstypes parameter file that if specified is to be
       used instead of the variable name. The purpose is to handle situations
       when the surface field and 3D field of the same variable have different
       asynchronous settings.
 v1.92.5
-   PS 12032019
+   PS 20190312
    -- Modified reader_cmems_standard() to skip and continue on an invalid QC
       flag value.
 v1.92.4
-   PS 08032019
+   PS 20190308
    -- Modified das_updatefields() for the case "--output-increment" to set
       increment to 0 not only if the field element is too large, but also if
       it is is NaN.
 v1.92.3
-   PS 06032019
+   PS 20190306
    -- Modified readfield() to ignore k if there is only one vertical field in
       the file.
 v1.92.2
-   PS 04032019
+   PS 20190304
    -- Fixed obs_add() to handle PARAMETER MAXDEPTH in relevant readers. Thanks
       to Roger Scott for the bug report.
 v1.92.1
-   PS 04032019
+   PS 20190304
    -- Two technical fixes in das_updatefields() and writerow() to handle case
       with top layer id != 0.
 v1.92.0
-   PS 01032019
+   PS 20190301
    -- Added parameter MAXDEPTH to reader_xy_gridded(), reader_xy_scattered(),
       reader_xyz_gridded(), reader_xyz_scattered(), reader_xyh_gridded().
    -- Tidied up code for MINDEPTH in reader_rads_standard(),
       reader_rads_standard2(), reader_viirs().
 v1.91.13
-   PS 01022019
+   PS 20190201
    -- Removed re-seeding from addnoise(); modified enkf_init() to ensure that
       the random number generator is initialised randomly for each process.
 v1.91.12
-   PS 31012019
+   PS 20190131
    -- Re-seeded rand48() with the variable ID in addnoise() to make sure that
       different random sequences are used for different variables.
    -- Changed name model_getvardims() to model_getvargriddims().
 v1.91.11
-   PS 29012019
+   PS 20190129
    -- Replaced model_randomisefield() by addnoise() that enforces zero ensemble
       mean of the added perturbations.
 v1.91.10
-   PS 29012019
+   PS 20190129
    -- Added global parameters "version" and "alpha" to pointlogs.
 v1.91.9
-   PS 25012019
+   PS 20190125
    -- Fixed enkf_printcompileflags() for the flag NCW_SKIPSINGLE.
 v1.91.8
-   PS 24012019
+   PS 20190124
    -- Fixed X5 in pointlog files for SCHEME = ETKF.
 v1.91.7
-   PS 22012019
+   PS 20190122
    -- A cosmetic correction in printing domains in obstype_print().
 v1.91.6
-   PS 21012019
+   PS 20190121
    -- A minor correction in usage message.
 v1.91.5
-   PS 06122018
+   PS 20181206
    -- Added a few checks in reader_xy_scattered() and reader_xyz_scattered().
 v1.91.4
-   PS 05122018
+   PS 20181205
    -- Skip writing a variable to a pointlog if they are on different grids.
 v1.91.3
-   PS 28112018
+   PS 20181128
    -- Fixed for an unhandled case of ascending Z grids in grid_z2fk().
       Thanks to Paul Sandery for the bug report.
 v1.91.2
-   PS 28112018
+   PS 20181128
    -- Mirrored the fix from 1.91.1 in reader_xy_gridded().
 v1.91.1
-   PS 27112018
+   PS 20181127
    -- Fixed defect in reader_xyz_gridded().
       Thanks to Paul Sandery for the bug report.
 v1.91.0
-   PS 23112018
+   PS 20181123
    -- Added option "--use-existing-transforms" to CALC.
 v1.90.4
-   PS 23112018
+   PS 20181123
    -- A few changes in kdtree.c. The main one concerns the search of nodes
       within specified distance from a location, where individual allocations
       where replaced by allocations of blocks of 1024 nodes.
 v1.90.3
-   PS 21112018
+   PS 20181121
    -- A few minor changes in obs_read() and obs_write().
 v1.90.2
-   PS 20112018
+   PS 20181120
    -- Introduced compile flag MINIMISE_ALLOC in CALC, which aims at eliminating
       the largest sources of dynamic memory allocation during calculating
       transforms, which can cause OOM problems on very large system. (Nothing
       is supposed to change for default setting.)
 v1.90.1
-   PS 14112018
+   PS 20181114
    -- Updated to ncw v2.23.2: it now removes skipping singleton dimensions by
       default in ncw_copy_vardef(); one needs to define NCW_SKIPSINGLE to
       activate it.
 v1.90.0
-   PS 13112018
+   PS 20181113
    -- Added PREP parameter "--no-thinning".
 v1.89.17
-   PS 12112018
+   PS 20181112
    -- Moved das_setnmem() from update.c and ensobs.c to a single location
       in das_create().
 v1.89.16
-   PS 12112018
+   PS 20181112
    -- reader_amsr2_standard(): ignore option ADD_BIAS if variable "sses_bias"
       does not exist.
 v1.89.15
-   PS 09112018
+   PS 20181109
    -- Added MPI_Type_commit()/MPI_Type_free() after MPI_Type_contiguous().
       Seems to be necessary, but surprisingly OpenMPI worked without it, while
       Intel-MPI crashed.
 v1.89.14
-   PS 06112018
+   PS 20181106
    -- Fixed a few minor memory allocation/deallocation mismatches.
 v1.89.13
-   PS 05112018
+   PS 20181105
    -- Replaced a number of assertions in read/write procedures in utils.c by
       more explicit error messages.
 v1.89.12
-   PS 05112018
+   PS 20181105
    -- Modified dasystem.h to undefine HE_VIASHMEM when MPI is not defined.
 v1.89.11
-   PS 01112018
+   PS 20181101
    -- Modified default behaviour in enkf_calc.c:main() to exit with error if
       there are no observations; use "--ignore-no-obs" to proceed cleanly.
 v1.89.10
-   PS 01112018
+   PS 20181101
    -- Modified reading depth in reader_cmems_standard(). Now for each datum
       the first valid depth value out of four candidate variables is used.
 v1.89.9
-   PS 31102018
+   PS 20181031
    -- A number of minor changes in HE stuff, supposed to be cosmetic.
 v1.89.8
-   PS 29102018
+   PS 20181029
    -- A number of minor, mostly cosmetic, changes.
 v1.89.7
-   PS 27102018
+   PS 20181027
    -- Replaced a number of assert() calls by more meaningful error messages in
       a number of read/write procedures in utils.c.
 v1.89.6
-   PS 26102018
+   PS 20181026
    -- ncw_copy_vardef(): fixed a defect and modified for multiple unlimited
       dimensions.
 v1.89.5
-   PS 25102018
+   PS 20181025
    -- Fixed defect introduced in v1.89.3 in writefield() and writerow() (handle
       # records = 0).
 v1.89.4
-   PS 24102018
+   PS 20181024
    -- Fixed an internal overflow in multiplication at calculating the size of
       the HE array in das_getHE(). This defect manifested in large systems only.
 v1.89.3
-   PS 23102018
+   PS 20181023
    -- Replaced utils.c:hasunlimdim() by ncw.c:ncw_var_hasunlimdim().
 v1.89.2
-   PS 18102018
+   PS 20181018
    -- Added ADDBIAS parameter to reader_amsr2_standard() (initially implemented
       by Xinmei Huang).
 v1.89.1
-   PS 18102018
+   PS 20181018
    -- A bit of tidying up.
 v1.89.0
-   PS 17102018
+   PS 20181017
    -- Introduced entries "DOMAIN" in the grid parameter file and "DOMAINS" in
       the obstypes parameter file. They provide a mechanism for disconnecting
       observations of a given type from updating variables on certain grids.
       (See sec. 2.7.8 "Domains" of the User Guide.)
 v1.88.4
-   PS 15102018
+   PS 20181015
    -- Corrected island() to handle the case when Z axis is directed towards the
       surface.
 v1.88.3
-   PS 26092018
+   PS 20180926
    -- Added obs_calcstats() in enkf_prep.c:main() in the case --no-superobing to
       get correct counts of observations of each type.
 v1.88.2
-   PS 24092018
+   PS 20180924
    -- Removed assertion z >= 0 in mldtaper().
 v1.88.1
-   PS 21092018
+   PS 20180921
    -- Fixed a defect in model_addorreplacedata().
 v1.88.0
-   PS 20092018
+   PS 20180920
    -- Modified reader_xy_gridded(), reader_xyz_gridded(), reader_xy_scattered(),
       reader_xyz_scattered() to allow multiple instances of QC flags (e.g.
       for the observed variable and coordinates). In prep_utils.c created
       get_lonname()m get_latname(), get_zname(), get_timename(), get_qcflags()
       for common treatment in readers.
 v1.87.1
-   PS 17092018
+   PS 20180917
    -- Added updating the count of thinned observations to obs_superob().
 v1.87.0
-   PS 17092018
+   PS 20180917
    -- To deal with data from high-frequency instruments -- modified
       obs_superob() to thin superobed observations made at the same location.
       Added STATUS_THINNED to mark the obs being thinned; modified
       print_obsstats() to report the number of thinned obs in PREP.
 v1.86.3
-   PS 14092018
+   PS 20180914
    -- Corrected the code for counting the number of unique locations in
       reader_cmems_standard(). Added this code to reader_cars_standard().
 v1.86.2
-   PS 13092018
+   PS 20180913
    -- Modified island() to check whether the cell is above the bottom rather
       than whether the column is on land or not.
 v1.86.1
-   PS 12092018
+   PS 20180912
    -- Fixed a defect in obs_superob() that (extremely rarely) manifested as
       "Assertion `o->status == 0' failed".
 v1.86.0
-   PS 12092018
+   PS 20180912
    -- Included printing description of the superob itself when running PREP
       with --describe-superob.
 v1.85.10
-   PS 10092018
+   PS 20180910
    -- Moved field "batch" in "struct observation" from "short int" to "int"
       because of the overflow caused by drifter boys data from CMEMS.
 v1.85.9
-   PS 07092018
+   PS 20180907
    -- In reader_cmems_standard() - changed time variable from JULD_LOCATION
       to JULD.
 v1.85.8
-   PS 06092018
+   PS 20180906
    -- Added a few checks on whether all data for a variable is missing in
       reader_cmems_standard().
 v1.85.7
-   PS 06092018
+   PS 20180906
    -- A few relatively minor changes in reader_cmems_standard(),
       reader_xy_gridded(), and reader_xyz_gridded(), some log related, others
       qcflag handling related.
 v1.85.6
-   PS 06092018
+   PS 20180906
    -- Corrected description of the reader in the header of reader_cmems.c.
 v1.85.5
-   PS 05092018
+   PS 20180905
    -- Corrected reader_cmems_standard() to handle case of no data of specified
       kind in the file.
 v1.85.4
-   PS 05092018
+   PS 20180905
    -- Corrected defect in calculating the number of unique locations in
       reader_mmt_standard() and reader_cmems_standard().
 v1.85.3
-   PS 05092018
+   PS 20180905
    -- Corrected depth input in reader_cmems_standard().
 v1.85.2
-   PS 05092018
+   PS 20180905
    -- Corrected qcflag input in reader_cmems_standard().
 v1.85.1
-   PS 05092018
+   PS 20180905
    -- Corrected time input in reader_cmems_standard().
 v1.85.0
-   PS 05092018
+   PS 20180905
    -- Added reader_cmems_standard() for profiles from Copernicus.
 v1.84.11
-   PS 30082018
+   PS 20180830
    -- Updated ncw.[ch] to v2.21.0.
 v1.84.10
-   PS 29082018
+   PS 20180829
    -- Modified das_setnmem() to exit with error if the detected ensemble size is
       less than the specified one.
    -- Some trivial changes in stringtable.[ch].
 v1.84.9
-   PS 24082018
+   PS 20180824
    -- Passed corrections made in v1.83.15 in reader_xy_gridded.c to
       reader_xyz_gridded.c.
 v1.84.8
-   PS 17082018
+   PS 20180817
    -- Added another barrier in enkf_calc.c::main().
       Thanks to Paul Sandery for the bug report.
 v1.84.7
-   PS 16082018
+   PS 20180816
    -- Added a barrier in das_calcinnandspread() that is supposed to fix a
       rarely (but consistently when it does) manifested defect with HE_VIASHMEM.
       Thanks to Roger Scott for the bug report.
 v1.84.6
-   PS 16082018
+   PS 20180816
    -- Moved the barrier introduced in v1.84.4 to a (hopefully) better position.
       Thanks to Paul Sandery for the bug report.
 v1.84.5
-   PS 15082018
+   PS 20180815
    -- Modified st_add() to handle the recent replacement st_add_ifabsent() by
       st_add() + check (which is more robust, I guess) in obs_read(): it now
       simply returns (not quits) if the existing entry has the same ID as the
       requested ID.
       Thanks to Paul Sandery for the bug report.
 v1.84.4
-   PS 15082018
+   PS 20180815
    -- Put a barrier in enkf_calc.c::main() that is supposed to fix occasional
       HDF errors.
       Thanks to Paul Sandery for the bug report.
 v1.84.3
-   PS 14082018
+   PS 20180814
    -- Fixed (I hope) a defect in das_writevcorrs() sometimes manifested in
       segfaults.
       Thanks to Paul Sandery for the bug report.
 v1.84.2
-   PS 14082018
+   PS 20180814
    -- Fixed reading of products and instruments from "observations.nc" in
       obs_read(). (This defect was probably hanging from 1.83.10.)
 v1.84.1
-   PS 13082018
+   PS 20180813
    -- Fixed defect introduced in v1.83.14.
       Thanks to Roger Scott and Paul Sandery for the bug report.
 v1.84.0
-   PS 13082018
+   PS 20180813
    -- find_files(): merged pull request by Hugo Oliveira (to allow opendap
       access).
 v1.83.15
-   PS 07082018
+   PS 20180807
    -- Fixed 2 defects in regard to qcflag in reader_xy_gridded().
       Thanks to Hugo Oliveira for drawing attention.
 v1.83.14
-   PS 03082018
+   PS 20180803
    -- A fix in enkf_calc() that prevents of processes other than rank = 0 write
       the modified errors to observations.nc.
    -- A cosmetic change in das_writeinflation().
 v1.83.13
-   PS 02082018
+   PS 20180802
    -- Fixed defects in regard to qcflag in reader_xy_gridded().
       Thanks to Hugo Oliveira for the tip.
    -- Updated ncw.[ch] to v2.20.0.
 v1.83.12
-   PS 30072018
+   PS 20180730
    -- Another correction to obs_read().
 v1.83.11
-   PS 30072018
+   PS 20180730
    -- Corrected obs_read() to take care of the recently added attribute
       "long_name" for some variables.
    -- Corrected (I hope) the report of the report on subgrid variability in
       PREP.
 v1.83.10
-   PS 27072018
+   PS 20180727
    -- Added "long_name" attribute to variables in observations.nc and
       observations-orig.nc.
 v1.83.9
-   PS 23072018
+   PS 20180723
    -- Modified readfield(), writefield(), read3dfield(), writerow() for
       (hopefully) more robust handling of the fill value and valid range. Not
       expected to have any effect in majority of existing applications.
 v1.83.8
-   PS 20072018
+   PS 20180720
    -- In reader_mmt_standard() -- allow to proceed if no flags TEMP_BLUELINK_QC
       or PSAL_BLUELINK_QC are found.
 v1.83.7
-   PS 16072018
+   PS 20180716
    -- A minor modification in writefield().
 v1.83.6
-   PS 16072018
+   PS 20180716
    -- A minor modification in readfield().
 v1.83.5
-   PS 10072018
+   PS 20180710
    -- A minor but potentially important fix in das_writevcorrs() (it ensures
       that vcorr.nc is created only once).
 v1.83.4
-   PS 06072018
+   PS 20180706
    -- Added QCFLAGNAME and QCFLAGVALS to reader_xy_scattered(),
       reader_xy_gridded(), reader_xyz_gridded(), reader_xyh_gridded().
 v1.83.3
-   PS 05072018
+   PS 20180705
    -- Eliminated enquiry about dimension "nobs" in reader_xy_scattered().
 v1.83.2
-   PS 05072018
+   PS 20180705
    -- Eliminated enquiry about dimension "nobs" in reader_xyz_scattered() (for
       now).
    -- Modified obsprm_read() to enable reading multiple parameter values.
 v1.83.1
-   PS 05072018
+   PS 20180705
    -- Added QCFLAGNAME and QCFLAGVALS to reader_xyz_scattered() (for now).
    -- Added prmfname to struct obsmeta for better error messaging in readers.
 v1.83.0
-   PS 29062018
+   PS 20180629
    -- Modified superob grid so that the centres of superob cells now coincide
       with the nodes of the grid for the corresponding model variable.
       This addresses the "second problem" reported by Hugo Oliveira in
       https://github.com/sakov/enkf-c/issues/5.
 v1.82.4
-   Hugo Oliveira 27062018
+   Hugo Oliveira 20180627
    -- Fixed bugs for sigma introduced in v1.81.0.
 v1.82.3
-   PS 26062018
+   PS 20180626
    -- A fix of a defect in ncw_copy_vardef() that often prevented creating
       unlimited dimension.
    -- A few fixes in update.c that make it possible to calculate forecast
       spread without running CALC (note that one needs to comment out point
       log specs in the main parameter file for it).
 v1.82.2
-   PS 25062018
+   PS 20180625
    -- A minor fix in ncw_copy_vardef() to deal with unlimited dimensions.
    -- A minor (supposedly cosmetic) rewrite in traceprod().
 v1.82.1
-   PS 22062018
+   PS 20180622
    Modified ncw_copy_vardef() to handle the case when some of the dimensions
    of the variable being copied already exist in the destination file and have
    different length. This manifested in errors during assembly of spread.nc
    (and, I guess, inflation.nc).
 v1.82.0
-   PS 19062012
+   PS 20120619
    Harmonised specifying LOCRAD in the main parameter file with that in the
    obstypes parameter file. Replaced WEIGHT by LOCWEIGHT.
 v1.81.2
-   PS 18062018
+   PS 20180618
    A bit of clean-up; in particular removed asynchronous entries from struct
    enkfprm, as they belong now to struct obstype.
 v1.81.1
-   PS 18062018
+   PS 20180618
    Cosmetic changes; in particular renamed obsmeta.[ch] to obsprm.[ch].
 v1.81.0
-   PS 15062018
+   PS 20180615
    Modified code for sigma coordinate to permit stretching as described in
    https://www.myroms.org/wiki/Vertical_S-coordinate, Vstretching = 5
    (Vstretching = 2..4 did not require that, and Vstretching = 1 corresponds to
    the "old" stretching function (1) that is not handled in EnKF-C).
 v1.80.9
-   PS 14062018
+   PS 20180614
    Corrected calculation of zt[] in gz_sigma_z2fk() and in grid_fk2z() for
    "g->vtype == GRIDVTYPE_SIGMA" in the case when hc != 0.
    Thanks to Frank Colberg for the bug report and correction.
 v1.80.8
-   PS 12062018
+   PS 20180612
    Cosmetically modified stringtable.[ch].
 v1.80.7
-   PS 12062018
+   PS 20180612
    A few minor changes to make sure that the system runs fine when nobs = 0 (and
    CALC is run with --ignore-no-obs).
 v1.80.6
-   PS 08062018
+   PS 20180608
    A correction in reader_xy_gridded().
 v1.80.4
-   PS 07062018
+   PS 20180607
    Re-wrote das_writecorrs() for better parallelisation.
 v1.80.3
-   PS 07062018
+   PS 20180607
    -- Multiple technical changes. Among substantial ones: it seems that the
       lon/lat coordinate order in reader_xy_gridded() and reader_xyz_gridded()
       has been swapped (i.e. lat was assumed to be the innermost one).
 v1.80.2
-   PS 07062018
+   PS 20180607
    -- Some internal reshuffling, mainly concerning reading/writing of the
       fields, and also of das_writecorrs(), which seems too slow.
 v1.80.1
-   PS 06062018
+   PS 20180606
    -- Added UPDATE option "--calculate-vertical-correlations".
 v1.80.0
-   PS 06062018
+   PS 20180606
    -- Added UPDATE option "--calculate-forecast-spread". This skips calculating
       analysis spread.
 v1.79.2
-   PS 04062018
+   PS 20180604
    -- Trying to work through occasional problems arising when trying to put
       spreads of each variable (normally stored in different files) into common
       "spread.nc". This fix targets a particular MOM feature that creates output
@@ -3007,216 +3010,216 @@ v1.79.2
       of the grids the variables are defined on... Therefore: in
       ncw_copy_vardef() -- do not create outer limited dimensions of size 1.
 v1.79.1
-   PS 01062018
+   PS 20180601
    -- A minor change in model_create() to permit case sensitive grid names.
 v1.79.0
-   PS 30052018
+   PS 20180530
    -- In reader_mmt.c: only use data with TEMP_BLUELINK_QC (for T) or
       PSAL_BLUELINK_QC (for S) = 0.
 v1.78.0
-   PS 21052018
+   PS 20180521
    -- Shifted transform used for updating an observation at (fi, fj) from
       ((int) fi, (int) fj) to ((int) (fi + 0.5), (int) (fj + 0.5)). This is
       supposed to be more consistent, but inpractice makes a very little
       difference.
 v1.77.1
-   PS 09052018
+   PS 20180509
    -- Added an error message in das_setnmem() to print the name of the missing
       model file when nmem = 0.
 v1.77.0
-   PS 03052018
+   PS 20180503
    -- Added capability to limit the number of observations of each type used
       in local analyses via entries NLOBSMAX in the main and obstypes parameter
       files.
 v1.76.5
-   PS 01052018
+   PS 20180501
    -- Removed what supposed to be a check on positive layer thicknesses in
       gz_hybrid_create(), as one needs to run it on the layer coordinates rather
       than on at/ac/bt/bc coefficients, and for that one needs to know the
       (approximate) surface pressure that seems unavailble at that point.
 v1.76.4
-   PS 01052018
+   PS 20180501
    -- Corrected assertions at the end of gz_z_create() and gz_sigma_create() to
       work for 1-layer model (replaced < by <=).
       Thanks to Paul Sandery for the report.
 v1.76.3
-   PS 01052018
+   PS 20180501
    -- Corrected error message in reader_xyh_gridded().
       Thanks to Paul Sandery for the report.
 v1.76.2
-   PS 30042018
+   PS 20180430
    -- Removed redundant declarations in model.h.
 v1.76.1
-   PS 27042018
+   PS 20180427
    -- Corrected update_HE() and update_Hx() in the case -DHE_VIASHMEM. This is
       a relatively minor correction that should improve calcuation of analysis
       observation stats.
 v1.76.0
-   PS 27042018
+   PS 20180427
    -- Moved specification of ZSTATINTS from the main parameter file to the grid
       parameter file.
       NOTE: this may require update of the existing parameter files.
 v1.75.0
-   PS 27042018
+   PS 20180427
    -- Removed redundant struct obsdomain in enkfprm.h.
 v1.74.13
-   PS 24042018
+   PS 20180424
    -- Corrected defect in distribute_iterations() introduced in v1.74.1
 v1.74.12
-   PS 23042018
+   PS 20180423
    -- das_getHE(): a correction of the ensemble size in the case
       (das->mode == MODE_ENOI && enkf_fstatsonly).
 v1.74.11
-   PS 20042018
+   PS 20180420
    -- A minor correction in update_Hx() and update_HE().
 v1.74.10
-   PS 20042018
+   PS 20180420
    -- A few minor modifications in update_Hx() and update_HE() for faster
       cycling of parallel jobs. Increased HE_NPROCMAX from 10 to 20.
 v1.74.9
-   PS 20042018
+   PS 20180420
    -- Do not moderate observations if observations.nc already contains moderated
       obs. Previously, the moderated obs has not been written in this case, but
       still moderated (for the second time).
 v1.74.8
-   PS 20042018
+   PS 20180420
    -- A minor correction in update_Hx(). A few cosmetic (I think) corrections.
 v1.74.7
-   PS 19042018
+   PS 20180419
    -- Improved gather_St() (hopefully).
 v1.74.6
-   PS 19042018
+   PS 20180419
    -- Improved gathering of HE with -DHE_VIASHMEM. Removed a few barriers.
 v1.74.5
-   PS 19042018
+   PS 20180419
    -- Mainly barriers to work with -DHE_VIASHMEM.
 v1.74.4
-   PS 18042018
+   PS 20180418
    -- A minor correction in update_HE().
 v1.74.3
-   PS 18042018
+   PS 20180418
    -- It seems that MPI_Barrier() is needed before MPI_Allgatherv()...
 v1.74.2
-   PS 18042018
+   PS 20180418
    -- Fixed a defect in the latest version of distribute.c.
 v1.74.1
-   PS 18042018
+   PS 20180418
    -- Limited the number of parallel processes updating HE by
       min(10, nprocesses); otherwhile I/O can become a bottleneck, I think.
 v v1.74.0
-   PS 17042018
+   PS 20180417
    -- Introduced shared memory model for HE in CALC (need to be compiled with
       -DHE_VISHMEM). This is useful for situations when CALC becomes memory
       limited.
    -- Parallelised update_HE() when compiled with -DHE_VIASHMEM.
 v1.73.1
-   PS 10042018
+   PS 20180410
    -- Eliminated an argument in H_fn definition in allhs.h.
 v1.73.0
-   PS 06042018
+   PS 20180406
    -- Using a user defined MPI data type for communicating ensemble obs between
       members rather than MPI_float. This allows to overcome the MPI limit on
       the number of elements (currently 2^31 - 1) that manifests when the number
       of ensemble observations becomes very large (>~ 2.5e8).
    -- A minor modification in enkf_prep to print obs stats when not superobing.
 v1.72.1
-   PS 06042018
+   PS 20180406
    -- A (probably, temporal) fix for a very rarely manifested defect caused by
       the mismatch between the data types used for observation fractional grid
       coordinates when stored in observations.nc (float) and when first
       calculated in data readers (double).
 v1.72.0
-   PS 27032018
+   PS 20180327
    -- Introduced a new parameter EXCLUDEINST in reader_mmt_standard(). Should be
       used as e.g. "PARAMETER EXCLUDEINST = WMO995".
 v1.71.2
-   PS 27032018
+   PS 20180327
    -- A possible bug fix in grid_setlonbase(). A few cosmetic changes in grid.c.
       A minor change in Makefile.
 v1.71.1
-   PS 26032018
+   PS 20180326
    -- A minor modification for Z grids: when ZCVARNAME is specified --
       distinguish cases nkc = nk and nkc = nk + 1.
 v1.71.0
-   PS 26032018
+   PS 20180326
    -- Implemented the "new" ROMS formulation of the vertical sigma coordinate,
       with the associated changes in gridprm.[ch] and grid.c.
 v1.70.5
-   PS 08032018
+   PS 20180308
    -- Eliminated field "nallocated" in struct stringtable.
 v1.70.4
-   PS 08032018
+   PS 20180308
    -- Eliminated getnumlevels(), which was redundant because of getnlevels().
 v1.70.3
-   PS 08032018
+   PS 20180308
    -- Changed find_files() to use glob rather than shell command "ls".
 v1.70.2
-   PS 07032018
+   PS 20180307
    -- In utils.c replaced code borrowed from Jdn_L.C for day difference
       calculation by that from Scaldate.C (see
       http://www.diyspeakers.net/snippets.org/c.snippets.org/browser.html).
 v1.70.1
-   PS 06032018
+   PS 20180306
    -- A minor change in error messages in readfield() and read3dfield().
 v1.70.0
-   PS 06032018
+   PS 20180306
    -- Eliminated readfield() and read3dfield(); renamed readfield2() as
       readfield() and read3dfield2() as read3dfield(); modified the rest of the
       code accordingly. This ensures that the dimensions of the fields read are
       always consistent with the assumed dimensions.
 v1.69.7
-   PS 15022018
+   PS 20180215
    -- Tidied up output in print_obsstats().
    -- A few other cosmetic changes.
 v1.69.6
-   PS 31012018
+   PS 20180131
    -- Reverted to DEPTHFNAME being optional for sigma grids.
    -- Corrected defect in reading VDIR in the grid parameter file.
 v1.69.5
-   PS 31012018
+   PS 20180131
    -- Cut redundant interpolations in grid_fk2z() for hybrid grids.
 v1.69.4
-   PS 30012018
+   PS 20180130
    -- Modified grid_fk2z() accordingly (see v1.69.3). (This includes correcting
       a bug in grid_fk2z() for hybrid grids.)
 v1.69.3
-   PS 25012018
+   PS 20180125
    -- Modified z2fk_basic() to handle the case
       zt[i] != 0.5 * (zc[i] + zc[i + 1]).
 v1.69.2
-   PS 25012018
+   PS 20180125
    -- Modified hybrid grids stuff in grid.c to get robust z <-> k conversions.
 v1.69.1
-   PS 25012018
+   PS 20180125
    -- Modified fk2z() for hybrid grids. (Still may need some attention.)
 v1.69.0
-   PS 24012018
+   PS 20180124
    -- Modified checks of a point belonging to a longitude interval in
       das_printobsstats() and das_printfobsstats.
 v1.68.12
-   PS 23012018
+   PS 20180123
    -- Fixed a bug in reader_xyh_gridded().
    -- Tidied obs_add().
    -- Corrected enkf_prep.c:main() for the case --no-superobing.
 v1.68.11
-   PS 22012018
+   PS 20180122
    -- Corrected placement of #endif in grid.c that resulted in a compilation
       error with -DNO_GRIDUTILS.
 v1.68.10
-   PS 22012018
+   PS 20180122
    -- A minor fix in enkf_prep.c.
 v1.68.9
-   PS 20012018
+   PS 20180120
    -- A minor change of the work flow in PREP.
 v1.68.8
-   PS 19012018
+   PS 20180119
    -- Finalising this development patch.
 v1.68.7-dev
-   PS 19012018
+   PS 20180119
    -- Added write/read of superobs in PREP before checking for land to exclude
       round-up effects.
 v1.68.6-dev
-   PS 19012018
+   PS 20180119
    -- Allow running CALC twice (I hope), just ignoring the previous stuff.
    -- Made sob_stride grid-dependent. SOBSTRIDE = 0 means no superobing on this
       grid.
@@ -3227,13 +3230,13 @@ v1.68.6-dev
       grid*.
    -- Added obstypes_set().
 v1.68.5-dev
-   PS 17012018
+   PS 20180117
    -- Added deletion of superobs on land in PREP.
 v1.68.4-dev
-   PS 16012018
+   PS 20180116
    -- Added check for superobs being on land in PREP when obs->stride > 1.
 v1.68.3-dev
-   PS 16012018
+   PS 20180116
    -- Eliminated STATUS_ROUNDUP and associated code in model2obs(). Moved
       the associated check to PREP.
    -- Moved calculation of struct observation.model_depth from paticular readers
@@ -3244,16 +3247,16 @@ v1.68.3-dev
    -- Synced ncw.[ch] with ncw-c v2.15.
    -- Eliminated STATUS_MISSING as it is not used anymore.
 v1.68.2-dev
-   PS 16012018
+   PS 20180116
    -- Brought grid_describeprm() up to date.
    -- Corrected error message in das_calcinnandspread() ("no point to
       continue").
    -- Started updating the user guide.
 v1.68.1-dev
-   PS 16012018
+   PS 20180116
    -- Modified error message in reader_xyh_gridded().
 v1.68.0-dev
-   PS 16012018
+   PS 20180116
    -- Substantial changes in the vertical grid code. The entries XDIMNAME,
       YDIMNAME, ZDIMNAME have been eliminated from the grid parameter file.
       Two new optional parameters have been added:
@@ -3261,208 +3264,208 @@ v1.68.0-dev
         - ZCVARNAME.
    -- Added ncw_inq_vardimlen().
 v1.67.7
-   PS 15012018
+   PS 20180115
    -- In readfield(), readfield2(), read3dfield(), read3dfield2() allowed the
       extra outer dimension to be a non-record dimension if its length is 1.
 v1.67.6
-   PS 15012018
+   PS 20180115
    -- Fixed defect in v1.67.5.
 v1.67.5
-   PS 13012018
+   PS 20180113
    -- Added dimension check in reader_xyh_gridded().
 v1.67.4
-   PS 11012018
+   PS 20180111
    -- Updated ncw.c to v2.13 (adds trailing zero to extracted text attribute).
    -- Modified tunits_convert() to understand "hours".
    -- Changed data type of calcstats.nlobs_sum from int to long long int.
 v1.67.3
-   PS 05012018
+   PS 20180105
    -- Corrected a defect in reading INSTRUMENT parameter in reader_xy*()
       procedures.
 v1.67.2
-   PS 04012018
+   PS 20180104
    -- Elaborated observation stats: split "noutside" into "noutside_grid",
       "noutside_obsdomain" and "noutside_obswindow".
 v1.67.1
-   PS 03012018
+   PS 20180103
    -- Changed cycling in reader_xyh_gridded() to make k the fastest index (this
       is supoposed to accelerate fk2z and z2fk conversions).
 v1.67.0
-   PS 03012018
+   PS 20180103
    -- Replaced TODO in obs_create_fromsingleob() by a call to model_fk2z().
 v1.66.5-dev
-   PS 03012018
+   PS 20180103
    -- Implemented grid_fk2z() for GRIDVTYPE_HYBRID.
 v1.66.4-dev
-   PS 03012018
+   PS 20180103
    -- Added a few lacking pieces for hybrid vertical grids.
    -- Modified update_HE() to handle observations on multiple grids.
    -- Updated ncw.c to v2.12 to fix defect in ncw_check_vardims().
 v1.66.3-dev
-   PS 02012018
+   PS 20180102
    -- Added reader_xyh_gridded() for 3D data with hybrid vertical coordinate.
       (Not tested yet.)
 v1.66.2-dev
-   PS 11122017
+   PS 20171211
    -- Fixed a defect in Makefile introduced in r556.
 v1.66.1-dev
-   PS 11122017
+   PS 20171211
    -- Continuing: fixed a lot of silly bugs. This version should work with
       historic settings as long as one does not try using "VTYPE = HYBRID".
 v1.66.0-dev
-   PS 11122017
+   PS 20171211
    -- Started implementing hybrid vertical grid.
 v1.65.8
-   PS 07122017
+   PS 20171207
    -- Corrected instrument string in reader_mmt_standard().
 v1.65.7
-   PS 05122017
+   PS 20171205
    -- Renamed arch/make.inc.linux to arch/make.inc.linux-desktop-lapack, and
       arch/make.inc.mkl to arch/make.inc.linux-server-mkl
 v1.65.6
-   PS 04122017
+   PS 20171204
    -- Cosmetic updates of arch/make.inc.linux and arch/make.inc.mkl.
 v1.65.5
-   PS 27112017
+   PS 20171127
    -- Fixed a defect in get_shift() associated with v1.65.4.
 v1.65.4
-   PS 27112017
+   PS 20171127
    -- Changed specification for edge-aligned asynchronous intervals from "n"
       (for non-centred) to "e" (for edge-aligned).
 v1.65.3
-   PS 24112017
+   PS 20171124
    -- Added checks on dimensions of DEPTH and NLEVELS fields in grid.c.
 v1.65.2
-   PS 24112017
+   PS 20171124
    -- Introduced option "non-centred" for the asynchronous time binning
       intervals. By default the interval 0 is centred about the assimilation
       time. When specified as "non-centred" its start considdes with the
       assimilation time.
 v1.65.1
-   PS 14112017
+   PS 20171114
    -- A minor correction in obstypes_read().
 v1.65.0
-   PS 10112017
+   PS 20171110
    -- Added a new option to enkf_prep: "--no-superobing-across-instruments" to
       make it possible to obtain clean stats on each instrument type.
 v1.64.4
-   PS 09112017
+   PS 20171109
    -- In model_adddata() added a check that the field dimension matches the
       the assumed (model) dimension.
 v1.64.3
-   PS 07112017
+   PS 20171107
    -- Included observations outside strictly defined observation window into
       slot "outside" in observation statistics reported by PREP.
 v1.64.2
-   PS 07112017
+   PS 20171107
    -- "ASYNC 0" is now considered as specifying synchronous DA (i.e. is
       equivalent to the absense of this entry).
 v1.64.1
-   PS 07112017
+   PS 20171107
    -- Modified grid_create() to allow z-grids with no depth specified (e.g. for
       atmosphere). `numlevels' is then simply set to the number of layers
       everywhere.
 v1.64.0
-   PS 07112017
+   PS 20171107
    -- Made observation window observation type dependent. The common observation
       main window still can be set from the main parameter file. For a
       particular observation type it can be overwritten in the obstypes
       parameter file.
 v1.63.4
-   PS 01112017
+   PS 20171101
    -- Added a barrier before removing ".enkftmp".
 v1.63.3
-   PS 01112017
+   PS 20171101
    -- Write tiles for pointlog files in directory ".enkftmp" (used to be written
       in the work directory).
 v1.63.2
-   PS 23102017
+   PS 20171023
    -- Corrected VIIRS reader. Now PARAMETER KIND = 1 or PARAMETER KIND = 2 will
       use the nighttime or dayghlight obs only, and PARAMETER KIND = 3 will use
       all observations.
 v1.63.1
-   PS 19102017
+   PS 20171019
    -- Added optional PARAMETER KIND to reader_viirs_standard().
 v1.63.0
-   PS 03102017
+   PS 20171003
    -- Added reader_xyz_scattered.c.
 v1.62.2
-   PS 27092017
+   PS 20170927
    -- Fixed (hopefully) a subtle defect in handling periodic grids. It
       manifested in getting weird longitude values for super-observations when
       the collated obs had fi (fractional i indices) both in [ni - 1, ni - 0.5)
       and [ni - 0.5, ni) intervals.
       Thanks to Matt Chamberlain and Russ Fiedler for the bug report.
 v1.62.1
-   PS 26092017
+   PS 20170926
    -- Added optional parameters VARSHIFT and MINDEPTH to
       reader_viirs_standard().
 v1.62.0
-   PS 21092017
+   PS 20170921
    -- Added reader_xyz_gridded(). It mainly targets assimilating re-analysis
       fields.
 v1.61.6
-   PS 15092017 (actually Russ Fiedler)
+   PS 20170915 (actually Russ Fiedler)
    -- Corrected the call to MPI_Allgatherv() in ensobs.c:
       MPI_Allgatherv(das->S[my_first_iteration],...) became
       MPI_Allgatherv(MPI_IN_PLACE,...). It seems that the previous version
       started to work dogy with OpenMPI v1.10.2.
 v1.61.5
-   PS 14092017
+   PS 20170914
    -- Removed redundant reader_aquarius.c and reader_smos.c (these data are now
       handled by reader_xy_gridded.c).
 v1.61.4
-   PS 13092017
+   PS 20170913
    -- Modified reader_xy_gridded() to allow a record dimension with a single
       record only (for now).
 v1.61.3
-   PS 13092017
+   PS 20170913
    -- Modified reader_xy_gridded() and reader_xy_scattered() to allow NaNs as
       fill values. Necessary to make it possible to use for reading SMOS data.
 v1.61.2
-   PS 15082017
+   PS 20170815
    -- A minor modification in the observation constructor in CALC.
 v1.61.1
-   PS 15082017
+   PS 20170815
    -- A change to permit variable names in the state vector (defined in the
       model prm file) different by case only, e.g.: t and T, u and U etc.
 v1.61.0
-   PS 15082017
+   PS 20170815
    -- Made STRIDE grid dependent.
 v1.60.4
-   PS 11082017
+   PS 20170811
    -- Cosmetic changes.
 v1.60.3
-   PS 02082017
+   PS 20170802
    -- Modified reader_xy_gridded.c and reader_xy_scattered.c to allow lack of
       the time variable. Time is assumed then to be at the anaysis time.
 v1.60.2
-   PS 02082017
+   PS 20170802
    -- Modified reader_xy_gridded.c to handle curvilinear grids.
 v1.60.1
-   PS 07062017
+   PS 20170607
    -- Some minor portability related changes in hash.[ch].
 v1.60.0
-   PS 26052017
+   PS 20170526
    -- Corrected (I hope) the sign of the bias correction in the mixed layer in
       subsurface fields. (It should be the same in H_subsurf_wsurfbias() and
       in H_surf_biased().)
 v1.59.2
-   PS 30032017
+   PS 20170330
    -- Introduced and using now str2bool() for reading ISSURFACE entry.
 v1.59.1
-   PS 30032017
+   PS 20170330
    -- Cosmetic changes.
 v1.59.0
-   PS 30032017
+   PS 20170330
    -- Replaced KIND entry in observation types parameter file by ISSURFACE.
 v1.58.0
-   PS 29032017
+   PS 20170329
    -- Added two new entries NCFORMAT and NCCOMPRESSION to the main parameter
       file. Consider it experimental at this stage! The defaults remain
       NC-64BIT_OFFSET and no compression.
 v1.57.0
-   PS 29032017
+   PS 20170329
    -- Changed identification of observation types. Each type now is
       characterised by its "observation kind". Currently there are two kinds
       available: "SURFACE" and "SUBSURFACE". There is no longer "ALIAS" and
@@ -3471,172 +3474,172 @@ v1.57.0
       ONE MUST MAKE (RATHER MINOR) CHANGES TO OBSTYPES.PRM FILES WHEN UPDATING
       TO THIS VERSION.
 v1.56.3
-   PS 28032017
+   PS 20170328
    -- Corrected obs_addtype() to initialise the new field `aliasname'.
 v1.56.2
-   PS 28032017
+   PS 20170328
    -- Eliminated H_sla_bran().
 v1.56.1
-   PS 27032017
+   PS 20170327
    -- Added examples/5.
 v1.56.0
-   PS 27032017
+   PS 20170327
    -- Introduced a new optional field "ALIAS" for observation types. This
       allows one to add a new observation type without re-compiling the code.
       This can be useful e.g. for evaluating a new instrument (by getting an
       independent statistics for the new instrument and seeing the change in
       statistics for the old instruments).
 v1.55.4
-   PS 24032017
+   PS 20170324
    -- Added 0.17 to H8 SST to get the foundation temperature.
 v1.55.3
-   PS 23032017
+   PS 20170323
    -- Added parameter INSTRUMENT to reader_xy_gridded() and
       reader_xy_scattered().
 v1.55.2
-   PS 23032017
+   PS 20170323
    -- In reader_xy_gridded() and reader_xy_scattered() added check for attribute
       of the data variable "error_std".
 v1.55.1
-   PS 23032017
+   PS 20170323
    -- Added parameter MINDEPTH to reader_xy_gridded() and reader_xy_scattered().
 v1.55.0
-   PS 23032017
+   PS 20170323
    -- Eliminated nan.h.
 v1.54.1
-   PS 23032017
+   PS 20170323
    -- Corrected time calculation in reader_xy_scattered().
 v1.54.0
-   PS 22032017
+   PS 20170322
    -- Added reader_xy_gridded().
 v1.53.0
-   PS 22032017
+   PS 20170322
    -- Started work on generic obs readers. Added reader_xy_scattered().
 v1.52.0
-   PS 16032017
+   PS 20170316
    -- Incorporated optional shuffling of obs (flag -DOBS_SHUFFLE).
 v1.51.1
-   PS 10032017
+   PS 20170310
    -- reverted change in v.1.50.0 until some issues resolved
 v1.51.0
-   PS 10032017
+   PS 20170310
    -- Added new optional entries WINDOWMIN and WINDOWMAX in the main parameter
       file to specify exact boundaries of the observation time window.
    -- Added new reader for pre-processed L3C SST observations from VIIRS.
    -- Synced ncw.[ch] with ncw-c v2.07.
 v1.50.0
-   PS 10022017
+   PS 20170210
    -- Added randomising observation order before inserting into kd-tree.
 v1.49.2
-   PS 20012017
+   PS 20170120
    -- Fixed a defect in reader_h8.c.
 v1.49.1
-   PS 19012017
+   PS 20170119
    -- Modified reader_h8.c to handle both 1D and 2D file structure.
 v1.49.0
-   PS 18012017
+   PS 20170118
    -- Added reader_h8.c for SST observatiopns from Himawari-8 pre-procesed by
       BOM.
 v1.48.9
-   PS 17012017
+   PS 20170117
    -- Fixed a recent bug in das_updatebg() resulted in zero increments in EnOI
       systems.
 v1.48.8
-   PS 02122016
+   PS 20161202
    -- Further to 1.48.5
 v1.48.7
-   PS 28112016
+   PS 20161128
    -- Further to 1.48.5
 v1.48.6
-   PS 28112016
+   PS 20161128
    -- Further to 1.48.5
 v1.48.5
-   PS 28112016
+   PS 20161128
    -- Further to 1.48.2, to handle 2D fields.
 v1.48.4
-   PS 24112016
+   PS 20161124
    -- Some internal changes in hash.c.
 v1.48.3
-   PS 24112016
+   PS 20161124
    -- Tighten up aliasing of the hash table key in observations.c by
       introducing union keydata.
 v1.48.2
-   PS 24112016
+   PS 20161124
    -- Corrected das_updatefields() and das_updatebg() to handle situation when
       (1) the number of watered layers is less than the number of layers and (2)
       the layers are indexed from bottom up.
 v1.48.1
-   PS 23112016
+   PS 20161123
    -- Modified updatefields() to skip updating in cells with partial
       drying/wetting.
 v1.48.0
-   PS 22112016
+   PS 20161122
    -- Added reader_smos.c.
 v1.47.1
-   PS 03102016
+   PS 20161003
    -- Corrected data type for struct observation.id_orig from "short int" to
       "int".
 v1.47.0
-   PS 28092016
+   PS 20160928
    -- Added argument "ktop" to interpolate3d() to take care of the case when
       the layer indexing starts from the bottom.
 v1.46.14
-   PS 28092016
+   PS 20160928
    -- Modified reader_cars_standard() to look for either dimension "zt" or
       "ztd".
 v1.46.13
-   PS 28092016
+   PS 20160928
    Added argument "hastosucceed" to obstype_getid().
 v1.46.12
-   PS 28092016
+   PS 20160928
    -- Modified obstype_getid() to exit with error if an observation type is not
       found.
    -- Cosmetic change: in struct obstype replaced field "nscale" by "nlocrad".
 v1.46.11
-   PS 19092016
+   PS 20160919
    -- Corrected obstype_check().
 v1.46.10
-   PS 18092016
+   PS 20160918
    -- Fixed defect in das_calctransforms() that led to a hang in the case
       nprocesses > nj / stride.
 v1.46.9
-   PS 16092016
+   PS 20160916
    -- Cosmetic changes.
 v1.46.8
-   PS 15092016
+   PS 20160915
    -- Grid mask is assumed 1 everywhere for sigma model now by default (i.e.
       if no depth variable is specified for the grid)
 v1.46.7
-   PS 14092016
+   PS 20160914
    -- Changed MAXOBSVAL from 900.0 to 9000.0 to handle atmospheric pressure
       (which can exceed 1000.0)
 v1.46.6
-   PS 14092016
+   PS 20160914
    -- On multi-grid model - modified plog_writestatevars_direct() and
      plog_writestatevars_toassemble() to skip writing variables from grids
      other than the native one for a given pointlog (this could try to access
      nodes outside grid and generate segfaults).
 v1.46.5
-   PS 05092016
+   PS 20160905
    - Cosmetic simplifications in distribute.c.
 v1.46.4
-   PS 02092016
+   PS 20160902
    -- Added reporting the number of unique profile locations by reader_mmt.c.
 v1.46.3
-   PS 01092016
+   PS 20160901
    -- Fixed a defect that prevented writing w_actual to pointlogs.
 v1.46.2
-   PS 01092016
+   PS 20160901
    -- Added an option to PREP "--no-writing-orig-obs".
 v1.46.1
-   PS 24082016
+   PS 20160824
    -- Fixed a defect in reader_aquarius.c.
 v1.46.0
-   PS 24082016
+   PS 20160824
    -- Updated common/ncw.[ch] to ncw-c v2.00. Updated the calls to ncw_*()
       functions to match the new interfaces.
 v1.45.2
-   PS 18082016
+   PS 20160818
    -- Slightly modified update_HE() and update_Hx() to fix a once-in-a-lifetime
       round-off error occuring after writing and reading `fi' to observations.nc
       as a float.
@@ -3646,194 +3649,194 @@ v1.45.2
    -- Changed the type of fields `type', `product' and `instrument' of struct
       observation from int to short int.
 v1.45.1
-   PS 17082016
+   PS 20160817
    -- Changed enkfprm_check() so that no unnecessary parameters are demanded
       when calculating ensemble spread only.
 v1.45.0
-   PS 16082016
+   PS 20160816
    -- Minor changes to permit calculating ensemble spread only for EnOI (without
       running PREP and CALC).
 v1.44.6
-   PS 22072016
+   PS 20160722
    -- Updated ncw.[ch] to ncw-c v1.02.
 v1.44.5
-   PS 22072016
+   PS 20160722
    -- A typo fixed in interpolate2d() and interpolate3d().
 v1.44.4
-   PS 18072016
+   PS 20160718
    -- Fixed (hopefully) handling of periodic grids. (Need another look.)
 v1.44.3
-   PS 12072016
+   PS 20160712
    -- Fixed a defect in detecting periodic grid in gnxy_simple_create().
 v1.44.2
-   PS 29062016
+   PS 20160629
    -- Fixed a defect introduced in v1.43.0 in copying obstypes in
       obs_addtype().
 v1.44.1
-   PS 29062016
+   PS 20160629
    -- Fixed obs readers in regard to setting model depth in case when an ob is
       outside the grid.
 v1.44.0
-   PS 28062016
+   PS 20160628
    -- Added `model_depth' to `struct observation'.
 v1.43.0
-   PS 28062016
+   PS 20160628
    -- Minor structural changes for struct obstype -- now can depend on an
       arbitrary number of model variables specified after the entry VAR in
       the observation types parameter file. The entry VAR2 is now redundant.
 v1.42.1
-   PS 22062016
+   PS 20160622
    -- Further changes for the case -DZSIGN_NOCHECK.
 v1.42.0
-   PS 22062016
+   PS 20160622
    -- Introduced compile flag ZSIGN_NOCHECK to make it work with SHOC models
       that might have both positive and negative values for z coordinate.
 v1.41.2
-   PS 22062016
+   PS 20160622
    -- Replaced <values.h> with <limits.h> and/or <float.h>
 v1.41.1
-   PS 20062016
+   PS 20160620
    -- A rather minor change in z2fk_basic() in how the last layer is handled in
       the descending case.
 v1.41.0
-   PS 20062016
+   PS 20160620
    -- Some structural and numerical changes in handling of horizontal grids
       aligned with lat/lon.
 v1.40.3
-   PS 20062016
+   PS 20160620
    -- Corrected grid code to ensure that grids with odd lonbase (eg. -80) are
       handled correctly.
 v1.40.2
-   PS 17062016
+   PS 20160617
    -- Added "|NETCDF_FORMAT" when creating observations*.nc files to allow
       bigger size.
 v1.40.1
-   PS 15062016
+   PS 20160615
    -- Added STATUS_MISSED for missing gridded obs.
 v1.40.0
-   PS 15062016
+   PS 20160615
    -- Added SSS reader reader_aquarius.c.
 v1.39.8
-   PS 15062016
+   PS 20160615
    -- Added the actual code that discards observation outside the allowed range.
       Thanks to Paul Sandery for the report.
    -- Added exit with error in the case of asynchronous time interval <= 0.
 v1.39.7
-   PS 24052016
+   PS 20160524
    -- Cosmetic change in obs_add(): range of the obs IDs read from a file
       not printed if it is empty.
 v1.39.6
-   PS 24052016
+   PS 20160524
    -- Fixed a defect (I believe) in _kd_findnearestnode().
 v1.39.5
-   PS 18052016
+   PS 20160518
    -- Minor fix: allowed creating gridmap in CALC -- necessary for single
       observation experiments.
 v1.39.4
-   PS 13052016
+   PS 20160513
    -- Minor simple general structural chages or vertical grid ztuff.
 v1.39.3
-   PS 10052016
+   PS 20160510
    -- Added index range check in grid_ij2xy().
 v1.39.2
-   PS 05052016
+   PS 20160505
    -- Changed calls to gu_alloc2d() to reflect changes in the gridutils library.
 v1.39.1
-   PS 05052016
+   PS 20160505
    -- Corrected defect in copy3d().
 v1.39.0
-   PS 04052016
+   PS 20160504
    -- Modified internally alloc2d(), alloc3d(). Changed interface in copy2d()
       copy3d(). Eliminated free2d() and free3d() -- now just free().
 v1.38.6
-   PS 04052016
+   PS 20160504
    -- Corrected MLD calculation.
 v1.38.5
-   PS 03052016
+   PS 20160503
    -- Replaced alloc2d() to gu_alloc2d() for curvilinear nodes.
 v1.38.4
-   PS 03052016
+   PS 20160503
    -- Corrected obs_addtype() for a change in struct obstype.
 v1.38.3
-   PS 03052016
+   PS 20160503
    -- Modified internally alloc2d(), free2d(), copy2d(), alloc3d(), free3d(),
       copy3d().
 v1.38.2
-   PS 03052016
+   PS 20160503
    -- Removed redundant interpolations in H_subsurf_wsurfbias().
 v1.38.1
-   PS 03052016
+   PS 20160503
    -- Removed redundant arguments in H_fn().
 v1.38.0
-   PS 02052016
+   PS 20160502
    -- Added H_subsurf_wsurfbias(). As a consequence, also added das_calcmld(),
       copy2d(), copy3d(). Modified alloc2d(), free2d(), alloc3d(), free3d().
       Added model_addorreplacedata(). Modified model_adddata(). A lot of minor
       changes.
 v1.37.3
-   PS 14042016
+   PS 20160414
    -- Modified readfield() to ignore "k" index if the number of dimensions is 4
       and the size of the corresponding dimension is 1
 v1.37.2
-   PS 13042016
+   PS 20160413
    -- Added "biased" H-finction for observation type "SST".
 v1.37.1
-   PS 12042016
+   PS 20160412
    -- Fixed analysis variable names in pointlog files: they now have suffix
       suffix "_an" if ehkf_update outputs analyses, and "inc" if it outputs
       increments (before it was "_an" regardless).
 v1.37.0
-   PS 24032016
+   PS 20160324
    -- Added a new optional grid parameter "MAPTYPE" that can be set either to
       "b" (binary tree) or "k" (kd-tree)
    -- Fixed examples/2/grid2/grid_spec.nc
 v1.36.3
-   PS 24032016
+   PS 20160324
    -- Minor changes in kd-tree code
 v1.36.2
-   PS 23032016
+   PS 20160323
    -- Re-wrote the kdtree code
 v1.36.1
-   PS 18032016
+   PS 20160318
    -- Removed redundant dependency on the latest version of gridutils (not
       yet...)
 v1.36.0
-   PS 18032016
+   PS 20160318
    -- Refurbished the kdtree code (for no particular reason)
 v1.35.0
-   Marshall Ward 11032016
+   Marshall Ward 20160311
    -- Replaced isend/bcast calls in das_getHE() with allgatherv
 v1.34.0
-   PS 11032016
+   PS 20160311
    -- Made sure that in single observation experiments (options
       --single-observation-xyz or --single-observation-ijk of enkf_calc) for
       surface obs types the observation layer/depth is set to surface
       regardless of the entered value
 v1.33.0
-   PS 03032016
+   PS 20160303
    -- Adding parameter "ADD" to the RADS reader to make it possible to revert
       a correction to SLA
 v1.32.4
-   PS 20022016
+   PS 20160220
    -- A minor fix: replaced a number ofcalls to abs() by fabs() in grid.c
 v1.32.3
-   PS 17022016
+   PS 20160217
    -- Added examples/4 to demonstrate a multi-grid setting.
    -- Added examples/1/conf directory to the source. Excluded it from the
       example data download.
    -- Changed some dimension and variable names and deleted global attributes
       in grid_spec.nc files.
 v1.32.2
-   PS 16022016
+   PS 20160216
    -- Beautified examples/2/Makefile
    -- Added examples/3 to demonstrate using masked curvilinear grid in PREP
 v1.32.1
-   PS 16022016
+   PS 20160216
    -- Bug fix for the previous version.
    -- Put in examples/2. It is exactly as example 1 except that the grid is
       set aas curvilinear (although in fact it is rectangular in lon/lat).
 v1.32.0
-   PS 12022016
+   PS 20160212
    Made changes in the grid code to enable handling of ORCA grids. Also
    simplified the structure of the grid code -- got rid of dynamic functions,
    now using simple "if" cycles instead. Added grid_ij2xy() to make it possible
@@ -3847,361 +3850,361 @@ v1.32.0
       percent of obs along the line connecting the two poles will be ignored.
    2. Run CALC and POST with the normal grid.
 v1.31.1
-   PS 25012016
+   PS 20160125
    -- Modified section 1.2 of the user guide.
 v1.31.0
-   PS 03012016
+   PS 20160103
    -- Modified reader_navo.c to allow dimension name "length" along with the
       old name "nobs".
 v1.30.0
-   PS 23122015
+   PS 20151223
    -- Added a crude check on individual observations after reading and initial
       processing to avoid situations with zero error or likewise.
 v1.29.1
-   PS 09122015
+   PS 20151209
    -- Cosmetic changes.
 v1.29.0
-   PS 30112015
+   PS 20151130
    -- Modified code to allow arbitrary range for the grid longitude.
       The range is now defined by the grid.lonbase field:
       lon range = [lonbase, lonbase + 360). (Used to be allowed either
       [-180, 180) or [0, 360) only.)
 v1.28.3
-   PS 17112015
+   PS 20151117
    -- Modified gridprm_create() to make sure that the entry NAME is entered
       first when initialising a new grid.
 v1.28.2
-   PS 04112015
+   PS 20151104
    -- Corrected a defect in reading multiple LOCRAD nd WEIGHT entries in
       obstypes parameter file.
 v1.28.1
-   PS 04112015
+   PS 20151104
    -- Added a check on distance in obstype_calclcoeff(), necessary in
       multi-scale case.
 v1.29.0
-   PS 03122015
+   PS 20151203
    Made entries "NUMLEVELSVARNAME" for Z grids or "MASKVARNAME" for sigma grids
    optional. The code builds these arrays now if necessary.
 v1.28.1
-   PS 03122015
+   PS 20151203
    -- Cosmetic changes.
 v1.28.0
-   PS 30112015
+   PS 20151130
    -- Made changes that suppose to make it possible multi-scale localisation.
       For now made it sure the code works with (single scale) example 1.
 v1.27.4
-   PS 28102015
+   PS 20151028
    -- A change in an error message in enkfprm.c.
 v1.27.3
-   PS 28102015
+   PS 20151028
    -- Moved #include "gridmap.h" in grid.c inside "#if !defined(NO_GRIDUTILS)".
       Thanks to Justin Freeman for reporting this defect.
 v1.27.2
-   PS 28102015
+   PS 20151028
    -- Modified all readers to generate an error on unknown parameter.
 v1.27.1
-   PS 28102015
+   PS 20151028
    -- Fixed a few glitches in reader_pathfinder_standard().
 v1.27.0
-   PS 28102015
+   PS 20151028
    -- Added reader_pathfinder.c.
    -- Added PARAMETER ADDBIAS to reader_navo_standard(); default = no.
    -- Cosmetic changes in readers.
 v1.26.11
-   PS 26102015
+   PS 20151026
    -- Allowed comments (starting with "#") after definition of pointlog in the
       main parameter file.
    -- Made model_getgridbyname() exit with error rather than return NULL when
       no grid with specified name is found.
 v1.26.10
-   PS 20102015
+   PS 20151020
    -- Moved obs_createkdtrees() from the cycle over grids.
 v1.26.9
-   PS 15102016
+   PS 20161015
    -- Cosmetic changes: definitions.h::NETCDF_FORMAT now defines the NetCDF
       format used.
 v1.26.8
-   PS 15102016
+   PS 20161015
    -- Cosmetic changes (initialisation log).
 v1.26.7
-   PS 15102015
+   PS 20151015
    -- Fixed inconsistency between insert and search keys in ht_plogs.
 v1.26.6
-   PS 15102015
+   PS 20151015
    -- Reversed 1.26.3; instead write the "actual" transform to the point log
       only for if field.id == 0.
 v1.26.5
-   PS 15102015
+   PS 20151015
    -- Corrected a (recently introduced) defect in g2_xy2fij() that filtered
       latitude according to the longitude range (-180 to 180 or 0 to 360).
 v1.26.4
-   PS 15102015
+   PS 20151015
    -- Corrected log printing in model_print().
 v1.26.3
-   PS 14102015
+   PS 20151014
    -- Introduced field pointlog.transform_written to avoid multiple writes of
       the "actual" (interpolated) transforms to pointlog files.
 v1.26.2
-   PS 13102015
+   PS 20151013
    -- Generate error on unknown parameter in observation parameter file.
 v1.26.1
-   PS 13102015
+   PS 20151013
    -- Fixed log when reporting obstypes parameter file (observation parameter
       file was reported instead).
 v1.26.0
-   PS 12102015
+   PS 20151012
    -- Added parameter ORBITS to reader_amsre_standard(). Can be either "ALL",
       "DESCENDING", or "ASCENDING".
 v1.25.5
-   PS 08102015
+   PS 20151008
    -- A similar change in z2fk_basic().
 v1.25.4
-   PS 08102015
+   PS 20151008
    -- Fixed defects in x2fi_irreg() during mapping of points in the last cell.
 v1.25.3
-   PS 06102015
+   PS 20151006
    -- Fixed a potentially major defect in vertical mapping for sigma grids in
       the case of grids going from bottom up. (Somehow it has not show up in
       practice.)
 v1.25.2
-   PS 06102015
+   PS 20151006
    -- Changed INFRATIO_DEFAULT from 0.5 to 1.0.
 v1.25.1
-   PS 29092015
+   PS 20150929
    -- Semi-cosmetic changes.
 v1.25
-   PS 24092015
+   PS 20150924
    -- Added option of additive noise, which could be useful to keep spread
       during bias estimation.
 v1.24
-   PS 16092015
+   PS 20150916
    -- Introduced alpha -- moderating parameter in DEnKF and ETKF.
 v1.23.5
-   PS 14092015
+   PS 20150914
    -- Modified reader_amsre_standard() to handle parameter MINWIND. Inreased
       default value of MINWIND from 1 to 5 (m/s).
 v1.23.4
-   PS 10092015
+   PS 20150910
    -- Fixed an inconsistency in enkf_prep.c when it sometimes tried to write
       to non-existent observation-orig.nc.
 v1.23.3
-   PS 09092015
+   PS 20150909
    -- Fixed deallocation of null pointer in model.c and added missed
       deallocations in pointlog.c.
 v1.23.2
-   PS 09092015
+   PS 20150909
    -- Cosmetic changes in distribute.c.
 v1.23.1
-   PS 09092015
+   PS 20150909
    -- A minor clean-up of a previous development.
 v1.23
-   PS 08092015
+   PS 20150908
    -- Added a new optional entry PARAMETER to the parameter data file.
       This allows to specify an arbitrary number of parameters for the reader.
       Modified reader_rads_standard() and reader_rads_standard2() to handle
       parameter MINDEPTH.
 v1.22
-   PS 07092015
+   PS 20150907
    -- in find_files() added fflush(stdout) before calling popen() to avoid
       "intermingling" of outputs of the original and fork processes.
    -- Added a section on adaptive moderation of observations ("K-factor") to
       user manual.
 v1.21.1
-   PS 04092015
+   PS 20150904
    -- Changed default to ignore subgrid variability.
 v1.21
-   PS 04092015
+   PS 20150904
    -- During superobing - calculate std of the subgrid variability (in a rather
       crude way) and use <obs error std> = max(<obs error std>, <subgrid std>).
 v1.20
-   PS 03092015
+   PS 20150903
    -- Switched off writing obs to observations-orig.nc when enkf_prep is run
       with --no-superobing.
    -- Corrected indexing of obs. This might be a substantial defect that was
       demonstrated to result in losing superobs in some cases, at least.
 v1.19.2
-   PS 01092015
+   PS 20150901
    -- Fixed inconsistency in handling pointlog hash table.
 v1.19.1
-   PS 01092015
+   PS 20150901
    -- A number of minor follow-on changes to v1.19.
 v1.19
-   PS 31082015
+   PS 20150831
    -- Modified code to allow point logs to be specified on any grid by entering
       the grid name as an additional parameter in the pointlog entry. Grid 0
       will still be used as default.
 v1.18
-   PS 31082015
+   PS 20150831
    -- Verified that setting LOCRAD and STRIDE to big numbers results in
       calculating a global analysis. Made some changes to the code to ensure
       that it runs with such setings, even when using more than one CPU in calc.
       Added target "global" to example 1.
 v1.17
-   PS 27082015
+   PS 20150827
    -- Made writing analyses to separate files (rather than appending to forecast
       files) the default action. The former option "--separate-output" became
       redundant, a new option "--joint-analysis" appends analysis to forecast
       files.
 v1.16
-   PS 26082015
+   PS 20150826
    -- Fixed a defect for sigma models resulted only in the first (with zero id)
       layer being updated (not sure when it was introduced).
 v1.15
-   PS 26082015
+   PS 20150826
    -- Added a check on analysis julian day when opening observations.nc (to
       exclude using data from another cycle).
 v1.14
-   PS 25082015
+   PS 20150825
    -- Added option "--point-logs-only" to enkf_calc to complement
       "--no-fields-write" in enkf_update.
 v1.13
-   PS 18082015
+   PS 20150818
    -- Introduced global z intervals used for each region (unless overriden
       by local settings). Also, if no regions defined introduced a default
       region "Global" with domain [x1,x2] = [-999,999], [y1,y2] = [-999,999].
 v1.12
-   PS 17082015
+   PS 20150817
    -- Can now specify arbitrary number of z intervals for obs stats of 3D
       fields for each region. The default is [0 50] [50 500] [500 9999].
 v1.11
-   PS 13082015
+   PS 20150813
    -- Added ability to specify vertical split in observation stats for 3D fields
       for each region (in the region specs in the main parameter file); also
       added stats for the intermediate interval.
 v1.10
-   PS 12082015
+   PS 20150812
    -- Fixed a major slowdown in obs_findlocal() introduced in v1.08: moved
       obs_find_bytype() outside.
       Thanks to Paul Sandery for the report.
 v1.09.1
-   PS 07082015
+   PS 20150807
    -- Fixed bug in invsqrtm2() that resulted in wrong X5 for the ETKF.
       Thanks to Yonghong Yin for the report.
 v1.09
-   PS 04082015
+   PS 20150804
    -- Added a new flag "--use-rmsd-for-obsstats" for enkf_calc. When RMSD is
       printed to the log, "[.]" is shown instead of "|.|" used for printing
       MAD. Also, added printing of the command line and working directory to the
       log for all binaries.
 v1.08.2
-   PS 03082015
+   PS 20150803
    -- Corrected bug in obs_findlocal().
 v1.08.1
-   PS 03082015
+   PS 20150803
    -- Bugs corrected in das_writefields() and obs_addtype().
 v1.08
-   PS 03082015
+   PS 20150803
    -- Modified code to make localisation radius dependent on the observation
       type. The common value can now be overriden for  particular obs. type
       in the observation types parameter file.
 v1.07
-   PS 29072015
+   PS 20150729
    -- Added a new option to enkf_update: --write-inflation. (It only takes
       effect when using adaptive inflation.)
 v1.06.1
-   PS 23072015
+   PS 20150723
    -- Fixed a defect -- checking that plogs do actually exist before working
       on them.
       Thanks to Paul Sandery for reporting.
 v1.06
-   PS 22072015
+   PS 20150722
    -- Added capability to define the limiting multiple for inflation (remains
       0.5 by default).
 v1.05
-   PS 09072015
+   PS 20150709
    -- Added AMSRE reader.
 v1.04
-   PS 09072015
+   PS 20150709
    -- Eliminated the field `dasystem.target'; it is replaced by the flag
       `das->updatespec & UPDATE_OUTPUTINC'.
 v1.03
-   PS 08072015
+   PS 20150708
    -- Unified specifications for enkf_update -- they are now all in the variable
       `updatespec'.
    -- Introduced a new option in enkf_update "-no-fields-update".
 v1.02
-   PS 22062015
+   PS 20150622
    -- Made land test in das_updatefields() and das_updatebg() depth dependent.
       For now assume that the layeres are counted down from the surface (for Z
       models).
 v1.01
-   PS 18062015
+   PS 20150618
    -- Fixed inconsistency with -DNO_GRIDUTILS.
       Thanks to Russ Fiedler for the bug report.
    -- Some cosmetic changes.
 v1.00
-   PS 17062015
+   PS 20150617
    -- Modified code to make the actual (interpolated) transforms/weights also
       written to the pointlog files (as "X5_actual" or "w_actual").
 v0.99
-   PS 16062015
+   PS 20150616
    -- Modified pointlog code to write both analysis and forecast variables (was
       analysis only).
    -- Corrrected spread calculation (replaced /(m-1) by /m).
    -- Changed sprintf() to snprintf() throughout the code.
 v0.98
-   PS 03062015
+   PS 20150603
    -- Fixed a (minor) inconsistency that led to assertion failure in some
       single observation experiments.
 v0.97.3
-   PS 11052015
+   PS 20150511
    -- Corrected a defect in utils.c: replaced "sort_r()" by "qsort_r()" to
       compile correctly for systems with no qsort_r().
 v0.97.2
-   PS 08052015
+   PS 20150508
    -- Added a new procedure utils.c::int getnumlevels(char fname[], char
       varname[]) and use it in H_surf_standard() to test whether the model file
       has been stripped to contain the surface layer only or not. (This is
       necessary when the top layer is not k = 0.)
    -- Added a few assertions to readfield() and writefield().
 v0.97.1
-   PS 06052015
+   PS 20150506
    -- Added parameter `hastosucceed' to model_getvarid().
 v0.97
-   PS 05052015
+   PS 20150505
    -- Set quit function for gridutils to enkf_quit. This change requires
       upgrade to the latest version of libgu (v0.54).
 v0.96.3
-   PS 05052015
+   PS 20150505
    -- Fixed a defect in gridprm.c that sometimes caused exiting with error
       "VTYPE specified twice".
 v0.96.2
    -- Cosmetic changes.
 v0.96.1
-   PS 19022015
+   PS 20150219
    -- Fixed name of the "nk" dimension in pointlog files, get_nkname().
 v0.96
-   PS 17022015
+   PS 20150217
    -- Fixed the call to grid_create() in model.c to pass correctly the grid type
       to the grid structure (was defaulted to GRIDVTYPE_Z).
       Thanks to Paul Sandery for the bug report.
 v0.95
-   PS 12022015
+   PS 20150212
    -- Modified code to be able to proceed with nobs = 0; introduced a new option
       for enkf_calc "--ignore-no-obs".
 v0.94
-   PS 05022015
+   PS 20150205
    -- Added code for qsort_r() activated by compiler flag -DNO_QSORT_R. (For
       systems with old glibc; based on public code sort_r.h by Isaac Turner.)
 v0.93
-   Paul Sandery 30012015
+   Paul Sandery 20150130
    -- Added a reader for AMSR-2.
 v0.92.3
-   PS 30012015
+   PS 20150130
    -- Corrected das_updatebg() to work in the case STRIDE = 1.
       Thanks to Paul Sandery for the bug report.
 v0.92.2
-   PS 16012015
+   PS 20150116
    -- Modified H_surf_standard() and H_surf_biased() to read the actual level
       of the surface variable.
 v0.92.1
-   PS 16012015
+   PS 20150116
    -- Made DEPTHVARNAME optional for a grid; an error is generated in
       model_getdepth() if it is not set for the grid the variable is defined on.
    -- Made the inflation limited by half of the magnitude of the spread
       reduction.
 v0.92
-   PS 06012015
+   PS 20150106
    -- Added a strict check on keywords in obstypes parameter file. Corrected
       obstypes parameter file in example 1 (replaced MIN and MAX by MINVALUE and
       MAXVALUE). Removed redundant explicit call to das_setobstypes() in
@@ -4213,20 +4216,20 @@ v0.92
       are no model variable associated with it.
    -- Corrected das_updatefields() to work in the case STRIDE = 1.
 v0.91
-   PS 12122014
+   PS 20141212
    -- Structural changes: no more `models' directory. Instead, grid
       specifications now require VTYPE (currently can be either "z" or "sigma").
 v0.90
-   PS 17122014
+   PS 20141217
    -- Corrected defect in verticall mapping.
       Thanks to Russ Fiedler for the bug report.
    -- Moved `gridprm' stuff to gridprm.[ch].
 v0.89
-   PS 10122014
+   PS 20141210
    -- Added sigma model to enable assimilating with ROMS. Quite substantial
       secondary changes overall.
 v0.88
-   PS 20141120
+   PS 11201420
    -- SUBSTANTIAL structural changes. It is now possible to have multiple grids
       within a model. Each variable is associated with one of the grids. The
       ensemble transforms are calculated separately for each grid. Analysed
@@ -4235,18 +4238,18 @@ v0.88
    -- A correction for the CARS reader: an obs is considered invalid if its
       depth is < 0.
 v0.87
-   PS 20141114
+   PS 11141420
    -- Replaced SRF limited inflation by inflation limited by directly calculated
       spread reduction for each element of the state vector. This is a default
       inflation mode; add PLAIN to the inflation specification in the parameter
       file to use uniform inflation.
 v0.86
-   PS 20141110
+   PS 11101420
    -- The variable-specific inflation set in the model parameter file now simply
       overrides (not multiplies with) the common inflation set in the main
       parameter file.
 v0.85
-   PS 20141103
+   PS 11031420
    -- Added RADS reader "biased" for MDT bias correction with the EnKF.
    -- Modified format of H_fn: added varname2 to specify for the bias variable
       when necessary.
@@ -4254,20 +4257,20 @@ v0.85
       das_updatefields().
    -- Corrected interpolation bug in fi2x().
 v0.84
-   PS 20141024
+   PS 10241420
    -- in das_updatefields() limited inflation by 1 + SRF.
 v0.83
-   PS 20141013
+   PS 10131420
    -- Added a new parameter "--no-superobing" to enkf_prep.
 v0.82
-   PS 20141010
+   PS 10101420
    -- Fixed a defect in update_HE() that might cause accessing observation
       array element outside the array.
 v0.81
-   PS 20141008
+   PS 10081420
    -- Modified das_calcbatchstats() to run only on master.
 v0.80
-   PS 20141003
+   PS 10031420
    -- Corrected a defect in obs_markbadbatches() when a batch of wrong type
       could be used.
 v0.79
@@ -4300,23 +4303,23 @@ v0.75
       model_getdims(model* m, int* ni, int* nj, int* nk) optional (can be NULL
       if not needed).
 v0.74
-   PS 28082014
+   PS 20140828
    -- Moved specification of variables from main parameter file to model
       parameter file.
    -- Modified entry for model data: it now should start with "DATA".
 v0.73
-   PS 27082014
+   PS 20140827
    -- Reduced number of tiles for point logs by joining tiles for the same
       field for all point logs into one.
 v0.72
-   PS 26082014
+   PS 20140826
    -- Made writing state variables to point log files two-stage, similar
       to other updates: first to tiles, one cpu per tile, and then the final
       "assembly". Added plog_writestatevars_toassemble() and
       plog_assemblestatevars(); plog_writestatevars() became
       plog_writestatevars_direct().
 v0.71
-   PS 20082014
+   PS 20140820
    -- Made structural changes: put observation type related stuff into
       obstypes.[ch]. Introduced new "observation types" parameter file.
       Eliminated `struct obstypedesc' and global variable `obstypedesc
@@ -4330,88 +4333,88 @@ v0.71
       MMT readers (no longer needed).
    -- In example 1 added a new target "singleob".
 v0.70
-   PS 18082014
+   PS 20140818
    -- Fixed a silly defect in das_writefields_toassemble() (an unecessary cycle
       over ensemble).
 v0.69
-   PS 15082014
+   PS 20140815
    -- Introduced obs_checkdatasize() and put it into readers.
 v0.68
-   PS 15082014
+   PS 20140815
    -- Introduced option to specify domains for each type of observations by
       entries "OBSDOMAIN <obs type> <x1> <x2> <y1> <y2> [<z1> <z2>]" in the
       parameter file.
    -- For RADS reader in Neil White's format - only use obs with local_flag = 0.
 v0.67
-   PS 14082014
+   PS 20140814
    -- Made a modification: the entries for standard deviations optionally
       specified in each section of the observation parameter file can now
       also specify the associated arithmetic operation: EQUAL (default),
       PLUS (actually sqrt(std * std + prev * prev)), MULT, MIN, MAX
 v0.66
-   PS 13082014
+   PS 20140813
    -- Made a small correction in readers.
    -- Merged das_create() for calc and post. Added creation of pointlogs for
       post.
    -- Swapped dimensions for S in plog_write().
    -- Introduced field `struct observation.nallocated'.
 v0.65
-   PS 09082014
+   PS 20140809
    -- Eliminated potentially architechture dependent operations with floating
       point in distribute_iterations().
 v0.64
-   PS 08082014
+   PS 20140808
    -- Removed exit by error in distribute_iterations() in the case when the
       number of iterations is less than the number of CPUs. Seems to work fine.
    -- Replaced enkf_calc.c::int fstatsonly by global.c::int enkf_fstatsonly.
    -- Added a new target "stats" to example/1.
 v0.63
-   PS 06082014
+   PS 20140806
    -- Removed field `dasystem.Hx'.
 v0.62
-   PS 06082014
+   PS 20140806
    -- Replaced  NC_CLOBBER by NC_CLOBBER | NC_64BIT_OFFSET.
 v0.61
-   PS 05082014
+   PS 20140805
    -- Added consistency to standardising/destandardising/sorting/unsorting obs.
       Fixed inconsistencies introduced in v0.60.
 v0.60
-   PS 05082014
+   PS 20140805
    -- Bug fix in das_calcinnandspread().
 v0.59
-   PS 04082014
+   PS 20140804
    -- Replicated using STATUS_ROUNDUP in interpolate_3d_obs() (was only in
       interpolate_2d_obs() ).
 v0.58
-   PS 04082014
+   PS 20140804
    -- Rewrote unsortobs_byij() in an economical way, avoiding duplication of S.
 v0.57
-   PS 01082014
+   PS 20140801
    -- Modified das_destandardise() to include restoring obs order by id.
       Simplified das_printobsstats(), das_printfobsstats(dasystem* das)
       and das_calcbatchstats() accordingly.
    -- Added obs_inorder().
    -- Minor fixes.
 v0.56
-   PS 23072014
+   PS 20140723
    -- A defect in enkf_calc.c (using destroyed object)
 v0.55
-   PS 23072014
+   PS 20140723
    -- Miscellaneous changes: batch identification, hashtable, MMT reader...
 v0.54
-   PS 22072014
+   PS 20140722
    -- Introduces STATUS_ROUNDUP for the cases when the observation changes
       grid cell after its fractional indices are written and read from
       observations.nc
 v0.53
-   PS 15072014
+   PS 20140715
    -- Adding another parameter for entry BADBATCHES - threshold batch mean
       absolute innovation.
 v0.52
-   PS 14072014
+   PS 20140714
    -- Setting SOBSTRIDE = 0 now switches superobing off.
 v0.51
-   PS 11072014 Added functionality to detect and remove bad batches of obs:
+   PS 20140711 Added functionality to detect and remove bad batches of obs:
    -- Makefile: introduced flags -DENKF_PREP, -DENKF_CALC, -DENKF_POST when
       compiling enkf_prep, enkf_calc and enkf_post; added hash.h and hash.c;
       updated file lists
@@ -4423,7 +4426,7 @@ v0.51
    -- obsstats.c: added das_calcbatchstats()
    -- lots of small changes elsewhere to handle batches
 v0.50
-   PS 09072014
+   PS 20140709
    -- Replaced `struct measurement' by `struct observation'.
    -- Added fields `datafiles', `fid' and `batch' to `observation'. Updated
       readers to set these fields. Updated obs_write() and obs_read().
@@ -4432,18 +4435,18 @@ v0.50
    -- Fixed a minor defect in reader_rads_standard2() to take care of
       obs->allobs.
 v0.49
-   PS 01072014
+   PS 20140701
    -- Renamed "mom4" to "z-model" (or "zmodel" in the code).
 v0.48
-   PS 27062014
+   PS 20140627
    -- Added H_sla_bran() that conducts global debiasing of SLA innovation.
 v0.47
-   PS 26062014
+   PS 20140626
    -- A bit of generalisation on coordinates: added grid_settocartesian_fn()
       and grid_tocartesian(); made the associated changes in the rest of the
       code.
 v0.46
-   PS 26062014
+   PS 20140626
    Quite a bit of structural change. Some of the parameter files are affected.
    -- Added `name' to `struct model'; renamed `tag' by `type'.
    -- Modified model_create().
@@ -4460,55 +4463,55 @@ v0.46
    -- Moved `nvar', `varnames' from `dasystem' to `model'; added
       model_getnvar(), model_getvarname(), model_getvarinflation().
 v0.45
-   PS 06062014
+   PS 20140606
    -- Try to automatically detect whether the model grid's longitudes belong to
       [-180, 180] or [0, 360] range and adjust observations accordingly.
    -- Changed model->depth from double** to float**.
    -- Modified model_z2k(): it now checks that the observation depth is smaller
       than the model depth.
 v0.44
-   PS 19052014
+   PS 20140519
    -- Added new scheme EnKF-N
    -- Filtered out (by default) obs outside model grid in obs readers now, not
       during writing obs to files.
 v0.43
-   PS 14052014
+   PS 20140514
    -- Consolidated tiles for the EnKF in per variable/per layer files. That
       is, one tile now holds the whole ensemble. Fixed defects in detecting
       tiles. Removed WRITEBG_BYMASTER pre-processor flag.
 v0.42
-   PS 09052014
+   PS 20140509
    -- Remove tiles by default, add a new command option --leave-tiles to post
       to leave tiles
 v0.41
-   PS 16042014
+   PS 20140416
    -- Modified writing spread to use tiles by default, and write directly to
       spread.nc when specified --direct-write.
 v0.40
-   PS 01042014
+   PS 20140401
    -- Introduced new parameter SOBSTRIDE, 1 by default, to define the stride
       of superobing.
 v0.39
-   PS 31032014
+   PS 20140331
    -- Corrected superobing to weight by the inverse error variance not only
       the value, but also: lon, lat, depth, fi, fj, fk, date
    -- Introduced a new option "--no-mean-update" for enkf_calc.
 v0.38
-   PS 27022014
+   PS 20140227
    -- Reshuffle of writing the output by post: now by default it writes analysed
       2D fields to individual files, and then assemble those into final
       analysis files. Use --direct-write option to post to force the direct
       write
 v0.37
-   PS 21022014
+   PS 20140221
    Bug fix: inflation was not applied properly when running with
    --out-increment in enkf_post.
 v0.36
-   PS 15022014
+   PS 20140215
    -- Introduced a new command line option "--describe-prm-format"
    -- Eliminated pre-processor flag CONSERVATIVE_Z2K (assumed always false now).
 v0.35
-   PS 20122013
+   PS 20131220
    -- Changed options style from "-x" to "--do-that".
    -- Removed utility "mkunitobs", introduced two new options for enkf_calc
       "--single-observation-xyz" and "--single-observation-ijk" instead.
@@ -4517,7 +4520,7 @@ v0.35
    -- Introduced a new option to enkf_post "output-increment".
    -- Introduced a new file global.c to store global flags and settings.
 v0.34
-   PS 17122013
+   PS 20131217
    -- Introduced compile flag CONSERVATIVE_Z2K, if defined (default = no) then
       the z2k transformations in partially watered cell are assumed to be
       not valid.
@@ -4528,11 +4531,11 @@ v0.34
       bottleneck for very large models.
    -- Added compile flag HE_VIAFILE to communicate HE via a NetCDF file.
 v0.33
-   PS 27112013
+   PS 20131127
    -- Introduced ENSOBSTYPE for ensemble observations (was double), to save
       memory for very big systems.
 v0.32
-   PS 15112013
+   PS 20131115
    -- Added reporting stats for individual instruments by das_printobsstats()
       and das_printfobsstats().
    -- Moved update procedures from dasystem.c into update.c to reduce the
@@ -4545,24 +4548,24 @@ v0.32
    -- Added a command-line utility `mkunitobs' that creates observations.nc
       with a single observation of specified type, innovation and error
 v0.31
-   PS 04112013
+   PS 20131104
    -- Added SCHEME = ETKF (DEnKF remains the default) for MODE = EnKF.
    -- observations-orig.nc: excluding observations with status = STATUS_OUTSIDE;
       use "enkf_prep -a ..." to put all obs.
 v0.30
-   PS 18102013
+   PS 20131018
    Added a pre-processor option SEPARATE_STORAGE to split forecast and analysis
    into different files. The analysis file name is created by appending
    ".analysis" to the forecast file name.
 v0.29
-   PS 14102013
+   PS 20131014
    Implemented point logs.
 v0.28
-   PS 26092013
+   PS 20130926
    Added option -s to enkf_post to calculate the ensemble spread and write to
    "spread.nc".
 v0.27
-   PS 12092013
+   PS 20130912
    Added backtrace() in enkf_quit().
    Added a pre-processor option WRITEBG_BYMASTER to update BG fields by all
    processes or by master only.

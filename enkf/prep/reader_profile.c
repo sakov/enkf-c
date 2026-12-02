@@ -418,23 +418,16 @@ void reader_profile(char* fname, int fid, obssection* section, grid* g, observat
 
     if (st_znames != NULL)
         st_destroy(st_znames);
-    if (var != NULL)
-        free(var);
-    if (lon != NULL)
-        free(lon);
-    if (lat != NULL)
-        free(lat);
-    if (z != NULL)
-        free(z);
-    if (time != NULL)
-        free(time);
+    free(var);
+    free(lon);
+    free(lat);
+    free(z);
+    free(time);
     obsatts_free(&oa);
-    if (instruments != NULL)
-        free(instruments);
+    free(instruments);
     if (st_exclude != NULL)
         st_destroy(st_exclude);
-    if (status != NULL)
-        free(status);
+    free(status);
 }
 
 /**

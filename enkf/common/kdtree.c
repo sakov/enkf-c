@@ -404,8 +404,7 @@ void kd_insertnodes(kdtree* tree, size_t n, double** src, size_t* data, int* mas
         }
     }
 
-    if (ids != NULL)
-        free(ids);
+    free(ids);
     free(coords);
 }
 

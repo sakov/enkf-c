@@ -1648,8 +1648,10 @@ void obs_createkdtrees(observations* obs)
         if (nobs == 0)
             continue;
         ot->nobs = nobs;
-        if (obs->obsids[otid] != NULL)
+        if (obs->obsids[otid] != NULL) {
             free(obs->obsids[otid]);
+            obs->obsids[otid] = NULL;
+        }
         obs->obsids[otid] = obsids;
 
         assert(*tree == NULL);
@@ -1750,9 +1752,10 @@ void obs_destroykdtrees(observations* obs)
     for (otid = 0; otid < obs->nobstypes; ++otid) {
         kdtree** tree = &obs->loctrees[otid];
 
-        if (*tree != NULL)
+        if (*tree != NULL) {
             kd_destroy(*tree);
-        *tree = NULL;
+            *tree = NULL;
+        }
     }
 #if defined(USE_SHMEM)
     if (obs->sm_comm_wins_kd != NULL) {
