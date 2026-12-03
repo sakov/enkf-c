@@ -1,3 +1,8 @@
+v2.51.2
+   PS 20261203
+   -- Corrected in-region check for EXCLUDE regions by using inloninterval().
+   -- In hgrid_setlonbase() added setting longbase for GRIDHTYPE_CURVILINEAR2.
+   -- Modified targets "indent" and "tar" in Makefile.
 v2.51.1
    PS 20261201
    -- Removed redundant checks "if (p != NULL) free(p)" throughout.

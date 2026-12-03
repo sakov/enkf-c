@@ -110,11 +110,16 @@ static void hgrid_setlonbase(hgrid* hg)
                 xmax = x[i];
         }
     } else if (hg->type == GRIDHTYPE_CURVILINEAR2) {
-        /*
-         * nothing to do, I guess
-         */
-        hg->lonbase = NAN;
-        return;
+        gxy_curv2* gxy = (gxy_curv2*) hg->gxy;
+        double* x = gxy_curv2_getx(gxy)[0];
+        int i;
+
+        for (i = 0; i < hg->ni * hg->nj; ++i) {
+            if (x[i] < xmin)
+                xmin = x[i];
+            if (x[i] > xmax)
+                xmax = x[i];
+        }
     } else if (hg->type == GRIDHTYPE_UNSTRUCTURED)
         triangulation_getminmax(gxy_unstr_gettriangulation(hg->gxy), &xmin, &xmax, NULL, NULL);
 

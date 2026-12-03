@@ -393,7 +393,7 @@ void obs_add(observations* obs, model* m, obssection* section)
 
                     if (o->status != STATUS_OK)
                         continue;
-                    if (o->lon >= r->x1 && o->lon <= r->x2 && o->lat >= r->y1 && o->lat <= r->y2) {
+                    if (inloninterval(o->lon, r->x1, r->x2) && o->lat >= r->y1 && o->lat <= r->y2) {
                         o->status = STATUS_EXCLUDED;
                         nexcluded++;
                     }
