@@ -289,44 +289,9 @@ void kd_insertnode(kdtree* tree, const double* coords, size_t data)
 
 /**
  */
-static void randomise_rand48(void)
-{
-    char fname[] = "/dev/urandom";
-    FILE* f = NULL;
-    size_t status;
-
-    if (seed_rand48 != 0)
-        return;
-
-    f = fopen(fname, "r");
-    if (f == NULL) {
-        int errno_saved = errno;
-
-        quit("randomise_rand48(): could not open \"%s\": %s", fname, strerror(errno_saved));
-    }
-
-    status = fread(&seed_rand48, sizeof(seed_rand48), 1, f);
-    if (status != 1) {
-        int errno_saved = errno;
-
-        quit("randomise_rand48(): could not read from \"%s\": %s", fname, strerror(errno_saved));
-    }
-    fclose(f);
-
-    srand48(seed_rand48);
-}
-
-/**
- */
 static void shuffle(size_t n, size_t ids[])
 {
     size_t i;
-
-    /*
-     * (PS) this initialisation is not really necessary, I think, but let it
-     * stay for now
-     */
-    randomise_rand48();
 
     /*
      * Fisher-Yates
@@ -374,8 +339,10 @@ void kd_insertnodes(kdtree* tree, size_t n, double** src, size_t* data, int* mas
             ids[ngood] = i;
             ngood++;
         }
-        if (randomise)
+        if (randomise) {
+            srand48((long int) tree->nnodes);
             shuffle(ngood, ids);
+        }
     } else
         ngood = n;
 

@@ -31,6 +31,10 @@
 #include "observations.h"
 #include "prep_utils.h"
 
+#define WRITEORIGOBS_NONE 0
+#define WRITEORIGOBS_WITHINMODELDOMAIN 1
+#define WRITEORIGOBS_ALL 2
+
 /*
  * describe this superobservation and exit (-1 = normal workflow)
  */
@@ -51,13 +55,7 @@ int do_superob_acrossinst = 0;
  */
 int do_superob_acrossbatches = 1;
 
-/*
- * writing of the original obs can be swithched on
- * 0 = do not write
- * 1 = write original obs within model domain
- * 2 = write all original obs
- */
-int write_orig_obs = 0;
+int write_orig_obs = WRITEORIGOBS_NONE;
 
 /*
  * Location based thinning is specified for each section of the observation data
@@ -169,11 +167,11 @@ static void parse_commandline(int argc, char* argv[], char** fname)
             i++;
             continue;
         } else if (strcmp(argv[i], "--write-orig-obs") == 0) {
-            write_orig_obs = 1;
+            write_orig_obs = WRITEORIGOBS_WITHINMODELDOMAIN;
             i++;
             continue;
         } else if (strcmp(argv[i], "--write-all-orig-obs") == 0) {
-            write_orig_obs = 2;
+            write_orig_obs = WRITEORIGOBS_ALL;
             i++;
             continue;
         } else if (strcmp(argv[i], "--version") == 0) {
@@ -302,7 +300,7 @@ int main(int argc, char* argv[])
 {
     char* fname_prm = NULL;
     enkfprm* prm = NULL;
-    model* m;
+    model* m = NULL;
     int nsection = 0;
     obssection* sections = NULL;
     observations* obs = NULL;
@@ -328,7 +326,7 @@ int main(int argc, char* argv[])
     m = model_create(prm);
     obs = obs_create_fromprm(prm);
     obstypes_set(obs->nobstypes, obs->obstypes, m);
-    obs->allobs = (write_orig_obs == 2) ? 1 : 0;
+    obs->allobs = (write_orig_obs == WRITEORIGOBS_ALL) ? 1 : 0;
     obs->model = m;
 
     /*

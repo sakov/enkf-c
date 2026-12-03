@@ -1,3 +1,7 @@
+v2.51.3
+   PS 20261203
+   -- In kd_insertnodes() set shuffle() to work deterministically. This should
+      eliminate (some minor) randomness in PREP outputs on curvilinear grids.
 v2.51.2
    PS 20261203
    -- Corrected in-region check for EXCLUDE regions by using inloninterval().
