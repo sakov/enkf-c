@@ -13,13 +13,13 @@ Following are its other main features:
 
 ![](sst-spread.png)
 
-For technical details, including dependencies, compilation steps, and runtime troubleshooting, please refer to [enkf/README](https://github.com). 
+For technical details, including dependencies, compilation steps, and runtime troubleshooting, please refer to [enkf/README](https://github.com/sakov/enkf-c/blob/master/enkf/README). 
 
-Detailed documentation is available in the [user guide](https://github.com) (an older version of the user guide is also available from [arXiv](http://arxiv.org)). Have a feel for how the code works by running the included examples.
+Detailed documentation is available in the [user guide](https://github.com/sakov/enkf-c/blob/master/enkf/doc/enkf-userguide.pdf) (an older version of the user guide is also available from [arXiv](https://arxiv.org/abs/1410.1233)). Have a feel for how the code works by running the included examples.
 
 Checkout **EnKF-C** by running `git clone https://github.com/sakov/enkf-c`.
 
 ***
 
 ## Reference
-Sakov, P., 2014: *EnKF-C user guide*. Technical Report, Bureau of Meteorology. Available online from the [EnKF-C arXiv Paper Repository](https://arxiv.org).
+Sakov, P., 2014: *EnKF-C user guide*. Technical Report, Bureau of Meteorology. Available online from the [EnKF-C arXiv Paper Repository](https://arxiv.org/abs/1410.1233).
