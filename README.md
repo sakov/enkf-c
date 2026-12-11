@@ -17,7 +17,7 @@ For technical details, including dependencies, compilation steps, and runtime tr
 
 Detailed documentation is available in the [user guide](https://github.com) (an older version of the user guide is also available from [arXiv](http://arxiv.org)). Have a feel for how the code works by running the included examples.
 
-Checkout **EnKF-C** by running `git clone https://github.com`.
+Checkout **EnKF-C** by running `git clone https://github.com/sakov/enkf-c`.
 
 ***
 
