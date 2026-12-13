@@ -793,11 +793,11 @@ void obs_read(observations* obs, char fname[])
      * of CALC for repeat runs
      */
     {
-        size_t i;
+        size_t ii;
 
-        for (i = 0; i < nobs; ++i)
-            if (obs->data[i].status == STATUS_BADBATCH)
-                obs->data[i].status = STATUS_OK;
+        for (ii = 0; ii < nobs; ++ii)
+            if (obs->data[ii].status == STATUS_BADBATCH)
+                obs->data[ii].status = STATUS_OK;
     }
     obs_calcstats(obs);
 }
@@ -1302,8 +1302,8 @@ void obs_superob(observations* obs, __compar_d_fn_t cmp_obs, observations** sobs
                  */
                 if (i22 > i11) {
                     if (thinningtype == LOCATIONTHINNINGTYPE_XYZ) {
-                        float sum_value = data[i11].value;
-                        float sum_time = data[i11].time;
+                        double sum_value = data[i11].value;
+                        double sum_time = data[i11].time;
 
                         for (ii = i11 + 1; ii <= i22; ++ii) {
                             data[ii].status = STATUS_THINNED;
@@ -1314,10 +1314,10 @@ void obs_superob(observations* obs, __compar_d_fn_t cmp_obs, observations** sobs
                         data[i11].value = sum_value / (float) (i22 - i11 + 1);
                         data[i11].time = sum_time / (float) (i22 - i11 + 1);
                     } else if (thinningtype == LOCATIONTHINNINGTYPE_XY) {
-                        float sum_value = data[i11].value;
-                        float sum_time = data[i11].time;
-                        float sum_depth = data[i11].depth;
-                        float sum_fk = data[i11].fk;
+                        double sum_value = data[i11].value;
+                        double sum_time = data[i11].time;
+                        double sum_depth = data[i11].depth;
+                        double sum_fk = data[i11].fk;
 
                         for (ii = i11 + 1; ii <= i22; ++ii) {
                             data[ii].status = STATUS_THINNED;
@@ -1332,10 +1332,10 @@ void obs_superob(observations* obs, __compar_d_fn_t cmp_obs, observations** sobs
                         data[i11].depth = sum_depth / (float) (i22 - i11 + 1);
                         data[i11].fk = sum_fk / (float) (i22 - i11 + 1);
                     } else if (thinningtype == LOCATIONTHINNINGTYPE_CELL) {
-                        float sum_value = data[i11].value;
-                        float sum_time = data[i11].time;
-                        float sum_depth = data[i11].depth;
-                        float sum_fk = data[i11].fk;
+                        double sum_value = data[i11].value;
+                        double sum_time = data[i11].time;
+                        double sum_depth = data[i11].depth;
+                        double sum_fk = data[i11].fk;
                         float sum_lon = data[i11].lon;
                         float sum_lat = data[i11].lat;
                         double sum_fij0 = data[i11].fij[0];

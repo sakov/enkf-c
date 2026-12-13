@@ -1,3 +1,74 @@
+v2.51.4
+   PS 20261214 Second code audit by Claude. Following is the summary of changes.
+      Items marked [R] can change numerical results for some configurations.
+   PREP:
+   -- Duplicate-parameter check runs after a section has been read (so it no
+      longer depends on READER preceding PARAMETER) and exempts "profile" as
+      well as "z" (also claimed in v2.50.0).
+   -- FILE without an argument is now detected (also claimed in v2.50.0).
+   -- [R] Profile reader: a "std" or "error_std" variable with all values
+      missing is ignored (as in the scattered reader) instead of rejecting
+      every observation of the file; a note is printed when this happens.
+   -- Generic readers return cleanly on zero-length input files; get_time()
+      quits with a message instead of an assert.
+   -- The name of a per-profile INSTRUMENT variable is no longer registered
+      as an instrument with zero observations.
+   CALC:
+   -- [R] Hybrid mode with --single-observation: static members are centred
+      in innovation mode, so the forecast innovation equals the specified one
+      (previously offset by (m_s / m) * Hx_f).
+   -- Transform-tile assembly (TW_VIAFILE): element counts in size_t
+      (overflowed above 2^31 elements per tile).
+   -- [R] Per-type DFS/SRF in the non-USE_MPIQUEUE build now use the same
+      definition as the USE_MPIQUEUE build and the User Guide (DFS of the
+      analysis that would use the type alone); the recomputation is skipped
+      when one type holds all local observations.
+   -- MPI_Win_sync() around the barrier that publishes K-factor-moderated
+      errors in shared memory.
+   -- --single-observation overwrites an existing observations.nc, as
+      documented.
+   UPDATE:
+   -- --no-fields-write no longer attempts to write analysed point-log
+      variables (which aborted at the end of the run); point logs give a
+      clear message if analysis files are missing.
+   -- Element counts in size_t in das_updatefields() and
+      das_sethybridensemble().
+   COMMON:
+   -- [R] Asynchronous dumps of static members are looked for in the static
+      ensemble directory with the member number local to that ensemble (the
+      dynamic directory with the global member number was searched first,
+      which could silently read dynamic members); the synchronous fallback
+      uses the alias.
+   -- ncu_read3dfield() checks dimensions for unstructured grids (buffer
+      overflow when ERROR_STD file had more levels or nodes than the grid).
+   -- Write fill: explicit _FillValue, then missing_value, then the implicit
+      default (missing_value was never used); warning when a mask attribute
+      has a type different from the variable.
+   -- kd-tree node shuffle uses a local generator: deterministic as in v2.51.3
+      but without resetting the process-wide drand48() stream (ENKF_SEED now
+      governs OBS_SHUFFLE/SHUFFLE_ROWS on curvilinear grids again).
+   -- kd_findnearestnode() quits on an empty tree.
+   -- String hash covers the whole string (FNV-1a).
+   -- RANDOMISE deflation = 0 accepted, as documented.
+   -- Thinning sums accumulated in double.
+   -- printf format attribute on ncu_quit_fn; 18 -Wshadow warnings fixed;
+      size_t products in model.c and obstypes.c.
+   GRID:
+   -- [R] DEPTHVARNAME is made positive downwards whatever its sign in the
+      file (negative "bottom height" depth rejected observations near the
+      bottom as LAND).
+   -- grid_fk2z() works on NUMERIC grids (MLD-based bias correction and the
+      gridded_xyh reader quit with "programming error").
+   -- Sigma coordinate fallback honours VDIR = TOSURF.
+   -- --describe-prm-format lists HTYPE = curv2; grid-level SOBSTRIDE marked
+      as ignored.
+   DOC:
+   -- User Guide: stale file names, ranges and conventions corrected; new
+      paragraphs on the localisation taper, K-factor vs RFACTOR, inflation
+      floor, superobservation error and ERROR_STD_MIN, STATSONLY, static
+      member dumps, FIELDBUFFERSIZE, random numbers, and a section on changes
+      since v2.50.0 that affect results; equation numbers match calcs.c.
+   -- Placeholder links in README.md fixed; example READMEs updated.
 v2.51.3
    PS 20261203
    -- In kd_insertnodes() set shuffle() to work deterministically. This should

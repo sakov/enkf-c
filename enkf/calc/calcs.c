@@ -116,11 +116,6 @@ static void invm(int m, double** M)
     dpotri_(&uplo, &m, M[0], &m, &lapack_info);
     if (lapack_info != 0)
         enkf_quit("dpotri(): lapack_info = %d", lapack_info);
-#if 0
-    for (j = 1; j < m; ++j)
-        for (i = 0; i < j; ++i)
-            M[i][j] = M[j][i];
-#else
     for (j = 1; j < m; ++j) {
         double* colj_rowi = M[j];
         double* rowj_coli = &M[0][j];
@@ -128,7 +123,6 @@ static void invm(int m, double** M)
         for (i = 0; i < j; ++i, colj_rowi++, rowj_coli += m)
             *rowj_coli = *colj_rowi;
     }
-#endif
 }
 
 /** Calculates Minv = inv(I + S' * S) if m <= p, or M = inv(I + S * S') if
@@ -348,11 +342,11 @@ void calc_wT_etkf(int m, int mout, int p, double* s, double** S, double** Sa, do
      */
     for (i = 0; i < n; ++i) {
         double* Ui = U[i];
-        double s = sqrt(sigmas[i] + sqrt(sigmas[i]));
+        double si = sqrt(sigmas[i] + sqrt(sigmas[i]));
         int j;
 
         for (j = 0; j < n; ++j)
-            Ui[j] /= s;
+            Ui[j] /= si;
     }
     dgemm_(&noT, &doT, &n, &n, &n, &a, U[0], &n, U[0], &n, &b, M[0], &n);
 
@@ -386,11 +380,11 @@ void calc_wT_etkf(int m, int mout, int p, double* s, double** S, double** Sa, do
      */
     for (i = 0; i < n; ++i) {
         double* Ui = U[i];
-        double s = sqrt(1.0 + 1.0 / sqrt(sigmas[i]));
+        double si = sqrt(1.0 + 1.0 / sqrt(sigmas[i]));
         int j;
 
         for (j = 0; j < n; ++j)
-            Ui[j] *= s;
+            Ui[j] *= si;
     }
     dgemm_(&noT, &doT, &n, &n, &n, &a, U[0], &n, U[0], &n, &b, M[0], &n);
 

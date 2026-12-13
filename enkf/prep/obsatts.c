@@ -186,6 +186,7 @@ void obsatts_read(obsatts* oa, obssection* section, int ncid, const char* varnam
         oa->std = malloc(nobs * sizeof(double));
         oa_readvar_double(ncid, varid, nprof, nz, oa->std);
         if (check_allmissing && oa_allmissing(nobs, oa->std)) {
+            enkf_printf("        (std: all values missing, ignored)\n");
             free(oa->std);
             oa->std = NULL;
         }
@@ -203,6 +204,7 @@ void obsatts_read(obsatts* oa, obssection* section, int ncid, const char* varnam
         oa->estd = malloc(nobs * sizeof(double));
         oa_readvar_double(ncid, varid, nprof, nz, oa->estd);
         if (check_allmissing && oa_allmissing(nobs, oa->estd)) {
+            enkf_printf("        (error_std: all values missing, ignored)\n");
             free(oa->estd);
             oa->estd = NULL;
         }
@@ -264,7 +266,7 @@ void obsatts_read(obsatts* oa, obssection* section, int ncid, const char* varnam
      * qcflag
      */
     get_qcflags(section, &oa->nqcflagvars, &oa->qcflagvarnames, &oa->qcflagmasks);
-    if (oa->nqcflagvars > 0) {
+    if (oa->nqcflagvars > 0 && nobs > 0) {
         oa->qcflag = alloc2d(oa->nqcflagvars, nobs, sizeof(int32_t));
         for (i = 0; i < oa->nqcflagvars; ++i) {
             nc_type type;
@@ -303,7 +305,14 @@ void obsatts_read(obsatts* oa, obssection* section, int ncid, const char* varnam
             memcpy(oa->instrument, oa->instprefix, len_p);
         }
     }
-    oa->instid = st_add_ifabsent(obs->instruments, oa->instrument, -1);
+    /*
+     * (if INSTRUMENT names a variable in the file, the reader sets the
+     * instrument per observation, and the name itself is not an instrument)
+     */
+    if (!ncw_var_exists(ncid, oa->instrument))
+        oa->instid = st_add_ifabsent(obs->instruments, oa->instrument, -1);
+    else
+        oa->instid = -1;
 }
 
 /** Returns 1 if observation `idx` passes std/estd finiteness and all QC flag

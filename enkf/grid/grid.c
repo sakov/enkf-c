@@ -93,6 +93,25 @@ static int depth2numlevels(grid* g, int ij, double depth)
     return (int) nl;
 }
 
+/** Makes the depth positive downwards regardless of the sign convention used
+ ** in the file (the depth is compared with the vertical coordinate, which is
+ ** positive downwards after vgrid_create()).
+ */
+static void depth_makepositive(size_t n, float v[], char gname[])
+{
+    double sum = 0.0;
+    size_t i;
+
+    for (i = 0; i < n; ++i)
+        if (isfinite(v[i]))
+            sum += v[i];
+    if (sum < 0.0) {
+        for (i = 0; i < n; ++i)
+            v[i] = -v[i];
+        enkf_printf("    %s: depth: sign changed to make it positive downwards\n", gname);
+    }
+}
+
 /**
  */
 grid* grid_create(void* p, int id, void** grids)
@@ -172,15 +191,9 @@ grid* grid_create(void* p, int id, void** grids)
                 ncw_check_vardims(ncid, varid, 2, dimlen);
             }
             depth = alloc2d(nj, ni, sizeof(float));
-            ncu_readvarfloat(ncid, varid, ni * nj, depth[0]);
+            ncu_readvarfloat(ncid, varid, (size_t) ni * nj, depth[0]);
             g->depth = depth;
-            if (vgrid_signchanged(g->vgrid)) {
-                float* v = depth[0];
-                int i;
-
-                for (i = 0; i < ni * nj; ++i)
-                    v[i] = -v[i];
-            }
+            depth_makepositive((size_t) ni * nj, depth[0], g->name);
         } else if (htype == GRIDHTYPE_UNSTRUCTURED || htype == GRIDHTYPE_1D) {
             int ni;
 
@@ -192,13 +205,7 @@ grid* grid_create(void* p, int id, void** grids)
             }
             g->depth = calloc(ni, sizeof(float));
             ncu_readvarfloat(ncid, varid, ni, g->depth);
-            if (vgrid_signchanged(g->vgrid)) {
-                float* v = g->depth;
-                int i;
-
-                for (i = 0; i < ni; ++i)
-                    v[i] = -v[i];
-            }
+            depth_makepositive(ni, g->depth, g->name);
         } else
             enkf_quit("programming error");
         ncw_close(ncid);
@@ -432,7 +439,7 @@ void grid_describeprm(void)
     enkf_printf("  [ DOMAIN           = <domain name> ]\n");
     enkf_printf("    DATA             = <data file name>\n");
     enkf_printf("    (either)\n");
-    enkf_printf("    [ HTYPE          = { rect | curv | unstr | none } ]\n");
+    enkf_printf("    [ HTYPE          = { rect | curv | curv2 | unstr | none } ]\n");
     enkf_printf("      XVARNAME       = <X variable name>\n");
     enkf_printf("      YVARNAME       = <Y variable name>\n");
     enkf_printf("      (if htype = unstr)\n");
@@ -474,7 +481,7 @@ void grid_describeprm(void)
     enkf_printf("    (end if)\n");
     enkf_printf("  [ DEPTHVARNAME   = <depth variable name> ]\n");
     enkf_printf("  [ STRIDE           = <stride for ensemble transforms> ] (1*)\n");
-    enkf_printf("  [ SOBSTRIDE        = <stride for superobing> ]          (1*)\n");
+    enkf_printf("  [ SOBSTRIDE        = <stride for superobing> ]          (ignored)\n");
     enkf_printf("  [ ZSTATINTS        = [<z1> <z2>] ... ]\n");
     enkf_printf("\n");
     enkf_printf("  [ <more of the above blocks> ]\n");
@@ -737,7 +744,7 @@ int grid_island(grid* g, double* fij, double fk)
             return numlevels[i0] < k && numlevels[i1] < k && numlevels[i2] < k;
     }
 
-    enkf_quit("programming error");
+    enkf_quit(" programming error ");
     return 0;
 }
 #endif
@@ -761,7 +768,7 @@ float grid_interpolate2d(grid* g, double* fij, void* v)
          */
         return interpolate2d_unstructured(fij, v, g->numlevels);
     else
-        enkf_quit("programming error");
+        enkf_quit(" programming error ");
 
     return NAN;
 }
@@ -779,7 +786,7 @@ float grid_interpolate3d(grid* g, double* fij, float fk, void* v)
     else if (g->hgrid->type == GRIDHTYPE_UNSTRUCTURED)
         return interpolate3d_unstructured(fij, (double) fk, g->vgrid->nk, grid_getsurflayerid(g), v, g->numlevels);
     else
-        enkf_quit("programming error");
+        enkf_quit(" programming error ");
 
     return NAN;
 }
@@ -805,7 +812,7 @@ int grid_isstructured(grid* g)
 
         return 0;
     } else
-        enkf_quit("programming error");
+        enkf_quit(" programming error ");
     return 1;
 }
 

@@ -157,7 +157,7 @@ void das_createplog(dasystem* das, int plogid, int ploc, int* lobs, double* lcoe
 void das_writeplogtransform(dasystem* das, int plogid, int gid, int ploc, double* s, double* S, double* w, double* T);
 #endif
 
-void das_sethybridensemble(dasystem* das, int nij, float** v);
+void das_sethybridensemble(dasystem* das, size_t nij, float** v);
 int das_isstatic(dasystem* das, int mem);
 
 void das_getfname_transforms(dasystem* das, int gridid, char fname[]);

@@ -18,7 +18,11 @@
 
 #if !defined(_NCUTILS_H)
 
+#if defined(__GNUC__)
+typedef void (*ncu_quit_fn) (char* format, ...) __attribute__ ((format(printf, 1, 2)));
+#else
 typedef void (*ncu_quit_fn) (char* format, ...);
+#endif
 
 void ncu_set_quitfn(ncu_quit_fn quit_fn);
 

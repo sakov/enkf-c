@@ -617,6 +617,8 @@ static void plogs_writeens(dasystem* das, int isanalysis)
                     strncat(fname_src, ".increment", MAXSTRLEN - 1);
                 else
                     strncat(fname_src, ".analysis", MAXSTRLEN - 1);
+                if (!file_exists(fname_src))
+                    enkf_quit("plogs_writeens(): \"%s\" does not exist: writing analysed variables to point logs requires the analysis fields to be written (use POINTLOG without --no-fields-write)", fname_src);
             }
 
             for (k = 0; k < nk; ++k) {

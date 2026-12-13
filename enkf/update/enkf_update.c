@@ -98,6 +98,7 @@ static void parse_commandline(int argc, char* argv[], char** fname, int* updates
             continue;
         } else if (strcmp(argv[i], "--no-fields-write") == 0) {
             *updatespec &= ~UPDATE_DOFIELDS;
+            *updatespec &= ~UPDATE_DOPLOGSAN;
             i++;
             continue;
         } else if (strcmp(argv[i], "--no-update") == 0) {

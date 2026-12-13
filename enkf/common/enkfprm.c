@@ -290,16 +290,16 @@ enkfprm* enkfprm_read(char fname[])
                 prm->ensdir_dynamic = strdup(token);
             } else if (prm->mode == MODE_ENOI) {
                 if (prm->nstatic % NINC == 0) {
-                    int i;
+                    int ii;
 
                     prm->ensdir_static = realloc(prm->ensdir_static, (prm->nstatic + NINC) * sizeof(char*));
                     prm->enssize_static = realloc(prm->enssize_static, (prm->nstatic + NINC) * sizeof(int));
                     prm->gamma = realloc(prm->gamma, (prm->nstatic + NINC) * sizeof(double));
 
-                    for (i = prm->nstatic; i < prm->nstatic + NINC; ++i) {
-                        prm->ensdir_static[i] = NULL;
-                        prm->enssize_static[i] = -1;
-                        prm->gamma[i] = NAN;
+                    for (ii = prm->nstatic; ii < prm->nstatic + NINC; ++ii) {
+                        prm->ensdir_static[ii] = NULL;
+                        prm->enssize_static[ii] = -1;
+                        prm->gamma[ii] = NAN;
                     }
                 }
                 prm->ensdir_static[prm->nstatic] = strdup(token);
@@ -323,16 +323,16 @@ enkfprm* enkfprm_read(char fname[])
             if ((token = strtok(NULL, seps)) == NULL)
                 enkf_quit("%s, l.%d: ENSDIR_STATIC not specified", fname, line);
             if (prm->nstatic % NINC == 0) {
-                int i;
+                int ii;
 
                 prm->ensdir_static = realloc(prm->ensdir_static, (prm->nstatic + NINC) * sizeof(char*));
                 prm->enssize_static = realloc(prm->enssize_static, (prm->nstatic + NINC) * sizeof(int));
                 prm->gamma = realloc(prm->gamma, (prm->nstatic + NINC) * sizeof(double));
 
-                for (i = prm->nstatic; i < prm->nstatic + NINC; ++i) {
-                    prm->ensdir_static[i] = NULL;
-                    prm->enssize_static[i] = -1;
-                    prm->gamma[i] = NAN;
+                for (ii = prm->nstatic; ii < prm->nstatic + NINC; ++ii) {
+                    prm->ensdir_static[ii] = NULL;
+                    prm->enssize_static[ii] = -1;
+                    prm->gamma[ii] = NAN;
                 }
             }
             prm->ensdir_static[prm->nstatic] = strdup(token);

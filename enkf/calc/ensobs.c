@@ -375,6 +375,13 @@ void das_getHE(dasystem* das)
                     enkf_quit("programming error");
             }
 
+            /*
+             * in innovation mode the dynamic anomalies were centred above, so
+             * the static ones must be centred too
+             */
+            if (enkf_obstype == OBSTYPE_INNOVATION)
+                memset(ensmean_d, 0, nobs * sizeof(double));
+
             for (s = 0, e = nmem_d; s < das->nstatic; ++s) {
                 int nmem_s = das->nmem_static[s];
                 double k_s = sqrt(das->gamma[s] * (double) (nmem - das->nstatic - 1) / (double) (nmem_s - 1));
@@ -407,7 +414,6 @@ void das_getHE(dasystem* das)
             free(ensmean_s);
         } else if (enkf_obstype == OBSTYPE_INNOVATION) {
             double* ensmean = calloc(nobs, sizeof(double));
-            int nmem = das->nmem;
 
             for (e = 0; e < nmem; ++e) {
                 float* Se = das->S[e];
@@ -727,7 +733,9 @@ void das_moderateobs(dasystem* das)
             obs->data[i].estd = estd_new[i];
 #if defined(USE_SHMEM)
     }
+    MPI_Win_sync(das->obs->sm_comm_win_data);
     MPI_Barrier(sm_comm);
+    MPI_Win_sync(das->obs->sm_comm_win_data);
 #endif
 
     enkf_printf("    observations substantially modified:\n");
@@ -1881,7 +1889,7 @@ void das_writeanalysisobs(dasystem* das, char fname[])
     ncw_put_var_double(ncid, varid_spread, das->std_a);
     s = malloc(nobs * sizeof(double));
     /*
-     * the obs are still sorted by ij 
+     * (obs->data is in the sorted order of CALC; s_a is in file order)
      */
     for (i = 0; i < (int) nobs; ++i)
         s[data[i].id] = data[i].value;

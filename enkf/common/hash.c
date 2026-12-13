@@ -316,13 +316,15 @@ void ht_process(hashtable* table, void (*func) (void*))
 
 static uint32_t strhash(void* key)
 {
-    char* str = key;
-    uint32_t hashvalue = 0;
+    unsigned char* str = key;
+    uint32_t hashvalue = 2166136261u;
 
+    /*
+     * FNV-1a
+     */
     while (*str != 0) {
-        hashvalue ^= (uint32_t) str[0];
-        hashvalue <<= 1;
-        str++;
+        hashvalue ^= (uint32_t)* str++;
+        hashvalue *= 16777619u;
     }
 
     return hashvalue;

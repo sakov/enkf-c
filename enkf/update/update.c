@@ -1125,7 +1125,7 @@ void das_update(dasystem* das)
             int bufid = 0;
             int gridid_storage = -1;
             int gridid_buf;
-            int nij = -1;
+            size_t nij = -1;
             int i;
 
             while (1) {
@@ -1165,7 +1165,7 @@ void das_update(dasystem* das)
                     if (mnj > 0) {
                         isize = mni;
                         jsize = f->j2 - f->j1 + 1;
-                        nij = isize * jsize;
+                        nij = (size_t) isize* jsize;
 
                         for (i = 0; i < das->fieldbufsize; ++i) {
                             if (das->nstatic == 0)
@@ -1271,7 +1271,7 @@ void das_update(dasystem* das)
             int nfield = 0;
             field* fields = NULL;
             void** fieldbuffer = NULL;
-            int nij = -1;
+            size_t nij = 0;
             int mni, mnj;
             int i, fid, bufid;
 
@@ -1327,7 +1327,8 @@ void das_update(dasystem* das)
                     if (mnj > 0) {
                         int jsize = f->j2 - f->j1 + 1;
 
-                        nij = mni * jsize;
+                        nij = (size_t) mni* jsize;
+
                         if (das->nstatic == 0) {
                             fieldbuffer[bufid] = alloc3d(das->nmem, jsize, mni, sizeof(float));
                             // } else if (das->nmem_dynamic == 1) {

@@ -52,11 +52,9 @@ static void obsprm_print(char fname[], int nsection, obssection* sections)
         obssection* section = &sections[i];
 
         enkf_printf("    PRODUCT = %s\n", section->product);
-        if (section->reader == NULL) {
-            section->reader = strdup("standard");
-            enkf_printf("      (assumed) READER = %s\n", section->reader);
-        } else
-            enkf_printf("      READER = %s\n", section->reader);
+        if (section->reader == NULL)
+            enkf_quit("%s: reader not specified for product \"%s\"", fname, section->product);
+        enkf_printf("      READER = %s\n", section->reader);
         if (section->type == NULL)
             enkf_quit("%s: observation type not specified for product \"%s\"", fname, section->product);
         enkf_printf("      TYPE = %s\n", section->type);
@@ -90,6 +88,30 @@ static void obsprm_print(char fname[], int nsection, obssection* sections)
 
 }
 
+/** Checks that no parameter has been set more than once in a section, to
+ ** avoid ambiguity. The check is skipped for reader "profile" ("z") to allow
+ ** alternatives for some parameters, such as e.g. VARNAME and ZNAME -- the
+ ** first one found in the data file will be used. It runs after the section
+ ** has been read, so that the result does not depend on the order of READER
+ ** and PARAMETER entries.
+ */
+static void obssection_checkduplicates(obssection* section, char fname[])
+{
+    int p1, p2;
+
+    if (section->reader != NULL && (strcasecmp(section->reader, "z") == 0 || strcasecmp(section->reader, "profile") == 0))
+        return;
+    for (p1 = 0; p1 < section->npars; ++p1) {
+        char* name = section->pars[p1].name;
+
+        if (strcasecmp(name, "QCFLAGNAME") == 0 || strcasecmp(name, "QCFLAGVARNAME") == 0 || strcasecmp(name, "QCFLAGVALS") == 0 || strcasecmp(name, "EXCLUDEINST") == 0)
+            continue;
+        for (p2 = p1 + 1; p2 < section->npars; ++p2)
+            if (strcasecmp(name, section->pars[p2].name) == 0)
+                enkf_quit("%s: PRODUCT = %s: parameter \"%s\" has been set more than once in this section", fname, section->product, name);
+    }
+}
+
 /**
  */
 void obsprm_read(char fname[], int* nsection, obssection** sections)
@@ -99,6 +121,7 @@ void obsprm_read(char fname[], int* nsection, obssection** sections)
     size_t bufsize = 0;
     obssection* section = NULL;
     int line;
+    int i;
 
     *nsection = 0;
     *sections = NULL;
@@ -146,7 +169,7 @@ void obsprm_read(char fname[], int* nsection, obssection** sections)
             while (*entry != '\0' && (*entry == ' ' || *entry == '=' || *entry == '\t' || *entry == '\n'))
                 entry++;
 
-            if (entry == NULL)
+            if (*entry == '\0' || *entry == '\r')
                 enkf_quit("%s, l.%d: FILE not specified", fname, line);
             entry[strcspn(entry, "\r\n")] = '\0';
             obssection_addfname(section, entry);
@@ -196,30 +219,12 @@ void obsprm_read(char fname[], int* nsection, obssection** sections)
                 enkf_quit("%s, l.%d: could not convert \"%s\" to boolean", fname, line, token);
         } else if (strcasecmp(token, "PARAMETER") == 0) {
             par_entry* now = NULL;
-            int p;
 
             section->pars = realloc(section->pars, (section->npars + 1) * sizeof(par_entry));
             now = &section->pars[section->npars];
 
             if ((token = strtok(NULL, seps)) == NULL)
                 enkf_quit("%s, l.%d: parameter name not specified (expected: PARAMETER <name> = <value>)", fname, line);
-            /*
-             * check that this parameter has not already been set in this
-             * section, to avoid ambiguity
-             */
-            /*
-             * skip this check for reader "z" to allow alternatives for some
-             * parameters, such as e.g. VARNAME and ZNAME -- the first one found
-             * in the data file will be used
-             */
-            if (section->reader != NULL && strcasecmp(section->reader, "z") != 0) {
-                if (strcasecmp(token, "QCFLAGNAME") != 0 && strcasecmp(token, "QCFLAGVARNAME") != 0 && strcasecmp(token, "QCFLAGVALS") != 0 && strcasecmp(token, "EXCLUDEINST") != 0) {
-                    for (p = 0; p < section->npars; ++p) {
-                        if (strncasecmp(token, section->pars[p].name, MAXSTRLEN - 1) == 0)
-                            enkf_quit("%s: l.%d: parameter \"%s\" has already been set in this section", fname, line, token);
-                    }
-                }
-            }
             now->name = strdup(token);
             token = strtok(NULL, seps);
             if (token != NULL)
@@ -238,6 +243,9 @@ void obsprm_read(char fname[], int* nsection, obssection** sections)
 
     fclose(f);
     free(buf);
+
+    for (i = 0; i < *nsection; ++i)
+        obssection_checkduplicates(&(*sections)[i], fname);
 
     /*
      * print summary 

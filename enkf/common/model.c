@@ -105,7 +105,7 @@ static void model_checkvars(model* m, char* modelprm)
 
         if (!isfinite(v->inflation) || v->inflation <= 0)
             enkf_quit("\"%s\": \"%s\": inflation = %.3g\n", modelprm, v->name, v->inflation);
-        if (v->deflation <= 0)
+        if (v->deflation < 0.0)
             enkf_quit("\"%s\": \"%s\": deflation = %.3g\n", modelprm, v->name, v->deflation);
     }
 }
@@ -761,7 +761,7 @@ void model_read3dfield(model* m, char fname[], char varname[], int r, float* v, 
     ncu_read3dfield(fname, varname, r, ni, nj, nk, v);
 
     if (m->vars[mvid].applylog && !ignorelog) {
-        size_t nijk = (size_t) ((nj > 0) ? ni * nj * nk : ni * nk);
+        size_t nijk = (nj > 0) ? (size_t) ni * nj * nk : (size_t) ni * nk;
         size_t i;
 
         for (i = 0; i < nijk; ++i)

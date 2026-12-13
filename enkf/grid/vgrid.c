@@ -337,7 +337,7 @@ static gz_sigma* gz_sigma_create(char* gname, int nk, double* st, double* sc, do
                 break;
         if (i < nk)
             for (i = 0; i < nk; ++i)
-                ct[i] = (0.5 + (double) i) / (double) nk;
+                ct[i] = (gz->direction == GRIDVDIR_FROMSURF) ? (0.5 + (double) i) / (double) nk : ((double) nk - 0.5 - (double) i) / (double) nk;
     }
     /*
      * check monotonicity
@@ -1102,6 +1102,8 @@ static void gz_sigma_calcz(gz_sigma* gz, double h, double* zt, double* zc)
 }
 
 /** Calculates pressure of layer centres and edges for a hybrid grid.
+ ** p1 -- surface pressure (P1VARNAME), p2 -- model top pressure (P2VARNAME);
+ ** p = a + b * (p1 - p2).
  */
 static void gz_hybrid_calcp(gz_hybrid* gz, double p1, double p2, double* pt, double* pc)
 {
@@ -1348,6 +1350,16 @@ int grid_fk2z(grid* g, int* ij, double fk, double* z)
             }
 
             *z = fk2z_basic(gz->nk, gz->pt_fk2z, gz->pc_fk2z, fk);
+        } else if (vtype == GRIDVTYPE_NUMERIC) {
+            gz_numeric* gz = ((vgrid*) grid_getvgrid(g))->gz;
+            int k;
+
+            for (k = 0; k < gz->nk; ++k)
+                gz->zt1d[k] = ((float***) gz->zt)[k][j][i];
+            for (k = 0; k <= gz->nk; ++k)
+                gz->zc1d[k] = ((float***) gz->zc)[k][j][i];
+            gz->fij_prev[0] = NAN;      /* invalidate z2fk cache */
+            *z = fk2z_basic(gz->nk, gz->zt1d, gz->zc1d, fk);
         } else
             enkf_quit("programming error");
     } else if (htype == GRIDHTYPE_UNSTRUCTURED) {
@@ -1387,6 +1399,16 @@ int grid_fk2z(grid* g, int* ij, double fk, double* z)
             }
 
             *z = fk2z_basic(gz->nk, gz->pt_fk2z, gz->pc_fk2z, fk);
+        } else if (vtype == GRIDVTYPE_NUMERIC) {
+            gz_numeric* gz = ((vgrid*) grid_getvgrid(g))->gz;
+            int k;
+
+            for (k = 0; k < gz->nk; ++k)
+                gz->zt1d[k] = ((float**) gz->zt)[k][i];
+            for (k = 0; k <= gz->nk; ++k)
+                gz->zc1d[k] = ((float**) gz->zc)[k][i];
+            gz->fij_prev[0] = NAN;      /* invalidate z2fk cache */
+            *z = fk2z_basic(gz->nk, gz->zt1d, gz->zc1d, fk);
         } else
             enkf_quit("programming error");
     }

@@ -100,6 +100,11 @@ void reader_scattered(char* fname, int fid, obssection* section, grid* g, observ
      */
     ncw_inq_varid(ncid, varname, &varid);
     ncw_inq_vardims(ncid, varid, 1, NULL, &nobs);
+    if (nobs == 0) {
+        enkf_printf("        no observations\n");
+        ncw_close(ncid);
+        return;
+    }
     var = malloc(nobs * sizeof(double));
     ncu_readvardouble(ncid, varid, nobs, var);
 

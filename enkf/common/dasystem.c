@@ -443,15 +443,11 @@ void das_destroy(dasystem* das)
 #endif
 #if defined(ENKF_CALC)
     if (das->nregions > 0) {
-        int i;
-
         for (i = 0; i < das->nregions; ++i)
             free(das->regions[i].name);
         free(das->regions);
     }
     if (das->nbadbatchspecs > 0) {
-        int i;
-
         for (i = 0; i < das->nbadbatchspecs; ++i)
             free(das->badbatchspecs[i].obstype);
 
@@ -692,6 +688,7 @@ int das_getmemberfname_async(dasystem* das, obstype* ot, int memid, int t, char 
 {
     char* alias = ot->alias;
     char* dir = das->ensdir_dynamic;
+    int isstatic = (memid > das->nmem_dynamic);
     int nf = 0;
     char** fnames = NULL;
     char fname1[MAXSTRLEN];
@@ -700,7 +697,24 @@ int das_getmemberfname_async(dasystem* das, obstype* ot, int memid, int t, char 
 
     *r = -1;
 
-    if (das->mode == MODE_ENOI && memid == 1)
+    /*
+     * static members are looked for in their own directory with their local
+     * index (a static ensemble can have asynchronous dumps; if not, the
+     * synchronous dump is used)
+     */
+    if (isstatic) {
+        int s;
+
+        memid -= das->nmem_dynamic;
+        for (s = 0; s < das->nstatic; ++s) {
+            if (memid <= das->nmem_static[s])
+                break;
+            memid -= das->nmem_static[s];
+        }
+        dir = das->ensdir_static[s];
+    }
+
+    if (das->mode == MODE_ENOI && memid == 1 && !isstatic)
         snprintf(fname1, MAXSTRLEN, "%s/bg_%s_%d.nc", dir, alias, t);
     else
         snprintf(fname1, MAXSTRLEN, "%s/mem%03d_%s_%d.nc", dir, memid, alias, t);
@@ -713,22 +727,14 @@ int das_getmemberfname_async(dasystem* das, obstype* ot, int memid, int t, char 
         goto checktime;
     }
 
-    if (das->mode == MODE_ENOI && memid == 1)
+    if (das->mode == MODE_ENOI && memid == 1 && !isstatic)
         snprintf(fname2, MAXSTRLEN, "%s/bg_%s_#*.nc", dir, alias);
     else
         snprintf(fname2, MAXSTRLEN, "%s/mem%03d_%s_#*.nc", dir, memid, alias);
 
     if (!find_files(fname2, &nf, &fnames)) {
-        if (memid > das->nmem_dynamic) {
-            int s;
-
-            memid -= das->nmem_dynamic;
-            for (s = 0; s < das->nstatic; ++s) {
-                if (memid <= das->nmem_static[s])
-                    break;
-                memid -= das->nmem_static[s];
-            }
-            snprintf(fname, MAXSTRLEN, "%s/mem%03d_%s.nc", das->ensdir_static[s], memid, ot->varnames[0]);
+        if (isstatic) {
+            snprintf(fname, MAXSTRLEN, "%s/mem%03d_%s.nc", dir, memid, alias);
             return 0;
         } else
             enkf_quit("could not find file \"%s\" or \"%s\" to match binned observations of type \"%s\"\n", fname1, fname2, ot->name);
@@ -792,14 +798,15 @@ int das_getmemberfname_async(dasystem* das, obstype* ot, int memid, int t, char 
  *  Static ensembles are centred (their mean is removed) in the same way as in
  *  ensobs.c.
  */
-void das_sethybridensemble(dasystem* das, int nij, float** v)
+void das_sethybridensemble(dasystem* das, size_t nij, float** v)
 {
     double* vmean = (double*) v[das->nmem];
     double* vmean_s = NULL;
     int nmem = das->nmem;
     int nmem_d = das->nmem_dynamic;
     double k_d;
-    int i, e, s;
+    size_t i;
+    int e, s;
 
     assert(das->nstatic > 0);
 

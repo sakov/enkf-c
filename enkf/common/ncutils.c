@@ -99,6 +99,19 @@ typedef union {
     double f64;
 } ncu_val;
 
+/** Warns if an attribute exists but has a type different from that of the
+ ** variable, in which case it is ignored by ncu_apply_masks().
+ */
+static void ncu_warn_atttype(int ncid, int varid, const char attname[])
+{
+    if (!ncw_att_exists2(ncid, varid, attname) && ncw_att_exists(ncid, varid, attname)) {
+        char varname[NC_MAX_NAME];
+
+        ncw_inq_varname(ncid, varid, varname);
+        fprintf(stderr, "  warning: ncutils: \"%s\": %s: attribute \"%s\" has a type different from the variable and is ignored\n", ncw_get_path(ncid), varname, attname);
+    }
+}
+
 /** Applies _FillValue, missing_value, valid_min, valid_max, and valid_range
  ** masks from raw typed buffer `vv` onto either a float[] or double[] array.
  */
@@ -107,6 +120,12 @@ static void ncu_apply_masks(int ncid, int varid, nc_type vartype, size_t n, cons
     int has_fill = 0, has_miss = 0, has_vmin = 0, has_vmax = 0, has_vrange = 0;
     double fill = NAN, miss = NAN, vmin = NAN, vmax = NAN;
     double vrange[2] = { NAN, NAN };
+
+    ncu_warn_atttype(ncid, varid, "_FillValue");
+    ncu_warn_atttype(ncid, varid, "missing_value");
+    ncu_warn_atttype(ncid, varid, "valid_min");
+    ncu_warn_atttype(ncid, varid, "valid_max");
+    ncu_warn_atttype(ncid, varid, "valid_range");
 
     if (ncw_att_exists2(ncid, varid, "_FillValue")) {
         ncw_check_attlen(ncid, varid, "_FillValue", 1);
@@ -370,21 +389,21 @@ static double ncu_get_write_fill(int ncid, int varid, nc_type vartype)
         ncw_check_attlen(ncid, varid, "_FillValue", 1);
         ncw_get_att_double(ncid, varid, "_FillValue", &fill);
         return fill;
-    } else {
-        int nofill = 1;
-        ncu_val buf[2];
-
-        ncw_inq_var_fill(ncid, varid, &nofill, buf);
-        if (!nofill)
-            return ncu_todouble(vartype, buf);
     }
-
     if (ncw_att_exists2(ncid, varid, "missing_value")) {
         double miss = NAN;
 
         ncw_check_attlen(ncid, varid, "missing_value", 1);
         ncw_get_att_double(ncid, varid, "missing_value", &miss);
         return miss;
+    }
+    {
+        int nofill = 1;
+        ncu_val buf[2];
+
+        ncw_inq_var_fill(ncid, varid, &nofill, buf);
+        if (!nofill)
+            return ncu_todouble(vartype, buf);
     }
 
     return NAN;
@@ -765,6 +784,8 @@ void ncu_read3dfield(char* fname, char* varname, int r, int ni, int nj, int nk, 
             }
             if ((size_t) r >= dimlen[0])
                 quit("ncu_read3dfield(): \"%s\": %s: (unstructured grid): can not read record %d (nr = %zu)", fname, varname, r, dimlen[0]);
+            if (dimlen[2] != (size_t) ni || dimlen[1] != (size_t) nk)
+                quit("ncu_read3dfield(): %s: %s: dimensions (nk = %zu, ni = %zu) do not match grid dimensions (nk = %d, ni = %d)", fname, varname, dimlen[1], dimlen[2], nk, ni);
             start[0] = (size_t) r;
             start[1] = 0;
             start[2] = 0;
@@ -779,6 +800,8 @@ void ncu_read3dfield(char* fname, char* varname, int r, int ni, int nj, int nk, 
             quit("ncu_read3dfield(): %s: %s: can not read 3D record %d: too few dimensions", fname, varname, r);
         if (nj > 0 && nk > 0)
             quit("ncu_read3dfield(): %s: %s: can not read 3D field: too few dimensions", fname, varname);
+        if (nj == 0 && (dimlen[1] != (size_t) ni || dimlen[0] != (size_t) nk))
+            quit("ncu_read3dfield(): %s: %s: dimensions (nk = %zu, ni = %zu) do not match grid dimensions (nk = %d, ni = %d)", fname, varname, dimlen[0], dimlen[1], nk, ni);
         start[0] = 0;
         start[1] = 0;
         count[0] = dimlen[0];

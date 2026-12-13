@@ -39,7 +39,7 @@
 
 \begin{document}
 
-\title{EnKF-C user guide\\{\normalsize version 2.51.0}}
+\title{EnKF-C user guide\\{\normalsize version 2.51.4}}
 
 \author{Pavel Sakov}
 \date{June 19, 2014 -- \today}
@@ -466,9 +466,9 @@ This means that in the above sense the symmetric right-multiplied solution prese
 Note that while the left-multiplied solutions (\ref{T-left1}, \ref{T-left2}) correspond to the symmetric right-multiplied solution, they are not symmetric.
 
 In a typical DAS with a large scale model one can expect $m = 100$, $p = 10^3-10^7$, $n = 10^6-10^9$; that is
-\begin{align}
+\begin{align*}
   m \ll p \ll n.
-\end{align}
+\end{align*}
 Therefore, considering the size of ETMs ($n \times n$ for left-multiplied ETMs and $m \times m$ for right-multiplied ETMs), only right-multiplied solutions are suitable for use with large scale models.
 The ETKF solution \eqref{etkf} represents the most popular option due to its simple form and numerical effectiveness: for a diagonal $\mb R$, it only requires to calculate inverse square root of a symmetric $m \times m$ matrix.
 Also, along with the left-multiplied solution \eqref{T-left2}, it generally has better numerical properties than solutions \eqref{T-left1} and \eqref{T-right1} due to the fact that the inverse square root in it is calculated from the sum of a positive definite and a positive semi-definite matrices.
@@ -733,7 +733,7 @@ CALC calculates ensemble transforms for updating the forecast ensemble of model 
 \item read superobservations from \verb|observations.nc|;
 \item calculate ensemble of forecast observations $\mb H \mb E^f$ (EnKF) or ensemble of background observation anomalies $\mb H \mb A^f$ and background observations $\mb H \mb x^f$ (EnOI);
 \item for nodes with specified stride on each horizontal grid get local observations and calculate local ensemble mean update coefficients $\mb w$ and (if the dynamic ensemble size $m\subtxt{dyn} > 1$) local ensemble anomalies transforms $\mb T$ (Sec.~\ref{sec:numerical});
-\item save these transforms to \verb|transforms.nc| (or \verb|transforms.nc-0|, \verb|transforms.nc-1|, ... in multi-grid case);
+\item save these transforms to \verb|transforms.nc| (or \verb|transforms-0.nc|, \verb|transforms-1.nc|, ... in the multi-grid case, where the number is the id of the grid that supplies the horizontal grid);
 \item calculate and report forecast and analysis innovation statistics;
 \item calculate observation impact metrics DFS and SRF (Sec.~\ref{sec:impact}) and save them to \verb|enkf_diag.nc| (or \verb|enkf_diag-<grid ID>.nc| in multi-grid case);
 \item at specified horizontal locations save the model state ensemble, observations, transforms/weights, and DA settings to pointlog files (Sec.~\ref{sec:pointlogs}).
@@ -879,6 +879,8 @@ Some further details on the entries of the main parameter file:
 \item Each static ensemble is described by a block starting with \verb|ENSDIR_STATIC| (or \verb|ENSDIR| in the EnOI mode); the entries \verb|ENSSIZE_STATIC| (\verb|ENSSIZE| in the EnOI mode) and \verb|GAMMA| apply to the most recently specified static ensemble directory.
   \verb|GAMMA| defaults to 1 in both EnOI and Hybrid modes (although the describe output above lists it as mandatory for the Hybrid mode) and must be positive.
 \item \verb|ENSSIZE_DYNAMIC| may only be set to 1 in the EnOI mode; \verb|SCHEME| and \verb|ALPHA| have no effect when the dynamic ensemble size is 1.
+\item Static ensemble members are normally read synchronously (file \verb|mem<###>_<var>.nc| in the static ensemble directory, with the member number local to that static ensemble).
+  If an asynchronous observation type (Sec.~\ref{sec:async}) finds asynchronous dumps \verb|mem<###>_<var>_<t>.nc| (or \verb|mem<###>_<var>_#*.nc|) in the static ensemble directory, these are used instead; the dynamic ensemble directory is never searched for static members.
 \item \verb|ALPHA| must be in the interval $[0, 1]$.
 \item \verb|STRIDE|, \verb|SOBSTRIDE|, \verb|FIELDBUFFERSIZE| and \verb|FIELDSPLIT| must be $\ge 1$; \verb|FIELDBUFFERSIZE| $> 1$ and \verb|FIELDSPLIT| $> 1$ are mutually exclusive.
 \item \verb|INFLATION = <value>| is equivalent to \verb|INFLATION = <value> 1|, i.e. the default capping ratio is 1 (Sec.~\ref{sec:capping}).
@@ -916,7 +918,7 @@ The model parameter file describes the composition of the state vector by listin
 Each model variable is described in a block started by the entry for the variable name.
 The inflation parameters for a variable, if specified, override the common values set in the main parameter file (Sec.~\ref{sec:capping}).
 The convention is the same as in the main parameter file: \verb|INFLATION = <value>| means capped inflation with capping ratio 1, \verb|INFLATION = <value> <ratio>| -- capped inflation with the specified ratio, and \verb|INFLATION = <value> PLAIN| -- plain (uncapped) inflation.
-The option APPLYLOG (values \verb|1|, \verb|y|, \verb|yes|, \verb|t| or \verb|true| switch it on) makes it possible to conduct assimilation in log space (Sec.~\ref{sec:logspace}), and RANDOMISE (or RANDOMIZE) -- to specify parameters of ``forgetting'' model for the variable (Sec.~\ref{sec:bias}); the deflation must be between 0 and 1.
+The option APPLYLOG (values \verb|1|, \verb|y|, \verb|yes|, \verb|t| or \verb|true| switch it on) makes it possible to conduct assimilation in log space (Sec.~\ref{sec:logspace}), and RANDOMISE (or RANDOMIZE) -- to specify parameters of ``forgetting'' model for the variable (Sec.~\ref{sec:bias}); the deflation $\lambda$ must satisfy $0 \le \lambda \le 1$.
 Note that any entry starting with ``VAR'' is interpreted as \verb|VAR|, and that grid names are case-sensitive.
 
 EnKF-C permits using multiple model grids.
@@ -938,7 +940,7 @@ It also contains variable names for the depth and for number of layers in a vert
   [ DOMAIN           = <domain name> ]
     DATA             = <data file name>
     (either)
-    [ HTYPE          = { rect | curv | unstr | none } ]
+    [ HTYPE          = { rect | curv | curv2 | unstr | none } ]
       XVARNAME       = <X variable name>
       YVARNAME       = <Y variable name>
       (if htype = unstr)
@@ -980,10 +982,16 @@ It also contains variable names for the depth and for number of layers in a vert
     (end if)
   [ DEPTHVARNAME   = <depth variable name> ]
   [ STRIDE           = <stride for ensemble transforms> ] (1*)
-  [ SOBSTRIDE        = <stride for superobing> ]          (1*)
+  [ SOBSTRIDE        = <stride for superobing> ]          (ignored)
   [ ZSTATINTS        = [<z1> <z2>] ... ]
 
   [ <more of the above blocks> ]
+
+  Notes:
+    1. < ... > denotes a description of an entry
+    2. [ ... ] denotes an optional input
+    3. (...) is a note
+    4. * denotes the default value
 \end{Verbatim}
 
 While the code is supposed to automatically identify the types of horizontal grids used, they can also be specified explicitly.
@@ -1049,8 +1057,8 @@ In the latter case each value is taken to be the boundary of the corresponding l
 For backward compatibility, for $Z$ grids with \verb|VDIR = FROMSURF| $n_k$ values are interpreted as surface-side boundaries if the first value is on the surface side of the first layer centre.
 \verb|ZCVARNAME| cannot be specified for ``zt'' grids.
 
-For ``zt'' grids the layer boundaries are placed at the midpoints between the adjacent layer centres, assuming that the surface layer starts at $z = 0$ (provided that $z = 0$ is on the surface side of the surface layer centre), and extrapolating the bottom boundary by half of the distance between the two deepest layer centres.
-\verb|ZCVARNAME| cannot be specified for ``zt'' grids.
+For ``zt'' grids the fractional layer index is interpolated linearly between the layer centres (and extrapolated beyond the first and last centres), so that effectively the layer boundaries are at the midpoints between adjacent layer centres.
+This differs from ``z'' grids without \verb|ZCVARNAME|, for which the layer edges are built from the centres so that each centre is in the middle of its layer, starting from the surface edge at $z = 0$ (e.g. $z^t = \{1, 9\}$ gives $z^c = \{0, 2, 16\}$); use ``zt'' if the midpoint convention is wanted.
 
 For $\sigma$ grids the code implements the ``new'' vertical coordinate formulation from ROMS as described in \url{https://www.myroms.org/wiki/Vertical_S-coordinate}, Eq.~2 and elaborated by Shchepetkin in \url{https://www.myroms.org/forum/viewtopic.php?f=20&t=2189}.
 This formulation reduces to the ``standard'' $\sigma$ grid if the entry \verb|HCVARNAME| is not specified or if the corresponding variable in the grid file is set to zero.
@@ -1058,7 +1066,7 @@ Similarly to $Z$ grid, one needs to define the vertical coordinates of layer cen
 From version 1.81.0 one can also specify variables for layer coordinates (which is used to be ``plain'' sigma, that is uniform) via entries \verb|SVARNAME| and \verb|SCVARNAME|.
 
 The hybrid $\sigma$-$p$ grids are implemented as described in \url{https://journals.ametsoc.org/doi/pdf/10.1175/2008MWR2537.1}.
-One needs to specify the $A$ (\verb|AVARNAME|) and $B$ (\verb|BVARNAME|) arrays for layer centres as well as the top and surface pressure (\verb|P1VARNAME| and \verb|P2VARNAME|).
+One needs to specify the $A$ (\verb|AVARNAME|) and $B$ (\verb|BVARNAME|) arrays for layer centres as well as the surface pressure (\verb|P1VARNAME|) and the model top pressure (\verb|P2VARNAME|); the pressure at layer centres is $p = A + B\,(P_1 - P_2)$.
 One can also specify optional $A$ and $B$ arrays for layer corners (\verb|ACVARNAME|, \verb|BCVARNAME|); these must be specified together.
 The entry \verb|DEPTHVARNAME| needs only to be specified for variables with non-surface observations.
 
@@ -1093,12 +1101,14 @@ Observation types are the interface that connects model and observations.
 They are specified in a separate parameter file.
 Each observation type is described in a separate section identified by the entry \verb|NAME|.
 Apart from the type name, the section must contain the entries \verb|ISSURFACE| and \verb|VAR| (the associated model variable(s)); the observation operator (\verb|HFUNCTION|) is optional and defaults to ``standard'' (Sec.~\ref{sec:hfunctions}).
+With \verb|STATSONLY = yes| the observations of the type are processed by PREP and CALC (forecast and analysis innovation statistics, point logs) but are not used in the local analyses, i.e. they are not assimilated.
 The optional parameters include the R-factor and localisation radius for the type (Sec.~\ref{sec:datuning}), the allowed range, and spatial limits for the corresponding observations.
 \begin{Verbatim}[frame=single,fontsize=\footnotesize]
 >./bin/enkf_prep --describe-prm-format obstypes
 
   Observation types parameter file format:
 
+  [ EXCLUDE     = <lon1> <lon2> <lat1> <lat2> | <mask file> <varname>]
     NAME        = <name>
   [ DOMAINS     = <domain name> ... ]
     ISSURFACE   = {yes | no}
@@ -1132,7 +1142,13 @@ The optional parameters include the R-factor and localisation radius for the typ
     ...
   
   [ <more of the above blocks> ]
-  [ EXCLUDE     = <lon1> <lon2> <lat1> <lat2> | <mask file> <varname>]  
+
+  Notes:
+    1. { ... | ... | ... } denotes the list of possible choices
+    2. [ ... ] denotes an optional input
+    3. ( ... ) is a note
+    4. * denotes the default value
+    5. < ... > denotes a description of an entry
 \end{Verbatim}
 
 The tags for available observation operators are listed in array \verb|allhentries| in file \verb|calc/allhs.c|.
@@ -1216,7 +1232,7 @@ If \verb|MANDATORY = yes| is specified, PREP also stops if the section yields no
 
 If \verb|READER| is not specified, the reader ``scattered'' is used.
 Reader names are case-sensitive.
-Each \verb|PARAMETER| can only be specified once in a section, except for \verb|QCFLAGNAME|, \verb|QCFLAGVALS| and \verb|EXCLUDEINST| (and any parameter for the reader ``profile'').
+Each \verb|PARAMETER| can only be specified once in a section, except for \verb|QCFLAGNAME| (or its synonym \verb|QCFLAGVARNAME|), \verb|QCFLAGVALS| and \verb|EXCLUDEINST| (and any parameter for the readers ``profile'' and ``z''); the check is made after the whole section has been read, so the order of \verb|READER| and \verb|PARAMETER| entries does not matter.
 
 The line in the above example starting with \verb|ERROR_STD| specifies the observation error.
 It can contain either a number or a file name.
@@ -1538,7 +1554,7 @@ The parameters listed above as ``common to generic readers'' differ somewhat bet
 \item \verb|gridded_xyh| requires \verb|GRIDNAME| (the name of the model grid the data is defined on, which is used instead of the longitude and latitude variables) and accepts \verb|NPOINTSNAME|;
 \item \verb|profile| accepts \verb|EXCLUDEINST| (can be repeated);
 \end{itemize}
-The custom readers have the following specific parameters: \verb|ADDBIAS| (\verb|amsr2|, \verb|navo|), \verb|MINWIND| and \verb|ORBITS| (\verb|amsre|), \verb|QCFLAGVALS| (\verb|cmems|).
+The custom readers have the following specific parameters: \verb|ADDBIAS| (\verb|amsr2|, \verb|navo|), \verb|MINWIND| and \verb|ORBITS| (\verb|amsre|), \verb|QCFLAGVALS| (\verb|cmems|), \verb|EXCLUDEINST| (\verb|cmems|, \verb|en4|, \verb|mmt|).
 
 \subsection{Superobing}
 \label{sec:superobing}
@@ -1563,6 +1579,10 @@ The product and instrument fields of the superobservation are set either to thos
 
 Command line parameter \verb|--consider-subgrid-variability| switches on considering the subgrid variability by calculating standard deviation of the merged observations $\sigma\!_{sub}$ and using $\sigma\!_{obs} = \max(\sigma\!_{obs}, \sigma\!_{sub})$.
 The calculation of $\sigma\!_{sub}$ is currently done in a rather crude way, assuming equal weights for all merged observations.
+
+Note that with $N$ merged observations of equal error the error of the superobservation is $\sigma\!_{obs} / \sqrt{N}$ (also when $\sigma\!_{sub}$ is used, because the substitution above is made per observation before the merging).
+This is the sampling error of the cell mean and does not account for the representation error of comparing the model value interpolated to the superobservation location with a cell average; for dense data (e.g. swath SST) it can produce very small errors.
+The entry \verb|ERROR_STD_MIN| in the observation types parameter file sets a lower bound for the error of superobservations of the type (applied after the merging); alternatively, \verb|RFACTOR| can be used to inflate the errors of the type uniformly.
 
 Note that during superobing EnKF-C thins observations with identical positions, assuming that those must been obtained from high-frequency instruments (e.g. moorings).
 The thinning involves replacing the corresponding batch of observations by batch average values.
@@ -1808,11 +1828,13 @@ Specifically, the adaptive moderation of the observation impact is conducted by 
 \end{align*}
 where $\sigma_{obs}$ is the observation error standard deviation, $\sigma_f$ -- forecast ensemble spread, $d$ -- innovation, and $K$ -- the so called K-factor defined in the main parameter file (Sec. \ref{sec:mainprm}).
 Tests with small models show that setting the $K \ge 2$ makes a marginal impact (if any) on performance of weakly suboptimal systems, while it still can be quite beneficial in situations with large innovations.
+The moderation uses the observation error before the application of \verb|RFACTOR|; the moderated error is then multiplied by $\sqrt{\mathrm{RFACTOR}}$ in the analysis as usual, so that with \verb|RFACTOR| $> 1$ the criterion is somewhat conservative.
+The moderated (un-R-factored) error is what is written to \verb|estd| in \verb|observations.nc|.
 
 \subsection{Moderation of spread reduction}
 \label{sec:rps}
 
-The moderating parameter $\alpha \in (0, 1]$ specified in the main parameter file via the entry \verb|ALPHA| allows one to reduce the contraction of ensemble during assimilation, while leaving the increment unchanged (``relaxation to prior spread'', RPS, \citealt{zha04a}, eq.~5).
+The moderating parameter $\alpha \in [0, 1]$ specified in the main parameter file via the entry \verb|ALPHA| allows one to reduce the contraction of ensemble during assimilation, while leaving the increment unchanged (``relaxation to prior spread'', RPS, \citealt{zha04a}, eq.~5).
 It modifies the right multiplied ensemble transform matrix as
 \begin{align*}
   \mb T_R \leftarrow \mb I + \alpha (\mb T_R - \mb I).
@@ -2010,6 +2032,7 @@ It can gradually inject energy into the model and deteriorate performance of the
 Similar problems may arise due to lack of correlation between some state elements updated with the same transforms, so that even in presence of local observations the ensemble spread for some elements may hardly reduce after assimilation, yet the ensemble anomalies are inflated.
 
 To avoid this behaviour EnKF-C currently restricts inflation by specified fraction (1 by default) of the the spread reduction factor calculated directly for each element of the state vector during the update.
+Inflation is never applied below 1: where the analysis spread of an element is not smaller than its forecast spread (which can happen with \verb|ALPHA| $< 1$ or with static ensembles) the inflation for that element is set to 1, so that the field written to \verb|inflation.nc| is $\ge 1$ everywhere.
 For example, if inflation is specified as
 \begin{Verbatim}
 INFLATION = 1.06 0.5
@@ -2130,6 +2153,9 @@ Localisation radius is defined by the entry \verb|LOCRAD| in the parameter file.
 Specifically, this entry defines the support localisation radius (in km).
 This is different to the ``effective'' localisation radius, which is defined sometimes as $e^{1/2}\approx 1.65$ - folding distance.
 For the Gaspari and Cohn's taper function used in EnKF-C the effective radius is approximately 3.5 times smaller than the support radius.
+
+Note how the taper enters the local analysis: EnKF-C multiplies both the ensemble observation anomalies $\mb S$ and the innovation $\mb s$ of each local observation by the taper value $f(r)$, which is equivalent to scaling $\mb R^{-1}$ by $f(r)^2$ (the taper coefficients are stored as \verb|obs_lcoeffs| in the point logs).
+Systems that scale $\mb R^{-1}$ by $f(r)$ have a wider effective taper for the same support radius; when porting \verb|LOCRAD| values from such a system, allow for this.
 
 Increasing the localisation radius increases the number of local observations and hence the overall impact of observations.
 To compensate this in a system with horizontal localisation one has to change the R-factor as the square of the localisation radius.
@@ -2305,7 +2331,7 @@ variables:
 		:GAMMA = 0.25 ;
 		:ngrids = 2 ;
 		:EnKF-C\ version = "2.50.0" ;
-n                :analysis\ time = "6565.5 days since 1990-01-01" ;
+                :analysis\ time = "6565.5 days since 1990-01-01" ;
                 :wdir = "/home/599/pxs599/src/enkf-c/enkf/examples/4" ;
                 :CALC\ command = "./enkf_calc hybrid.prm" ;
                 :CALC\ start\ time = "2026-11-14 20:13:28" ;
@@ -2459,6 +2485,7 @@ From version 1.74, it has been substantially reduced for multi-core CPUs by stor
 For the EnKF, the footprint of UPDATE is mainly defined by the size of the array of horizontal model fields times the number of simultaneously updated fields.
 The number of simultaneously updated fields is defined by parameter \verb|FIELDBUFFERSIZE|.
 Note that larger values of \verb|FIELDBUFFERSIZE| increase computational effectiveness by reducing the number of reads of and interpolations within $\mb X_5$ arrays.
+With the default \verb|FIELDBUFFERSIZE = 1| the transforms for the tile of a process are read from \verb|transforms.nc| once per field (i.e. once per layer of each 3D variable); when memory allows, setting \verb|FIELDBUFFERSIZE| to the number of layers reduces this to once per variable.
 For the EnOI, the footprint of UPDATE is insensitive to \verb|FIELDBUFFERSIZE| (which should be set to 1), and is defined by the size of the ensemble of horizontal model fields.
 
 For very large models like 1/12-degree NEMO in GOSI9 configuration the ensemble of horizontal fields ($\sim 10$\,GB) can exceed the average memory per core (``slot'').
@@ -2494,7 +2521,8 @@ When running MKL with MPI, it is advisable to use a single thread per process (e
 \subsection{Random numbers}
 \label{sec:seed}
 
-Random numbers are used by EnKF-C for randomisation of model variables (entry \verb|RANDOMISE| in the model parameter file, Sec.~\ref{sec:bias}), for shuffling observations and grid rows (compile flags \verb|OBS_SHUFFLE| and \verb|SHUFFLE_ROWS|), and for randomising the order of inserting nodes into K-D trees.
+Random numbers are used by EnKF-C for randomisation of model variables (entry \verb|RANDOMISE| in the model parameter file, Sec.~\ref{sec:bias}) and for shuffling observations and grid rows (compile flags \verb|OBS_SHUFFLE| and \verb|SHUFFLE_ROWS|).
+The order of inserting nodes into K-D trees is also shuffled, but with a separate generator seeded from the number of nodes, so that it is always the same for a given grid and does not depend on \verb|ENKF_SEED|.
 By default the random number generator is seeded from \verb|/dev/urandom| on the master process, and the seed is broadcast to all processes; therefore these random elements differ from run to run.
 To make runs reproducible, set the environment variable \verb|ENKF_SEED| to an integer, e.g.
 \begin{Verbatim}

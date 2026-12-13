@@ -378,6 +378,10 @@ int main(int argc, char* argv[])
         observations* obs = obs_create_fromsingleob(prm);
 
         enkf_obstype = OBSTYPE_INNOVATION;
+        if (file_exists(FNAME_SOBS)) {
+            enkf_printf("    overwriting \"%s\"\n", FNAME_SOBS);
+            file_delete(FNAME_SOBS);
+        }
         obs_write(obs, FNAME_SOBS);
         obs_destroy(obs);
 #if defined(MPI)

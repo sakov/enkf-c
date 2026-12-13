@@ -270,7 +270,7 @@ void reader_profile(char* fname, int fid, obssection* section, grid* g, observat
     /*
      * std, estd, batch, qcflag, instrument
      */
-    obsatts_read(&oa, section, ncid, varname, nobs, nprof, nz, 0, 1, obs);
+    obsatts_read(&oa, section, ncid, varname, nobs, nprof, nz, 1, 1, obs);
 
     /*
      * time

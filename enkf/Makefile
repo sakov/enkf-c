@@ -1,4 +1,4 @@
-# The compile flags are described in section 2.16.1 of EnKF-C user guide
+# The compile flags are described in section 2.17.1 of EnKF-C user guide
 # available from enkf-c/enkf/doc/enkf-userguide.pdf.
 
 # Select flags common for PREP and CALC from the following list

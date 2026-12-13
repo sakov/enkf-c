@@ -928,7 +928,8 @@ void get_time(obssection* section, int ncid, size_t* size, double** time)
         tunits_offset = 0.0;
     }
     ncw_inq_varsize(ncid, varids[0], size);
-    assert(*size > 0);
+    if (*size == 0)
+        enkf_quit("get_time(): \"%s\": zero-length time variable", ncw_get_path(ncid));
     *time = malloc(*size * sizeof(double));
     ncu_readvardouble(ncid, varids[0], *size, *time);
     for (i = 0; i < *size; ++i)

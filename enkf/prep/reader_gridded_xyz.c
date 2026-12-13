@@ -105,6 +105,11 @@ void reader_gridded_xyz(char* fname, int fid, obssection* section, grid* g, obse
         nij = dimlen_var[2] * dimlen_var[1];
     } else
         enkf_quit("reader_xyz_gridded(): %s: %s: %d dimensions (must be 3 or 4 with only one record)", fname, varname, ndim_var);
+    if (nijk == 0) {
+        enkf_printf("        no observations\n");
+        ncw_close(ncid);
+        return;
+    }
 
     var = malloc(nijk * sizeof(float));
     ncu_readvarfloat(ncid, varid, nijk, var);

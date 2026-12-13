@@ -711,7 +711,7 @@ void obstypes_set(int n, obstype* types, model* m)
                     if (ot->issurface)
                         enkf_quit("%s: 3D offset is not allowed for a 2D observation type", ot->name);
                     v = alloc3d(nk, nj, ni, sizeof(float));
-                    ncu_readvarfloat(ncid, varid, ni * nj * nk, v[0][0]);
+                    ncu_readvarfloat(ncid, varid, (size_t) ni * nj * nk, v[0][0]);
                     model_adddata(m, tag, mvid, ALLOCTYPE_3D, v);
                 } else
                     enkf_quit("programming error");

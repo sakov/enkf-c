@@ -289,15 +289,15 @@ void kd_insertnode(kdtree* tree, const double* coords, size_t data)
 
 /**
  */
-static void shuffle(size_t n, size_t ids[])
+static void shuffle(size_t n, size_t ids[], unsigned short xsubi[3])
 {
     size_t i;
 
     /*
-     * Fisher-Yates
+     * Fisher-Yates with a local erand48() state
      */
     for (i = n; i > 1; --i) {
-        size_t ii = (size_t) ((double) i * drand48());
+        size_t ii = (size_t) ((double) i * erand48(xsubi));
         size_t tmp;
 
         if (ii >= i)
@@ -340,8 +340,17 @@ void kd_insertnodes(kdtree* tree, size_t n, double** src, size_t* data, int* mas
             ngood++;
         }
         if (randomise) {
-            srand48((long int) tree->nnodes);
-            shuffle(ngood, ids);
+            /*
+             * deterministic shuffle with a local generator, so that the
+             * process-wide drand48() stream (seeded from ENKF_SEED) is not
+             * affected
+             */
+            unsigned short xsubi[3];
+
+            xsubi[0] = (unsigned short) (tree->nnodes & 0xffff);
+            xsubi[1] = (unsigned short) ((tree->nnodes >> 16) & 0xffff);
+            xsubi[2] = 0x330e;
+            shuffle(ngood, ids, xsubi);
         }
     } else
         ngood = n;
@@ -668,6 +677,9 @@ size_t kd_findnearestnode(const kdtree* tree, const double* coords)
     size_t result;
     double distsq;
     int i;
+
+    if (tree->nnodes == 0)
+        quit("kd_findnearestnode(): \"%s\": empty tree", tree->name);
 
     for (i = 0; i < ndim * 2; ++i)
         minmax[i] = tree->min[i];

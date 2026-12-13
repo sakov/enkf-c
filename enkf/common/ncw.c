@@ -33,7 +33,7 @@
 #include <errno.h>
 #include "ncw.h"
 
-const char ncw_version[] = "2.32.0";
+const char ncw_version[] = "2.32.1";
 
 /*
  * A flag -- whether ncw_copy_vardef() (re-)defines chunking by layers.
@@ -2168,7 +2168,7 @@ void ncw_copy_atts(int ncid_src, int varid_src, int ncid_dst, int varid_dst)
             size_t cachesize, cachesize_needed;
             float preemption;
             size_t chunksize[NC_MAX_DIMS];
-            int i;
+            int ii;
 
             ncw_inq_vardims(ncid_dst, varid_dst, NC_MAX_DIMS, &ndims, dimlen);
             if (dimlen[ndims - 1] > 1 && dimlen[ndims - 2] > 1 && dimlen[ndims - 1] * dimlen[ndims - 2] > 512 * 512) {
@@ -2181,8 +2181,8 @@ void ncw_copy_atts(int ncid_src, int varid_src, int ncid_dst, int varid_dst)
                     nc_set_var_chunk_cache(ncid_dst, varid_dst, cachesize_needed, 1, preemption);
                 chunksize[ndims - 1] = dimlen[ndims - 1];
                 chunksize[ndims - 2] = dimlen[ndims - 2];
-                for (i = ndims - 3; i >= 0; i--)
-                    chunksize[i] = 1;
+                for (ii = ndims - 3; ii >= 0; ii--)
+                    chunksize[ii] = 1;
                 nc_def_var_chunking(ncid_dst, varid_dst, NC_CHUNKED, chunksize);
             }
         }

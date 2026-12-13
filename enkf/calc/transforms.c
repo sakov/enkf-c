@@ -259,17 +259,17 @@ static void nc_assembletransforms(dasystem* das, int gridid, size_t nj, size_t n
         }
         if (nr > nr_max) {
             if (doT)
-                v_T = realloc(v_T, nr * ni * das->nmem_dynamic * das->nmem * sizeof(float));
-            v_w = realloc(v_w, nr * ni * das->nmem * sizeof(float));
+                v_T = realloc(v_T, (size_t) nr * ni * das->nmem_dynamic * das->nmem * sizeof(float));
+            v_w = realloc(v_w, (size_t) nr * ni * das->nmem * sizeof(float));
             v_j = realloc(v_j, nr * sizeof(int));
             nr_max = nr;
         }
         if (doT) {
             ncw_inq_varid(ncid_tile, "T", &varid_T_tile);
-            ncu_readvarfloat(ncid_tile, varid_T_tile, nr * ni * das->nmem * das->nmem_dynamic, v_T);
+            ncu_readvarfloat(ncid_tile, varid_T_tile, (size_t) nr * ni * das->nmem * das->nmem_dynamic, v_T);
         }
         ncw_inq_varid(ncid_tile, "w", &varid_w_tile);
-        ncu_readvarfloat(ncid_tile, varid_w_tile, nr * ni * das->nmem, v_w);
+        ncu_readvarfloat(ncid_tile, varid_w_tile, (size_t) nr * ni * das->nmem, v_w);
         ncw_inq_varid(ncid_tile, "j", &varid_j_tile);
         ncw_get_var_int(ncid_tile, varid_j_tile, v_j);
         ncw_close(ncid_tile);
@@ -287,9 +287,9 @@ static void nc_assembletransforms(dasystem* das, int gridid, size_t nj, size_t n
             count[3] = das->nmem;
 
             if (doT)
-                ncw_put_vara_float(ncid, varid_T, start, count, &v_T[r * ni * das->nmem * das->nmem_dynamic]);
+                ncw_put_vara_float(ncid, varid_T, start, count, &v_T[(size_t) r * ni * das->nmem * das->nmem_dynamic]);
             count[2] = das->nmem;
-            ncw_put_vara_float(ncid, varid_w, start, count, &v_w[r * ni * das->nmem]);
+            ncw_put_vara_float(ncid, varid_w, start, count, &v_w[(size_t) r * ni * das->nmem]);
         }
         enkf_printf(".");
         enkf_flush();
@@ -868,6 +868,9 @@ void das_calctransforms(dasystem* das)
                         if (ploc_ot == 0) {
                             pdfs[ot][0][ii] = 0.0;
                             psrf[ot][0][ii] = 0.0;
+                        } else if (ploc_ot == ploc) {
+                            pdfs[ot][0][ii] = pdfs[obs->nobstypes][0][ii];
+                            psrf[ot][0][ii] = psrf[obs->nobstypes][0][ii];
                         } else {
 #if defined(MINIMISE_ALLOC)
                             double** pS = cast2d(&Sloc[0][nmem * ploc], nmem, ploc_ot, sizeof(double));
@@ -1135,12 +1138,9 @@ void das_calctransforms(dasystem* das)
                 jpool[j] = j;
             if (nprocesses > 1) {
                 /*
-                 * If writing of T is organised so that each process writes
-                 * independently, then it may have sense to distribute the
-                 * iterations randomly, so that the total time taken by each
-                 * process is approximately equal. Currently, only the master
-                 * writes to T*.nc, therefore shuffling rows makes no
-                 * difference.
+                 * Rows are either distributed in contiguous groups or (with
+                 * SHUFFLE_ROWS) randomly, to balance the load between
+                 * processes.
                  */
 #if defined(SHUFFLE_ROWS)
                 shuffle(nj, jpool);
@@ -1326,33 +1326,21 @@ void das_calctransforms(dasystem* das)
                         psrf[ot][jjj][ii] = 0.0;
                     } else {
                         /*
-                         * it is used below that local observations in array
-                         * plobs are continuous by observation type
+                         * DFS and SRF of the analysis that would use the
+                         * observations of this type only (same definition as
+                         * in the USE_MPIQUEUE branch and in the User Guide)
                          */
-#if 0
                         double** pS = alloc2d(nmem, p, sizeof(double));
-                        double** pG = &G[plobs[0]];
 
                         for (e = 0; e < nmem; ++e)
                             for (o = 0; o < p; ++o)
                                 pS[e][o] = Sloc[e][plobs[o]];
-                        pdfs[ot][jjj][ii] = traceprod(0, 0, p, nmem, pG, pS, 1);
+                        calc_G(nmem, p, M, pS, G);
+                        pdfs[ot][jjj][ii] = traceprod(0, 0, p, nmem, G, pS, 1);
                         if (pdfs[ot][jjj][ii] > DFS_MIN)
                             psrf[ot][jjj][ii] = sqrt(traceprod(0, 1, nmem, p, pS, pS, 1) / pdfs[ot][jjj][ii]) - 1.0;
                         else
                             psrf[ot][jjj][ii] = 0.0;
-#else
-                        double** pS = malloc(nmem * sizeof(double*));
-                        double** pG = &G[plobs[0]];
-
-                        for (e = 0; e < nmem; ++e)
-                            pS[e] = &Sloc[e][plobs[0]];
-                        pdfs[ot][jjj][ii] = traceprod(0, 0, p, nmem, pG, pS, 0);
-                        if (pdfs[ot][jjj][ii] > DFS_MIN)
-                            psrf[ot][jjj][ii] = sqrt(traceprod(0, 1, nmem, p, pS, pS, 0) / pdfs[ot][jjj][ii]) - 1.0;
-                        else
-                            psrf[ot][jjj][ii] = 0.0;
-#endif
                         free(pS);
                     }
                 }
