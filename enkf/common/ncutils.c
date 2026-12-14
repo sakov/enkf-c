@@ -112,14 +112,23 @@ static void ncu_warn_atttype(int ncid, int varid, const char attname[])
     }
 }
 
-/** Applies _FillValue, missing_value, valid_min, valid_max, and valid_range
- ** masks from raw typed buffer `vv` onto either a float[] or double[] array.
+/** Reads a variable or slice in its native NetCDF type, applies _FillValue /
+ ** missing_value / valid_min / valid_max / valid_range masks, unpacks
+ ** scale_factor and add_offset, and writes the result into `out` (float[]
+ ** or double[]). Performs only ONE NetCDF read call.
  */
-static void ncu_apply_masks(int ncid, int varid, nc_type vartype, size_t n, const void* vv, void* out, int is_double)
+static void ncu_read_data(int ncid, int varid, const size_t start[], const size_t count[], size_t n, void* out, int is_double, int is_full_var)
 {
+    nc_type vartype;
+    nc_type target_type = is_double ? NC_DOUBLE : NC_FLOAT;
     int has_fill = 0, has_miss = 0, has_vmin = 0, has_vmax = 0, has_vrange = 0;
+    int has_sf = 0, has_ao = 0;
     double fill = NAN, miss = NAN, vmin = NAN, vmax = NAN;
     double vrange[2] = { NAN, NAN };
+    double sf = 1.0, ao = 0.0;
+    void* vv = out;
+
+    ncw_inq_vartype(ncid, varid, &vartype);
 
     ncu_warn_atttype(ncid, varid, "_FillValue");
     ncu_warn_atttype(ncid, varid, "missing_value");
@@ -162,151 +171,114 @@ static void ncu_apply_masks(int ncid, int varid, nc_type vartype, size_t n, cons
         ncw_get_att_double(ncid, varid, "valid_range", vrange);
         has_vrange = 1;
     }
+    if (ncw_att_exists(ncid, varid, "scale_factor")) {
+        ncw_check_attlen(ncid, varid, "scale_factor", 1);
+        ncw_get_att_double(ncid, varid, "scale_factor", &sf);
+        has_sf = 1;
+    }
+    if (ncw_att_exists(ncid, varid, "add_offset")) {
+        ncw_check_attlen(ncid, varid, "add_offset", 1);
+        ncw_get_att_double(ncid, varid, "add_offset", &ao);
+        has_ao = 1;
+    }
 
-    if (!has_fill && !has_miss && !has_vmin && !has_vmax && !has_vrange)
+    if (vartype != target_type) {
+        int typesize = ncw_sizeof(vartype);
+
+        vv = malloc(n * (size_t) typesize);
+        if (vv == NULL)
+            quit("ncutils: could not allocate memory (%zu bytes)", n * (size_t) typesize);
+    }
+
+    /*
+     * Single raw read from NetCDF 
+     */
+    if (is_full_var)
+        ncw_get_var(ncid, varid, vv);
+    else
+        ncw_get_vara(ncid, varid, start, count, vv);
+
+    /*
+     * Fast path: same type and no masks or packing attributes 
+     */
+    if (vartype == target_type && !has_fill && !has_miss && !has_vmin && !has_vmax && !has_vrange && !has_sf && !has_ao)
         return;
 
-#define APPLY_MASK_LOOP(CTYPE) do {                                                     \
+#define CONVERT_AND_MASK_LOOP(CTYPE) do {                                               \
         const CTYPE* raw = (const CTYPE*) vv;                                           \
-        double vr_min = vrange[0];                                                    \
-        double vr_max = vrange[1];                                                    \
+        double vr_min = vrange[0];                                                      \
+        double vr_max = vrange[1];                                                      \
+        int has_any_mask = has_fill || has_miss || has_vmin || has_vmax || has_vrange;  \
         for (size_t i = 0; i < n; ++i) {                                                \
-            double val = (double) raw[ i ];                                             \
-            int invalid = (has_fill   && val == fill) ||                                \
-                          (has_miss   && val == miss) ||                                \
-                          (has_vmin   && val < vmin)  ||                                \
-                          (has_vmax   && val > vmax)  ||                                \
-                          (has_vrange && (val < vr_min || val > vr_max));               \
-            if (invalid) {                                                              \
-                if (is_double) ((double*) out)[i] = NAN;                              \
-                else           ((float*)  out)[i] = NAN;                              \
+            double val = (double) raw[i];                                               \
+            if (has_any_mask) {                                                         \
+                int invalid = (has_fill   && val == fill) ||                            \
+                              (has_miss   && val == miss) ||                            \
+                              (has_vmin   && val < vmin)  ||                            \
+                              (has_vmax   && val > vmax)  ||                            \
+                              (has_vrange && (val < vr_min || val > vr_max));           \
+                if (invalid) {                                                          \
+                    if (is_double) ((double*) out)[i] = NAN;                            \
+                    else           ((float*)  out)[i] = NAN;                            \
+                    continue;                                                           \
+                }                                                                       \
             }                                                                           \
+            if (has_sf) val *= sf;                                                      \
+            if (has_ao) val += ao;                                                      \
+            if (is_double) ((double*) out)[i] = val;                                    \
+            else           ((float*)  out)[i] = (float) val;                            \
         }                                                                               \
     } while (0)
 
     switch (vartype) {
     case NC_BYTE:
-        APPLY_MASK_LOOP(int8_t);
+        CONVERT_AND_MASK_LOOP(int8_t);
 
         break;
     case NC_CHAR:
     case NC_UBYTE:
-        APPLY_MASK_LOOP(uint8_t);
+        CONVERT_AND_MASK_LOOP(uint8_t);
 
         break;
     case NC_SHORT:
-        APPLY_MASK_LOOP(int16_t);
+        CONVERT_AND_MASK_LOOP(int16_t);
 
         break;
     case NC_USHORT:
-        APPLY_MASK_LOOP(uint16_t);
+        CONVERT_AND_MASK_LOOP(uint16_t);
 
         break;
     case NC_INT:
-        APPLY_MASK_LOOP(int32_t);
+        CONVERT_AND_MASK_LOOP(int32_t);
 
         break;
     case NC_UINT:
-        APPLY_MASK_LOOP(uint32_t);
+        CONVERT_AND_MASK_LOOP(uint32_t);
 
         break;
     case NC_INT64:
-        APPLY_MASK_LOOP(int64_t);
+        CONVERT_AND_MASK_LOOP(int64_t);
 
         break;
     case NC_UINT64:
-        APPLY_MASK_LOOP(uint64_t);
+        CONVERT_AND_MASK_LOOP(uint64_t);
         break;
     case NC_FLOAT:
-        APPLY_MASK_LOOP(float);
+        CONVERT_AND_MASK_LOOP(float);
 
         break;
     case NC_DOUBLE:
-        APPLY_MASK_LOOP(double);
+        CONVERT_AND_MASK_LOOP(double);
 
         break;
     default:
-        quit("ncu_apply_masks(): unexpected NetCDF type %d", (int) vartype);
+        quit("ncu_read_data(): unexpected NetCDF type %d", (int) vartype);
     }
 
-#undef APPLY_MASK_LOOP
-}
+#undef CONVERT_AND_MASK_LOOP
 
-/** Allocates raw buffer if needed, reads raw values, applies masks, and unpacks
- ** scale_factor / add_offset onto an already-populated float[] or double[]
- ** array.
- */
-static void ncu_postprocess_read(int ncid, int varid, const size_t start[], const size_t count[], size_t n, void* out, int is_double, int is_full_var)
-{
-    nc_type vartype;
-    nc_type target_type = is_double ? NC_DOUBLE : NC_FLOAT;
-    int needs_raw = ncw_att_exists2(ncid, varid, "_FillValue") || ncw_att_exists2(ncid, varid, "missing_value") || ncw_att_exists2(ncid, varid, "valid_range") || ncw_att_exists2(ncid, varid, "valid_min") || ncw_att_exists2(ncid, varid, "valid_max");
-
-    ncw_inq_vartype(ncid, varid, &vartype);
-
-    if (!needs_raw && !ncw_att_exists2(ncid, varid, "_FillValue")) {
-        int nofill = 1;
-        ncu_val dummy[2];
-
-        ncw_inq_var_fill(ncid, varid, &nofill, dummy);
-        if (!nofill)
-            needs_raw = 1;
-    }
-
-    if (needs_raw) {
-        void* vv = out;
-
-        if (vartype != target_type) {
-            int typesize = ncw_sizeof(vartype);
-
-            vv = malloc(n * (size_t) typesize);
-            if (vv == NULL)
-                quit("ncutils: could not allocate memory (%zu bytes)", n * (size_t) typesize);
-            if (is_full_var)
-                ncw_get_var(ncid, varid, vv);
-            else
-                ncw_get_vara(ncid, varid, start, count, vv);
-        }
-
-        ncu_apply_masks(ncid, varid, vartype, n, vv, out, is_double);
-
-        if (vv != out)
-            free(vv);
-    }
-
-    if (ncw_att_exists(ncid, varid, "scale_factor")) {
-        ncw_check_attlen(ncid, varid, "scale_factor", 1);
-        if (is_double) {
-            double sf;
-
-            ncw_get_att_double(ncid, varid, "scale_factor", &sf);
-            for (size_t i = 0; i < n; ++i)
-                ((double*) out)[i] *= sf;
-        } else {
-            float sf;
-
-            ncw_get_att_float(ncid, varid, "scale_factor", &sf);
-            for (size_t i = 0; i < n; ++i)
-                ((float*) out)[i] *= sf;
-        }
-    }
-
-    if (ncw_att_exists(ncid, varid, "add_offset")) {
-        ncw_check_attlen(ncid, varid, "add_offset", 1);
-        if (is_double) {
-            double ao;
-
-            ncw_get_att_double(ncid, varid, "add_offset", &ao);
-            for (size_t i = 0; i < n; ++i)
-                ((double*) out)[i] += ao;
-        } else {
-            float ao;
-
-            ncw_get_att_float(ncid, varid, "add_offset", &ao);
-            for (size_t i = 0; i < n; ++i)
-                ((float*) out)[i] += ao;
-        }
-    }
+    if (vv != out)
+        free(vv);
 }
 
 /** Rounds values to be written to a NetCDF variable of an integer type
@@ -687,8 +659,7 @@ void ncu_readfield_part(char fname[], char varname[], int r, int k, int j1, int 
     ncw_open(fname, NC_NOWRITE, &ncid);
     ncw_inq_varid(ncid, varname, &varid);
     ncu_get_2d_slice("ncu_readfield_part", fname, varname, ncid, varid, r, k, j1, j2, ni, nj, nk, 0, start, count, &n);
-    ncw_get_vara_float_fixerange(ncid, varid, start, count, v);
-    ncu_postprocess_read(ncid, varid, start, count, n, v, 0, 0);
+    ncu_read_data(ncid, varid, start, count, n, v, 0, 0);
     ncw_close(ncid);
 }
 
@@ -817,13 +788,11 @@ void ncu_read3dfield(char* fname, char* varname, int r, int ni, int nj, int nk, 
         count[0] = dimlen[0];
     }
 
-    ncw_get_vara_float(ncid, varid, start, count, v);
-
     n = 1;
     for (i = 0; i < (size_t) ndims; ++i)
         n *= count[i];
 
-    ncu_postprocess_read(ncid, varid, start, count, n, v, 0, 0);
+    ncu_read_data(ncid, varid, start, count, n, v, 0, 0);
     ncw_close(ncid);
 }
 
@@ -856,8 +825,7 @@ int ncu_getnD(char fname[], char varname[])
 void ncu_readvarfloat(int ncid, int varid, size_t n, float v[])
 {
     ncw_check_varsize(ncid, varid, n);
-    ncw_get_var_float_fixerange(ncid, varid, v);
-    ncu_postprocess_read(ncid, varid, NULL, NULL, n, v, 0, 1);
+    ncu_read_data(ncid, varid, NULL, NULL, n, v, 0, 1);
 }
 
 /**
@@ -865,6 +833,5 @@ void ncu_readvarfloat(int ncid, int varid, size_t n, float v[])
 void ncu_readvardouble(int ncid, int varid, size_t n, double v[])
 {
     ncw_check_varsize(ncid, varid, n);
-    ncw_get_var_double(ncid, varid, v);
-    ncu_postprocess_read(ncid, varid, NULL, NULL, n, v, 1, 1);
+    ncu_read_data(ncid, varid, NULL, NULL, n, v, 1, 1);
 }

@@ -1,3 +1,9 @@
+v2.51.6
+   PS 20261214
+   -- Modified ncutils.c to eliminate double reading of data for types other
+      than float.
+   -- Eliminated redundant ncw_get_var_float_fixerange() and
+      ncw_get_vara_float_fixerange().
 v2.51.5
    PS 20261214
    -- Modified matrix inversions related numerics for CALC. dpotrs() is used
