@@ -481,7 +481,6 @@ void grid_describeprm(void)
     enkf_printf("    (end if)\n");
     enkf_printf("  [ DEPTHVARNAME   = <depth variable name> ]\n");
     enkf_printf("  [ STRIDE           = <stride for ensemble transforms> ] (1*)\n");
-    enkf_printf("  [ SOBSTRIDE        = <stride for superobing> ]          (ignored)\n");
     enkf_printf("  [ ZSTATINTS        = [<z1> <z2>] ... ]\n");
     enkf_printf("\n");
     enkf_printf("  [ <more of the above blocks> ]\n");

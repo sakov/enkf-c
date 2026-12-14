@@ -1,3 +1,8 @@
+v2.51.7
+   PS 20261215
+   -- Eliminated dummy entry SOBSTRIDE in gridprm_create() and in
+      grid_describeprm().
+   -- Eliminated dummy arrays `iiter' and `jiter' in  update_HE_structured().
 v2.51.6
    PS 20261214
    -- Modified ncutils.c to eliminate double reading of data for types other

@@ -1217,8 +1217,6 @@ static void update_HE_structured(dasystem* das, int gid, int* oid)
     float* HEo_a;
 
     int ni, nj, mni, mnj;
-    int* iiter;
-    int* jiter;
     int ii, jj, i, j;
     int stepj, stepi;
     int e;
@@ -1245,16 +1243,6 @@ static void update_HE_structured(dasystem* das, int gid, int* oid)
         ncw_inq_vardims(ncid, varid_w, 3, NULL, dimlens);
     nj = dimlens[0];
     ni = dimlens[1];
-
-    jiter = malloc((nj + 1) * sizeof(int));     /* "+ 1" to handle periodic
-                                                 * grids */
-    iiter = malloc((ni + 1) * sizeof(int));
-    for (j = 0, i = 0; j < nj; ++j, i += stride)
-        jiter[j] = i;
-    for (i = 0, j = 0; i < ni; ++i, j += stride)
-        iiter[i] = j;
-    if (periodic_i)
-        iiter[ni] = iiter[ni - 1] + stride;
 
     grid_getsize(g, &mni, &mnj, NULL);
 
@@ -1543,8 +1531,6 @@ static void update_HE_structured(dasystem* das, int gid, int* oid)
   finish:
     ncw_close(ncid);
 
-    free(iiter);
-    free(jiter);
     free(wj);
     if (stride > 1) {
         free(wjj);
