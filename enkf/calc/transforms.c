@@ -580,10 +580,10 @@ static void prepare_calcs(size_t ploc, size_t nmem, double** sloc, int** plobs, 
          */
         size += ploc_allocated1 * nmem * sizeof(double) + ploc_allocated1 * sizeof(void*);
         /*
-         * M [nmem * 2 + 11][nmem] (the surplus is used for work arrays and
-         * matrices in calc_wT_etkf()
+         * M [nmem * 2 + 34][nmem] (the surplus is used for work arrays, isuppz,
+         * iwork, and matrices in calc_wT_etkf()
          */
-        size += nmem * (2 * nmem + 11) * sizeof(double) + (2 * nmem + 11) * sizeof(void*);
+        size += nmem * (2 * nmem + 34) * sizeof(double) + (2 * nmem + 34) * sizeof(void*);
 
         storage = realloc(storage, size);
         if (storage == NULL) {
@@ -1330,7 +1330,11 @@ void das_calctransforms(dasystem* das)
                          * observations of this type only (same definition as
                          * in the USE_MPIQUEUE branch and in the User Guide)
                          */
+#if defined(MINIMISE_ALLOC)
+                        double** pS = cast2d(&Sloc[0][nmem * ploc], nmem, p, sizeof(double));
+#else
                         double** pS = alloc2d(nmem, p, sizeof(double));
+#endif
 
                         for (e = 0; e < nmem; ++e)
                             for (o = 0; o < p; ++o)
@@ -1341,7 +1345,9 @@ void das_calctransforms(dasystem* das)
                             psrf[ot][jjj][ii] = sqrt(traceprod(0, 1, nmem, p, pS, pS, 1) / pdfs[ot][jjj][ii]) - 1.0;
                         else
                             psrf[ot][jjj][ii] = 0.0;
+#if !defined(MINIMISE_ALLOC)
                         free(pS);
+#endif
                     }
                 }
 

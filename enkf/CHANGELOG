@@ -1,3 +1,8 @@
+v2.51.5
+   PS 20261214
+   -- Modified matrix inversions related numerics for CALC. dpotrs() is used
+      instead of dpotri(), and dsyevr() instead of dgesvd(). This should make
+      CALC faster for both DEnKF and ETKF.
 v2.51.4
    PS 20261214 Second code audit by Claude. Following is the summary of changes.
       Items marked [R] can change numerical results for some configurations.

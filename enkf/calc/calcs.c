@@ -96,81 +96,6 @@ double traceprod(int transposeA, int transposeB, int m, int n, double** A, doubl
     return trace;
 }
 
-/** Calculates inverse of a symmetric matrix via Cholesky decomposition.
- * @param m - matrix size
- * @param M - input: m x m matrix; output: M^-1
- */
-static void invm(int m, double** M)
-{
-    char uplo = 'U';
-    int lapack_info;
-    int i, j;
-
-    dpotrf_(&uplo, &m, M[0], &m, &lapack_info);
-    if (lapack_info != 0)
-        /*
-         * the failures of these procedured below are extremely rare, basically
-         * unheard of, so we do not bother to elaborate
-         */
-        enkf_quit("dpotrf(): lapack_info = %d", lapack_info);
-    dpotri_(&uplo, &m, M[0], &m, &lapack_info);
-    if (lapack_info != 0)
-        enkf_quit("dpotri(): lapack_info = %d", lapack_info);
-    for (j = 1; j < m; ++j) {
-        double* colj_rowi = M[j];
-        double* rowj_coli = &M[0][j];
-
-        for (i = 0; i < j; ++i, colj_rowi++, rowj_coli += m)
-            *rowj_coli = *colj_rowi;
-    }
-}
-
-/** Calculates Minv = inv(I + S' * S) if m <= p, or M = inv(I + S * S') if
- ** m > p.
- * @param p - size(S, 1)
- * @param m - size(S, 2)
- * @param S - input, p x m
- * @param M - output, m x m (m <= p), p x p (m > p)
- */
-static void calc_Minv(int p, int m, double** S, double** M)
-{
-    int i;
-    double a = 1.0;
-    double b = 0.0;
-
-    assert(p > 0);
-
-    if (m <= p) {
-        /*
-         * M = S' * S 
-         */
-        dgemm_(&doT, &noT, &m, &m, &p, &a, S[0], &p, S[0], &p, &b, M[0], &m);
-
-        /*
-         * M = I + S' * S
-         */
-        for (i = 0; i < m; ++i)
-            M[i][i] += 1.0;
-
-        /*
-         * M = inv(I + S' * S) 
-         */
-        invm(m, M);
-    } else {
-        /*
-         * M = S * S' 
-         */
-        dgemm_(&noT, &doT, &p, &p, &m, &a, S[0], &p, S[0], &p, &b, M[0], &p);
-        /*
-         * M = I + S * S'
-         */
-        for (i = 0; i < p; ++i)
-            M[i][i] += 1.0;
-
-        invm(p, M);
-    }
-}
-
 /** Calculates G = inv(I + S' * S) * S' = S' * inv(I + S * S'), eqs. (1.37)
  ** and (1.38) of the User Guide.
  * @param m - ensemble size
@@ -182,32 +107,60 @@ static void calc_Minv(int p, int m, double** S, double** M)
  */
 void calc_G(int m, int p, double** Min, double** S, double** G)
 {
-    double** M;
+    double** M = NULL;
+    char uplo = 'U';
     double a = 1.0;
     double b = 0.0;
+    int lapack_info;
+    int i, j;
+
+    assert(p > 0);
 
     if (p < m) {
         M = (Min != NULL) ? cast2d(Min, p, p, sizeof(double)) : alloc2d(p, p, sizeof(double));
         /*
-         * M = inv(I + S * S')
+         * M = I + S * S' 
          */
-        calc_Minv(p, m, S, M);
+        dgemm_(&noT, &doT, &p, &p, &m, &a, S[0], &p, S[0], &p, &b, M[0], &p);
+        for (i = 0; i < p; ++i)
+            M[i][i] += 1.0;
+
+        dpotrf_(&uplo, &p, M[0], &p, &lapack_info);
+        if (lapack_info != 0)
+            enkf_quit("dpotrf(): lapack_info = %d", lapack_info);
 
         /*
-         * G = S' * inv(I + S * S') 
+         * Solve M * G' = S in place (Fortran views S[m][p] and G[p][m] as p
+         * x m). 
          */
-        dgemm_(&doT, &noT, &m, &p, &p, &a, S[0], &p, M[0], &p, &b, G[0], &m);
+        memcpy(G[0], S[0], (size_t) m * (size_t) p * sizeof(double));
+        dpotrs_(&uplo, &p, &m, M[0], &p, G[0], &p, &lapack_info);
+        if (lapack_info != 0)
+            enkf_quit("dpotrs(): lapack_info = %d", lapack_info);
     } else {
-        /*
-         * M = inv(I + S' * S)
-         */
         M = (Min != NULL) ? cast2d(Min, m, m, sizeof(double)) : alloc2d(m, m, sizeof(double));
-        calc_Minv(p, m, S, M);
+        /*
+         * M = I + S' * S 
+         */
+        dgemm_(&doT, &noT, &m, &m, &p, &a, S[0], &p, S[0], &p, &b, M[0], &m);
+        for (i = 0; i < m; ++i)
+            M[i][i] += 1.0;
+
+        dpotrf_(&uplo, &m, M[0], &m, &lapack_info);
+        if (lapack_info != 0)
+            enkf_quit("dpotrf(): lapack_info = %d", lapack_info);
 
         /*
-         * G = inv(I + S' * S) * S'
+         * Transpose S[m][p] into G[p][m] (Fortran m x p) and solve M * G =
+         * S' in place.
          */
-        dgemm_(&noT, &doT, &m, &p, &m, &a, M[0], &m, S[0], &p, &b, G[0], &m);
+        for (i = 0; i < p; ++i)
+            for (j = 0; j < m; ++j)
+                G[i][j] = S[j][i];
+
+        dpotrs_(&uplo, &m, &p, M[0], &m, G[0], &m, &lapack_info);
+        if (lapack_info != 0)
+            enkf_quit("dpotrs(): lapack_info = %d", lapack_info);
     }
 
     if (Min == NULL)
@@ -294,8 +247,9 @@ void calc_wT_denkf(int m, int mout, int p, double* s, double** S, double** Sa, d
 void calc_wT_etkf(int m, int mout, int p, double* s, double** S, double** Sa, double** Min, double** G, double* w, double** T)
 {
     int n = (p < m) ? p : m;
+    int nrows = 2 * n + 34;
 
-    double** M = (Min != NULL) ? cast2d(Min, 2 * n + 11, n, sizeof(double)) : alloc2d(2 * n + 11, n, sizeof(double));
+    double** M = (Min != NULL) ? cast2d(Min, nrows, n, sizeof(double)) : alloc2d(nrows, n, sizeof(double));
     double** U = &M[n];
     double* sigmas = M[2 * n];
     double a = 1.0;
@@ -319,22 +273,27 @@ void calc_wT_etkf(int m, int mout, int p, double* s, double** S, double** Sa, do
         M[i][i] += 1.0;
 
     /*
-     * svd(M): Mp or Mm = U * diag(sigmas) * U'
+     * eig(M): Mp or Mm = U * diag(sigmas) * U'
      */
     {
+        char jobz = 'V';
+        char range = 'A';
+        char uplo = 'U';
+        double abstol = 0.0;
+        int neig = 0;
         double* work = M[2 * n + 1];
-        int lwork = 10 * n;
-        char specU = 'A';       /* all M columns of U are returned in array U 
-                                 */
-        char specV = 'N';       /* no rows of V**T are computed */
+        int lwork = 26 * n;
+        int* isuppz = (int*) M[2 * n + 27];
+        int* iwork = (int*) M[2 * n + 28];
+        int liwork = 10 * n;
         int lapack_info;
 
-        dgesvd_(&specU, &specV, &n, &n, M[0], &n, sigmas, U[0], &n, NULL, &n, work, &lwork, &lapack_info);
+        dsyevr_(&jobz, &range, &uplo, &n, M[0], &n, NULL, NULL, NULL, NULL, &abstol, &neig, sigmas, U[0], &n, isuppz, work, &lwork, iwork, &liwork, &lapack_info);
         if (lapack_info != 0)
             /*
              * the failures are extremely rare so we do not bother to elaborate
              */
-            enkf_quit("dgesvd(): lapack_info = %d", lapack_info);
+            enkf_quit("dsyevr(): lapack_info = %d", lapack_info);
     }
 
     /*
