@@ -84,8 +84,6 @@ void triangulation_set_quitfn(triangulation_quit_fn quit_fn);
 
 triangulation* triangulation_read(char* fname, char* name_x, char* name_y, char* name_tri, char* name_neigh);
 void triangulation_destroy(triangulation* d);
-void triangulation_getpoints(triangulation* d, int* npoint, point** points);
-point* triangulation_getpoint(triangulation* d, int i);
 int triangulation_xy2i(triangulation* d, point* p);
 int triangulation_xy2bc(triangulation* d, point* p, int* tid, double* bc);
 void triangulation_getminmax(triangulation* d, double* xmin, double* xmax, double* ymin, double* ymax);

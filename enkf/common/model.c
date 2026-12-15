@@ -38,7 +38,6 @@ typedef struct {
 } modeldata;
 
 struct variable {
-    int id;
     char* name;
     int gridid;
     double inflation;
@@ -71,9 +70,8 @@ struct model {
 
 /**
  */
-static void variable_new(variable* v, int id, char* name)
+static void variable_new(variable* v, char* name)
 {
-    v->id = id;
     v->name = strdup(name);
     v->gridid = -1;
     v->inflation = NAN;
@@ -165,7 +163,7 @@ model* model_create(enkfprm* prm)
                 if (m->nvar % NVAR_INC == 0)
                     m->vars = realloc(m->vars, (m->nvar + NVAR_INC) * sizeof(variable));
                 now = &m->vars[m->nvar];
-                variable_new(now, m->nvar, token);
+                variable_new(now, token);
                 m->nvar++;
             } else if (strcasecmp(token, "GRID") == 0) {
                 if (now == NULL)

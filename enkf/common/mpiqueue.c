@@ -39,9 +39,8 @@ typedef int make_iso_compilers_happy;
  * can not be mixed up with other messages; the tags are distinct for
  * clarity)
  */
-#define MPIQUEUE_JOBTAG_ACCEPTED 101
-#define MPIQUEUE_JOBTAG_REJECTED 102
-#define MPIQUEUE_JOBTAG_DONE 103
+#define MPIQUEUE_JOBTAG_REJECTED 101
+#define MPIQUEUE_JOBTAG_DONE 102
 
 #define MPIQUEUE_DEFAULTTAG 100
 

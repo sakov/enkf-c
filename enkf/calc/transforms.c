@@ -155,7 +155,6 @@ static void nc_createtransformstile(dasystem* das, int gridid, int ni)
 {
     char fname[MAXSTRLEN];
     int ncid;
-    int varid_T, varid_w;
     int dimids[4];
 
     das_getfname_transformstile(das, gridid, rank, fname);
@@ -167,9 +166,9 @@ static void nc_createtransformstile(dasystem* das, int gridid, int ni)
     ncw_def_dim(ncid, "m_dyn", das->nmem_dynamic, &dimids[2]);
     ncw_def_dim(ncid, "m", das->nmem, &dimids[3]);
     if (das->nmem_dynamic > 1)
-        ncw_def_var(ncid, "T", NC_FLOAT, 4, dimids, &varid_T);
+        ncw_def_var(ncid, "T", NC_FLOAT, 4, dimids, NULL);
     dimids[2] = dimids[3];
-    ncw_def_var(ncid, "w", NC_FLOAT, 3, dimids, &varid_w);
+    ncw_def_var(ncid, "w", NC_FLOAT, 3, dimids, NULL);
 #if defined(DEFLATE_ALL)
     if (das->nccompression > 0)
         ncw_def_deflate(ncid, 0, 1, das->nccompression);

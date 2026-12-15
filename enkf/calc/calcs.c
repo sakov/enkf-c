@@ -23,8 +23,6 @@
 #include "utils.h"
 #include "calcs.h"
 
-#define EPS 1.0e-8
-
 static char doT = 'T';
 static char noT = 'N';
 

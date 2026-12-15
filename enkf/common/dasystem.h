@@ -34,7 +34,6 @@
 
 #if defined(ENKF_UPDATE) || defined(ENS_DIAG)
 typedef struct {
-    int id;
     int varid;
     char varname[NC_MAX_NAME];
     int issurfacevar;

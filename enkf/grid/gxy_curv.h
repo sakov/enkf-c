@@ -26,10 +26,7 @@ void gxy_curv_destroy(gxy_curv* gxy);
 void gxy_curv_destroykdtree(gxy_curv* gxy);
 double** gxy_curv_getx(gxy_curv* gxy);
 double** gxy_curv_gety(gxy_curv* gxy);
-int gxy_curv_getni(gxy_curv* gxy);
-int gxy_curv_getnj(gxy_curv* gxy);
 int gxy_curv_xy2fij(gxy_curv* gxy, double x, double y, double* fij);
-int gxy_curv_fij2xy(gxy_curv* gxy, double fi, double fj, double* x, double* y);
 kdtree* gxy_curv_gettree(gxy_curv* gxy);
 void gxy_curv_printkdtreesize(gxy_curv* gxy, char* offset);
 

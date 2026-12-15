@@ -29,7 +29,6 @@
 #include "model.h"
 #include "model2obs.h"
 
-#define EPSMULT (float) 1.000001
 #define EPS_IJ 0.01
 
 /**

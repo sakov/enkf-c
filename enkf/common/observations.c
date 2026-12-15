@@ -30,13 +30,6 @@
 #define PLOC_INC 10000
 #define EPSF 1.0e-5
 
-typedef struct {
-    int obstypeid;
-    char fname[MAXSTRLEN];
-    int fid;
-    int batch;
-} badbatch;
-
 /**
  */
 void obs_addtype(observations* obs, obstype* src)
@@ -183,7 +176,6 @@ observations* obs_create(void)
     obs->nbadbatch = 0;
     obs->nrange = 0;
     obs->nmodified = 0;
-    obs->badbatches = NULL;
     obs->ncformat = NETCDF_FORMAT;
     obs->nccompression = 0;
 #if defined(ENKF_PREP)
@@ -289,10 +281,6 @@ void obs_destroy(observations* obs)
 #endif
     if (obs->datestr != NULL)
         free(obs->datestr);
-    if (obs->badbatches != NULL) {
-        ht_process(obs->badbatches, free);
-        ht_destroy(obs->badbatches);
-    }
 #if defined(ENKF_PREP)
     if (obs->location_based_thinning_type != NULL)
         free(obs->location_based_thinning_type);
@@ -1948,43 +1936,6 @@ void obs_findlocal(observations* obs, double lon, double lat, int geographic, ch
         }
     }
     *n = i;
-}
-#endif
-
-#if defined(ENKF_CALC)
-#define BYTE_PER_SHORT 2
-#define BYTE_PER_INT 4
-/**
- */
-void obs_markbadbatches(observations* obs, hashtable* badbatches)
-{
-    int i;
-
-    assert(BYTE_PER_SHORT == sizeof(short));
-    assert(BYTE_PER_INT == sizeof(int));
-
-    if (badbatches == NULL)
-        return;
-
-    for (i = 0; i < obs->nobs; ++i) {
-        observation* o = &obs->data[i];
-        int key_int[2] = { -1, -1 };
-        short key_short[2];
-
-        /*
-         * (the key layout must match that used for creating the hashtable of
-         * bad batches: int batch, short type, short fid; memcpy is used to
-         * avoid strict aliasing violation)
-         */
-        key_int[0] = o->batch;
-        key_short[0] = o->type;
-        key_short[1] = o->fid;
-        memcpy(&key_int[1], key_short, sizeof(key_short));
-
-        if (ht_find(badbatches, key_int) != NULL)
-            o->status = STATUS_BADBATCH;
-    }
-    obs_calcstats(obs);
 }
 #endif
 

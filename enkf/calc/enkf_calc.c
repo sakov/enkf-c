@@ -29,8 +29,6 @@
 #include "enkfprm.h"
 #include "dasystem.h"
 
-#define EPS_IJ 1.0e-6
-
 observation* singleob = NULL;
 char* singleobtype = NULL;
 int ignorenoobs = 0;

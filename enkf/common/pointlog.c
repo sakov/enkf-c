@@ -39,7 +39,6 @@ void plogs_add(int* nplog, pointlog** plogs, double lon, double lat, char* gridn
         *plogs = realloc(*plogs, (*nplog + NPLOG_INC) * sizeof(pointlog));
 
     plog = &(*plogs)[*nplog];
-    plog->id = *nplog;
     plog->lon = lon;
     plog->lat = lat;
     plog->gridid = -1;
@@ -64,6 +63,8 @@ void plogs_destroy(int nplog, pointlog plogs[])
         free(plogs);
 }
 
+#if defined(ENKF_CALC)
+
 /**
  */
 static void get_gridstr(dasystem* das, int gid, char str[])
@@ -73,8 +74,6 @@ static void get_gridstr(dasystem* das, int gid, char str[])
     else
         sprintf(str, "-%d", gid);
 }
-
-#if defined(ENKF_CALC)
 
 /** Create a pointlog file and write local obs to it.
  */
@@ -364,12 +363,9 @@ void das_writeplogtransform(dasystem* das, int plogid, int gid, int ploc, double
     int dimids[3];
     char name[NC_MAX_NAME];
     int vid_S, vid_s, vid_w, vid_T;
-    char gridstr[SHORTSTRLEN];
     char attstr[MAXSTRLEN];
 
     assert(das->s_mode == S_MODE_S_f);
-
-    get_gridstr(das, gid, gridstr);
 
     das_getfname_plog(das, plog, fname);
     ncw_open(fname, NC_WRITE, &ncid);
@@ -473,15 +469,12 @@ void plogs_definestatevars(dasystem* das)
             int gid = model_getvargridid(das->m, vid);
             grid* g = model_getgridbyid(das->m, gid);
             char* varname = model_getvarname(das->m, vid);
-            char gridstr[NC_MAX_NAME - 2];
             char varname_an[NC_MAX_NAME] = "";
             int varid, varid_an = -1;
             int nk;
 
             if (plog->gridid >= 0 && plog->gridid != gid)
                 continue;
-
-            get_gridstr(das, gid, gridstr);
 
             if (!(das->updatespec & UPDATE_OUTPUTINC))
                 snprintf(varname_an, NC_MAX_NAME, "%s_an", varname);

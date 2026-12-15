@@ -86,7 +86,6 @@ typedef struct {
  */
 typedef struct {
     int nk;
-    int direction;
     double* at;
     double* ac;
     double* bt;
@@ -475,13 +474,6 @@ gz_hybrid* gz_hybrid_create(int nk, double* a, double* b, double* ac, double* bc
 {
     gz_hybrid* gz = malloc(sizeof(gz_hybrid));
     int i;
-
-    if (strncasecmp(direction, "FROMSURF", 8) == 0)
-        gz->direction = GRIDVDIR_FROMSURF;
-    else if (strncasecmp(direction, "TOSURF", 6) == 0)
-        gz->direction = GRIDVDIR_TOSURF;
-    else
-        enkf_quit("programming error");
 
     gz->nk = nk;
     gz->at = a;
@@ -1416,14 +1408,3 @@ int grid_fk2z(grid* g, int* ij, double fk, double* z)
     return STATUS_OK;
 }
 #endif
-
-/**
- */
-int vgrid_signchanged(vgrid* vg)
-{
-    if (vg->type == GRIDVTYPE_Z)
-        return ((gz_z*) vg->gz)->sign_changed;
-    else if (vg->type == GRIDVTYPE_ZT)
-        return ((gz_zt*) vg->gz)->sign_changed;
-    return 0;
-}

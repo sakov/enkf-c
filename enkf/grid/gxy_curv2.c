@@ -52,7 +52,6 @@
  */
 
 struct gxy_curv2 {
-    hgrid* parent;
     int ni;
     int nj;
     double** x_orig;
@@ -80,7 +79,6 @@ gxy_curv2* gxy_curv2_create(hgrid* hg, int ni, int nj, double** x, double** y, i
     gxy_curv2* gxy = calloc(sizeof(gxy_curv2), 1);
     int proj;
 
-    gxy->parent = hg;
     gxy->ni = ni;
     gxy->nj = nj;
     gxy->x_orig = x;

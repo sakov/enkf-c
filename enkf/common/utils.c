@@ -46,10 +46,8 @@
 #include "version.h"
 #include "utils.h"
 
-#define FILE_FIND_INC 10
 #define EPS_DOUBLE 4.0e-15
 #define EPS_FLOAT  1.0e-7
-#define EPS_FIJ 1.0e-4
 #define BACKTRACE_SIZE 50
 
 long int seed_rand48 = 0;
@@ -210,21 +208,7 @@ void enkf_init(int* argc, char*** argv)
             ierror = MPI_Comm_rank(sm_comm, &sm_comm_rank);
             assert(ierror == MPI_SUCCESS);
             ierror = MPI_Comm_size(sm_comm, &sm_comm_size);
-            assert(ierror == MPI_SUCCESS);
-            sm_comm_ranks = malloc(nprocesses * sizeof(int));
-            /*
-             * build map of local (i.e. within the node the core belongs to)
-             * ranks
-             */
-            sm_comm_ranks[rank] = sm_comm_rank;
-            recvcounts = malloc(nprocesses * sizeof(int));
-            displs = malloc(nprocesses * sizeof(int));
-            for (i = 0; i < nprocesses; ++i) {
-                recvcounts[i] = 1;
-                displs[i] = i;
-            }
-            ierror = MPI_Allgatherv(MPI_IN_PLACE, 0, MPI_DATATYPE_NULL, sm_comm_ranks, recvcounts, displs, MPI_INT, MPI_COMM_WORLD);
-            assert(ierror == MPI_SUCCESS);
+
             /*
              * create communicators based on local ranks
              */
@@ -241,6 +225,12 @@ void enkf_init(int* argc, char*** argv)
             if (sm_comm_rank != 0) {
                 MPI_Comm_free(&node_comm);
                 node_comm_rank = -1;
+            }
+            recvcounts = malloc(nprocesses * sizeof(int));
+            displs = malloc(nprocesses * sizeof(int));
+            for (i = 0; i < nprocesses; ++i) {
+                recvcounts[i] = 1;
+                displs[i] = i;
             }
             node_comm_ranks = malloc(nprocesses * sizeof(int));
             node_comm_ranks[rank] = node_comm_rank;
@@ -326,7 +316,6 @@ void enkf_finish(void)
 #if defined (USE_SHMEM)
     if (sm_comm != MPI_COMM_NULL)
         MPI_Comm_free(&sm_comm);
-    free(sm_comm_ranks);
     if (node_comm != MPI_COMM_NULL)
         MPI_Comm_free(&node_comm);
     free(node_comm_ranks);
@@ -1088,13 +1077,9 @@ double date2day(char* fname, char* strdate)
         enkf_quit("%s: date2day(): could not understand date \"%s\"", fname, strdate);
     if (!str2double(token, &day))
         enkf_quit("%s: date2day(): \"%s\": could not convert \"%s\" to double", fname, strdate, token);
-    if ((token = strtok(NULL, seps2)) == NULL) {
-#if 0
-        enkf_quit("%s: %s: date2day(): could not understand date \"%s\"", fname, strdat);
-#else
+    if ((token = strtok(NULL, seps2)) == NULL)
         enkf_geophysical = 0;
-#endif
-    } else {
+    else {
         tunits_convert(token, &multiple, &offset);
         day = day * multiple + offset;
     }
@@ -1675,7 +1660,7 @@ static int get_memory_usage_kb(size_t* vmrss_kb, size_t* vmsize_kb)
 
 /**
  */
-static int get_cluster_memory_usage_kb(size_t* vmrss_per_process, size_t* vmsize_per_process, int root, int np)
+static int get_cluster_memory_usage_kb(size_t* vmrss_per_process, size_t* vmsize_per_process, int root)
 {
     size_t vmrss_kb;
     size_t vmsize_kb;
@@ -1704,7 +1689,7 @@ void print_memory_usage(void)
     size_t vmsize_per_process[nprocesses];
     size_t vmrss, vmsize;
 
-    get_cluster_memory_usage_kb(vmrss_per_process, vmsize_per_process, 0, nprocesses);
+    get_cluster_memory_usage_kb(vmrss_per_process, vmsize_per_process, 0);
 
     if (rank == 0) {
         int i;

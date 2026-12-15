@@ -131,52 +131,6 @@ int gxy_rect_getni(gxy_rect* gxy)
     return gxy->ni;
 }
 
-/**
- */
-int gxy_rect_getnj(gxy_rect* gxy)
-{
-    return gxy->nj;
-}
-
-/**
- */
-static double fi2x(int n, double* v, double fi, int periodic)
-{
-    double ifrac;
-    int i;
-
-    if (n < 2)
-        return NAN;
-
-    if (periodic == 2)
-        n += 1;
-
-    if (periodic) {
-        if (fi < 0.0)
-            fi += (double) (n - 1);
-        else if (fi >= (double) (n - 1))
-            fi -= (double) (n - 1);
-    } else {
-        if (fi < 0.0 || fi > (double) (n - 1))
-            return NAN;
-    }
-
-    ifrac = fi - floor(fi);
-    i = (int) fi;
-    if (ifrac == 0.0)           /* (also covers i = n - 1) */
-        return v[i];
-    else
-        return v[i] + ifrac * (v[i + 1] - v[i]);
-}
-
-/** Convert fractional indices to physical coordinates.
- */
-void gxy_rect_fij2xy(gxy_rect* gxy, double fi, double fj, double* x, double* y)
-{
-    *x = fi2x(gxy->ni, gxy->x, fi, gxy->parent->periodic_i);
-    *y = fi2x(gxy->nj, gxy->y, fj, 0);
-}
-
 /** Find fractional index for a coordinate in a regularly spaced 1D grid.
  */
 #if defined(ENKF_PREP) || defined(ENKF_CALC)

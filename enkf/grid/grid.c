@@ -32,13 +32,9 @@
 #include "enkfprm.h"
 #include "gridprm.h"
 
-#define EPS_IJ 1.0e-3
-#define EPS_Z 1.0e-3
-
 #define GRID_INC 10
 
 struct grid {
-    void* das;
     char* name;
     int id;
     int aliasid;
@@ -124,7 +120,6 @@ grid* grid_create(void* p, int id, void** grids)
      */
     gridprm_print(prm, "    ");
 
-    g->das = NULL;
     g->name = strdup(prm->name);
     g->id = id;
     g->aliasid = -1;
@@ -363,13 +358,6 @@ void grid_destroy(grid* g)
 void* grid_getvgrid(grid* g)
 {
     return g->vgrid;
-}
-
-/**
- */
-void* grid_gethgrid(grid* g)
-{
-    return g->hgrid;
 }
 
 /**

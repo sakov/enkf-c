@@ -177,20 +177,6 @@ double** gxy_curv_gety(gxy_curv* gxy)
     return gxy->y;
 }
 
-/**
- */
-int gxy_curv_getni(gxy_curv* gxy)
-{
-    return gxy->ni;
-}
-
-/**
- */
-int gxy_curv_getnj(gxy_curv* gxy)
-{
-    return gxy->nj;
-}
-
 /** Test whether the point (x, y) is inside quadrilateral {(px[0], py[0]),
  ** ..., (px[3], py[3])}. Based on Algorithm 1 from Symmetry 2018, 10, 477;
  ** doi:10.3390/sym10100477.
@@ -438,49 +424,6 @@ int gxy_curv_xy2fij(gxy_curv* gxy, double x, double y, double* fij)
 
         fij[0] = i + u;
         fij[1] = j + v;
-    }
-
-    return 1;
-}
-
-/** Maps fractional grid indices to physical coordinates.
- */
-int gxy_curv_fij2xy(gxy_curv* gxy, double fi, double fj, double* x, double* y)
-{
-    double** gx = gxy->x;
-    double** gy = gxy->y;
-    int i, j;
-    double u, v;
-    double a, b, c, d, e, f, g, h;
-
-    if (fi < 0.0 || fi > (double) gxy->ni - 1.0 || fj < 0.0 || fj > (double) gxy->nj - 1.0)
-        return 0;
-
-    u = fi - floor(fi);
-    v = fj - floor(fj);
-    i = (int) fi;
-    j = (int) fj;
-    if (u == 0.0 && v == 0.0) {
-        *x = gx[j][i];
-        *y = gy[j][i];
-    } else if (u == 0.0) {
-        *x = gx[j + 1][i] * v + gx[j][i] * (1.0 - v);
-        *y = gy[j + 1][i] * v + gy[j][i] * (1.0 - v);
-    } else if (v == 0.0) {
-        *x = gx[j][i + 1] * u + gx[j][i] * (1.0 - u);
-        *y = gy[j][i + 1] * u + gy[j][i] * (1.0 - u);
-    } else {
-        a = gx[j][i] - gx[j][i + 1] - gx[j + 1][i] + gx[j + 1][i + 1];
-        b = gx[j][i + 1] - gx[j][i];
-        c = gx[j + 1][i] - gx[j][i];
-        d = gx[j][i];
-        e = gy[j][i] - gy[j][i + 1] - gy[j + 1][i] + gy[j + 1][i + 1];
-        f = gy[j][i + 1] - gy[j][i];
-        g = gy[j + 1][i] - gy[j][i];
-        h = gy[j][i];
-
-        *x = a * u * v + b * u + c * v + d;
-        *y = e * u * v + f * u + g * v + h;
     }
 
     return 1;

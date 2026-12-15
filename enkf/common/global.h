@@ -80,9 +80,6 @@
 #define OBSTYPE_VALUE 0
 #define OBSTYPE_INNOVATION 1
 
-#define INFLATION_PLAIN 0
-#define INFLATION_SPREADLIMITED 1
-#define INFLATION_DEFAULT INFLATION_SPREADLIMITED
 /*
  * Maximal allowed default ratio of (inflation - 1) / (spread_f / spread_a - 1).
  * Use of this limiter can be overriden by using qualifier PLAIN for inflation.

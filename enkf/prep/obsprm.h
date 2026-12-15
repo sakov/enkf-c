@@ -15,9 +15,8 @@
 
 #if !defined(_OBSPRM_H)
 
-#define STDTYPE_NONE 0
-#define STDTYPE_VALUE 1
-#define STDTYPE_FILE 2
+#define STDTYPE_VALUE 0
+#define STDTYPE_FILE 1
 
 #define ARITHMETIC_EQ 0
 #define ARITHMETIC_PLUS 1

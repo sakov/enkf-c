@@ -272,23 +272,6 @@ void triangulation_destroy(triangulation* d)
     free(d);
 }
 
-/**
- */
-void triangulation_getpoints(triangulation* d, int* npoints, point** points)
-{
-    *npoints = d->npoints;
-    *points = d->points;
-}
-
-/**
- */
-point* triangulation_getpoint(triangulation* d, int i)
-{
-    if (i < 0 || i >= d->npoints)
-        return NULL;
-    return &d->points[i];
-}
-
 /** Returns whether the point p is on the right side of the vector (p0, p1).
  */
 static int onrightside(point* p, point* p0, point* p1)

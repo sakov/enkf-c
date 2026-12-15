@@ -16,7 +16,6 @@
 #if !defined(_POINTLOG_H)
 
 struct pointlog {
-    int id;
     double lon, lat;
     /*
      * Grid id of the "native grid". If < 0 (default) -- then log all grids.

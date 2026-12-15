@@ -55,7 +55,6 @@ grid* grid_create(void* prm, int id, void** grids);
 void grid_destroy(grid* g);
 
 void* grid_getvgrid(grid* g);
-void* grid_gethgrid(grid* g);
 
 int grid_gethtype(grid* g);
 int grid_getvtype(grid* g);

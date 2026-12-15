@@ -38,9 +38,7 @@
 #include "dasystem.h"
 #include "pointlog.h"
 
-#define NPLOGS_INC 10
 #define NFIELD_INC 200
-#define MPIIDOFFSET 10000
 #define TEPS 1.0e-3
 
 /** Determines ensemble size based on existence of forecast files for each
@@ -303,7 +301,6 @@ dasystem* das_create(enkfprm* prm)
 
             enkf_printf("    pointlog (%.3f, %.3f):\n", src->lon, src->lat);
 
-            dst->id = src->id;
             dst->lon = src->lon;
             dst->lat = src->lat;
             if (src->gridname != NULL) {
@@ -510,7 +507,6 @@ void das_getfields(dasystem* das, int gridid, int* nfields, field** fields)
                 if (*nfields % NFIELD_INC == 0)
                     *fields = realloc(*fields, (*nfields + NFIELD_INC) * sizeof(field));
                 f = &(*fields)[*nfields];
-                f->id = *nfields;
                 f->varid = vid;
                 f->issurfacevar = (nk == 1);
                 strcpy(f->varname, varname);
