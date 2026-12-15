@@ -39,7 +39,7 @@
 
 \begin{document}
 
-\title{EnKF-C user guide\\{\normalsize version 2.51.7}}
+\title{EnKF-C user guide\\{\normalsize version 2.51.8}}
 
 \author{Pavel Sakov}
 \date{June 19, 2014 -- \today}
@@ -839,7 +839,7 @@ Its format is described by running \verb|enkf_prep|, \verb|enkf_calc| or \verb|e
 
   [ KFACTOR         = <kfactor> ]                               (NaN*)
   [ RFACTOR         = <rfactor> ]                               (1*)
-    LOCRAD          = <loc. radius in km> ...
+    LOCRAD          = <loc. radius in km> ... [SQRT]
     LOCWEIGHT       = <loc. weight> ...                         (# LOCRAD > 1)
   [ NLOBSMAX        = <max. number of local obs. of each type> ]
   [ STRIDE          = <stride for ensemble transforms> ]        (1*)
@@ -1119,7 +1119,7 @@ The optional parameters include the R-factor and localisation radius for the typ
   [ MLD_THRESH  = <threshold> ]                          (NaN*)
   [ HFUNCTION   = <H function name> ]                    (standard*)
   [ ASYNC       = {<time interval> {centre | endpoint} <time varname>} | {no|false|0} (0*)
-  [ LOCRAD      = <loc. radius in km> ... ]
+  [ LOCRAD      = <loc. radius in km> ... [SQRT] ]
   [ LOCWEIGHT   = <loc. weight> ... ]                    (# LOCRAD > 1)
   [ RFACTOR     = <rfactor> ]                            (1*)
   [ ERROR_DOUBLING_TIME = <time in days> ]               (inf*)
@@ -1969,6 +1969,9 @@ This can be set by entries \verb|LOCRAD| and \verb|LOCWEIGHT| either in the main
 \end{Verbatim}
 (recall that entries in the observation types parameter file for particular observation types override the common settings in the main parameter file).
 Note that the weights are normalised so that their sum is equal to 1.
+
+An optional keyword \verb|SQRT| at the end of a \verb|LOCRAD| entry applies a square root to the Gaspari and Cohn taper coefficients used to weight the standardised observation anomalies.
+This produces a broader taper profile (with a larger effective localisation radius) whose effect is comparable to applying the taper directly to the state error covariance.
 
 \section{UPDATE}
 

@@ -182,6 +182,7 @@ enkfprm* enkfprm_read(char fname[])
     prm->inf_ratio = INFRATIO_DEFAULT;
     prm->nlocrad = 0;
     prm->locrad = NULL;
+    prm->sqrt_taper = 0;
     prm->locweight = NULL;
     prm->nlobsmax = INT_MAX;
     prm->stride = 1;
@@ -421,9 +422,13 @@ enkfprm* enkfprm_read(char fname[])
                     prm->locrad = realloc(prm->locrad, sizeof(double) * (prm->nlocrad + 1));
                     prm->nlocrad++;
                 }
-                if (!str2double(token, &prm->locrad[sid]))
-                    enkf_quit("%s, l.%d: could not convert \"%s\" to double", fname, line, token);
-                sid++;
+                if (!str2double(token, &prm->locrad[sid])) {
+                    if (strncasecmp(token, "sqrt", 4) == 0)
+                        prm->sqrt_taper = 1;
+                    else
+                        enkf_quit("%s, l.%d: could not convert \"%s\" to double", fname, line, token);
+                } else
+                    sid++;
             }
             if (prm->nlocrad == 0)
                 enkf_quit("%s, l.%d: LOCRAD not specified", fname, line);
@@ -830,6 +835,8 @@ void enkfprm_print(enkfprm* prm, char offset[])
         enkf_printf("%sLOCRAD  =", offset);
         for (i = 0; i < prm->nlocrad; ++i)
             enkf_printf(" %.3g", prm->locrad[i]);
+        if (prm->sqrt_taper)
+            enkf_printf(" SQRT");
         enkf_printf("\n");
         enkf_printf("%sLOCWEIGHT = ", offset);
         for (i = 0; i < prm->nlocrad; ++i)
@@ -935,7 +942,7 @@ void enkfprm_describeprm(void)
     enkf_printf("\n");
     enkf_printf("  [ KFACTOR         = <kfactor> ]                               (NaN*)\n");
     enkf_printf("  [ RFACTOR         = <rfactor> ]                               (1*)\n");
-    enkf_printf("    LOCRAD          = <loc. radius in km> ...\n");
+    enkf_printf("    LOCRAD          = <loc. radius in km> ... [SQRT]\n");
     enkf_printf("    LOCWEIGHT       = <loc. weight> ...                         (# LOCRAD > 1)\n");
     enkf_printf("  [ NLOBSMAX        = <max. number of local obs. of each type> ]\n");
     enkf_printf("  [ STRIDE          = <stride for ensemble transforms> ]        (1*)\n");

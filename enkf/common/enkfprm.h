@@ -69,6 +69,7 @@ struct enkfprm {
     int nlocrad;
     double* locrad;
     double* locweight;
+    int sqrt_taper;
     int nlobsmax;
     int stride;
     int nzints;

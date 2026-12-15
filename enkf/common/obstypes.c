@@ -61,6 +61,7 @@ static void obstype_new(obstype* type, int i, char* name)
     type->nlocrad = 0;
     type->locrad = NULL;
     type->locweight = NULL;
+    type->sqrt_taper = 0;
     type->rfactor = 1.0;
     type->errordoublingtime = NAN;
     type->nlobsmax = -1;
@@ -157,6 +158,8 @@ static void obstype_print(obstype* type)
     enkf_printf("      LOCRAD  =");
     for (i = 0; i < type->nlocrad; ++i)
         enkf_printf(" %.3g", type->locrad[i]);
+    if (type->sqrt_taper)
+        enkf_printf(" SQRT");
     enkf_printf("\n");
     enkf_printf("      LOCWEIGHT = ");
     for (i = 0; i < type->nlocrad; ++i)
@@ -399,9 +402,13 @@ void obstypes_read(enkfprm* prm, char fname[], int* n, obstype** types)
                     now->locrad = realloc(now->locrad, sizeof(double) * (now->nlocrad + 1));
                     now->nlocrad++;
                 }
-                if (!str2double(token, &now->locrad[sid]))
-                    enkf_quit("%s, l.%d: could not convert \"%s\" to double", fname, line, token);
-                sid++;
+                if (!str2double(token, &now->locrad[sid])) {
+                    if (strncasecmp(token, "sqrt", 4) == 0)
+                        prm->sqrt_taper = 1;
+                    else
+                        enkf_quit("%s, l.%d: could not convert \"%s\" to double", fname, line, token);
+                } else
+                    sid++;
             }
             if (now->nlocrad == 0)
                 enkf_quit("%s, l.%d: LOCRAD not specified", fname, line);
@@ -530,6 +537,7 @@ void obstypes_read(enkfprm* prm, char fname[], int* n, obstype** types)
                 type->locrad[j] = prm->locrad[j];
                 type->locweight[j] = prm->locweight[j];
             }
+            type->sqrt_taper = prm->sqrt_taper;
         } else if (type->locweight == NULL) {
             if (type->nlocrad == 1) {
                 type->locweight = malloc(sizeof(double));
@@ -616,7 +624,7 @@ void obstypes_describeprm(void)
     enkf_printf("  [ MLD_THRESH  = <threshold> ]                          (NaN*)\n");
     enkf_printf("  [ HFUNCTION   = <H function name> ]                    (standard*)\n");
     enkf_printf("  [ ASYNC       = {<time interval> {centre | endpoint} <time varname>} | {no|false|0} (0*)\n");
-    enkf_printf("  [ LOCRAD      = <loc. radius in km> ... ]\n");
+    enkf_printf("  [ LOCRAD      = <loc. radius in km> ... [SQRT] ]\n");
     enkf_printf("  [ LOCWEIGHT   = <loc. weight> ... ]                    (# LOCRAD > 1)\n");
     enkf_printf("  [ RFACTOR     = <rfactor> ]                            (1*)\n");
     enkf_printf("  [ ERROR_DOUBLING_TIME = <time in days> ]               (inf*)\n");
@@ -813,7 +821,8 @@ double obstype_calclcoeff(obstype* type, double dist)
     for (i = 0; i < type->nlocrad; ++i)
         if (dist <= type->locrad[i])
             sum += type->locweight[i] * taper_gc(dist / type->locrad[i]);
-    return sum;
+
+    return (type->sqrt_taper && sum > 0.0) ? sqrt(sum) : sum;
 }
 
 /**

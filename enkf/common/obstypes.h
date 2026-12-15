@@ -49,6 +49,7 @@ typedef struct {
     int nlocrad;
     double* locrad;
     double* locweight;
+    int sqrt_taper;
     double rfactor;
     double errordoublingtime;
     int nlobsmax;
