@@ -49,24 +49,15 @@ int model_getvarislog(model* m, int vid);
 int model_getngrid(model* m);
 void* model_getgridbyid(model* m, int gridid);
 void* model_getgridbyname(model* m, char name[]);
-double model_getlonbase(model* m, int vid);
-float** model_getdepth(model* m, int vid, int musthave);
 int** model_getnumlevels(model* m, int vid);
 int model_getdomainid(model* m, char* domainname);
 int model_hasunstructured(model* m);
 
-int model_xy2fij(model* m, int vid, double x, double y, double* fij);
-int model_ij2xy(model* m, int vid, int* i, double* x, double* y);
-int model_z2fk(model* m, int vid, double* fij, double z, double* fk);
-int model_z2fk_f(model* m, int vid, double* fij, double z, float* fk);
 double model_fk2z(model* m, int vid, int* ij, double fk);
 void model_readfield(model* m, char fname[], char varname[], int r, int k, float* v, int ignorelog);
 void model_readfield_part(model* m, char fname[], char varname[], int r, int k, int j1, int j2, float* v, int ignorelog);
 void model_read3dfield(model* m, char fname[], char varname[], int r, float* v, int ignorelog);
 void model_writefield(model* m, char fname[], char varname[], int k, float* v, int ignorelog);
-void model_writefieldas(model* m, char fname[], char varname[], char varnameas[], int k, float* v, int ignorelog);
-void model_addcustomdata(model* m, char* token, char* fname, int line);
-void model_addcustomtaper(model* m, variable* var, char* token, char* fname, int line);
 
 #define _MODEL_H
 #endif

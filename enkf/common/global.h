@@ -147,8 +147,6 @@ extern int rank;
 
 #if defined(USE_SHMEM)
 extern MPI_Comm sm_comm;
-extern MPI_Win sm_comm_win_S;
-extern MPI_Win* sm_comm_win_gridnodesXY;
 extern int sm_comm_rank;
 extern int sm_comm_size;
 extern MPI_Comm node_comm;
@@ -161,7 +159,6 @@ extern int* node_comm_ranks;
 extern int enkf_obstype;
 extern int enkf_exitaction;
 extern int enkf_verbose;
-extern int enkf_separateout;
 extern int enkf_directwrite;
 extern int enkf_fstatsonly;
 extern int enkf_noobsdatecheck;

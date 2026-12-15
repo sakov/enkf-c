@@ -599,26 +599,6 @@ void* model_getgridbyname(model* m, char name[])
 
 /**
  */
-double model_getlonbase(model* m, int vid)
-{
-    return grid_getlonbase(m->grids[m->vars[vid].gridid]);
-}
-
-/**
- */
-float** model_getdepth(model* m, int vid, int musthave)
-{
-    void* g = m->grids[m->vars[vid].gridid];
-    float** depth = grid_getdepth(g);
-
-    if (musthave && depth == NULL)
-        enkf_quit("DEPTHVARNAME not specified for grid \"%s\"", grid_getname(g));
-
-    return depth;
-}
-
-/**
- */
 int** model_getnumlevels(model* m, int vid)
 {
     return grid_getnumlevels(m->grids[m->vars[vid].gridid]);
@@ -643,48 +623,6 @@ int model_hasunstructured(model* m)
 
     return 0;
 }
-
-/**
- */
-#if defined(ENKF_PREP) || defined(ENKF_CALC)
-int model_xy2fij(model* m, int vid, double x, double y, double* fij)
-{
-    return grid_xy2fij(m->grids[m->vars[vid].gridid], x, y, fij);
-}
-#endif
-
-/**
- */
-#if defined(ENKF_PREP) || defined(ENKF_CALC)
-int model_ij2xy(model* m, int vid, int* ij, double* x, double* y)
-{
-    void* g = m->grids[m->vars[vid].gridid];
-
-    grid_ij2xy(g, ij, x, y);
-
-    if (isnan(*x + *y))
-        return STATUS_OUTSIDEGRID;
-    return STATUS_OK;
-}
-#endif
-
-/**
- */
-#if defined(ENKF_PREP) || defined(ENKF_CALC)
-int model_z2fk(model* m, int vid, double* fij, double z, double* fk)
-{
-    return grid_z2fk(m->grids[m->vars[vid].gridid], fij, z, fk);
-}
-#endif
-
-/**
- */
-#if defined(ENKF_PREP) || defined(ENKF_CALC)
-int model_z2fk_f(model* m, int vid, double* fij, double z, float* fk)
-{
-    return grid_z2fk_f(m->grids[m->vars[vid].gridid], fij, z, fk);
-}
-#endif
 
 /**
  */
@@ -773,27 +711,6 @@ void model_writefield(model* m, char fname[], char varname[], int k, float* v, i
 {
     int ni, nj, nk;
     int mvid = model_getvarid(m, varname, 1);
-
-    model_getvargridsize(m, mvid, &ni, &nj, &nk);
-    assert(k < nk);
-
-    if (m->vars[mvid].applylog && !ignorelog) {
-        size_t nij = (size_t) ((nj > 0) ? ni * nj : ni);
-        size_t i;
-
-        for (i = 0; i < nij; ++i)
-            v[i] = exp10(v[i]);
-    }
-
-    ncu_writefield(fname, varname, (k >= 0) ? k : 0, ni, nj, (k >= 0) ? nk : 1, v);
-}
-
-/**
- */
-void model_writefieldas(model* m, char fname[], char varname[], char varnameas[], int k, float* v, int ignorelog)
-{
-    int ni, nj, nk;
-    int mvid = model_getvarid(m, varnameas, 1);
 
     model_getvargridsize(m, mvid, &ni, &nj, &nk);
     assert(k < nk);

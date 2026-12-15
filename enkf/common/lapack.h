@@ -25,7 +25,6 @@ int sgemv_(char* trans, int* m, int* n, float* alpha, float* A, int* lda, float*
 int dpotrf_(char* uplo, int* n, double* A, int* lda, int* info);
 int dpotrs_(char* uplo, int* n, int* nrhs, double* A, int* lda, double* B, int* ldb, int* info);
 
-int dgesvd_(char* jobu, char* jobvt, int* m, int* n, double* A, int* lda, double* S, double* U, int* ldu, double* VT, int* ldvt, double* work, int* lwork, int* Info);
 int dsyevr_(char* jobz, char* range, char* uplo, int* n, double* A, int* lda, double* vl, double* vu, int* il, int* iu, double* abstol, int* m, double* W, double* Z, int* ldz, int* isuppz, double* work, int* lwork, int* iwork, int* liwork, int* info);
 
 #define _LAPACK_H

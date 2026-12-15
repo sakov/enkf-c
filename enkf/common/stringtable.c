@@ -24,8 +24,6 @@
 #include <stdarg.h>
 #include "stringtable.h"
 
-extern int verbose;
-
 typedef struct {
     char* s;
     int index;                  /* An index. Is set during the string entry.

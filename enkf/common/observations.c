@@ -1168,22 +1168,6 @@ void obs_writeaux(observations* obs, char fname[])
 }
 #endif
 
-#if defined(ENKF_CALC)
-/**
- */
-int obs_modifiederrors_alreadywritten(observations* obs, char fname[])
-{
-    int ncid;
-    int iswritten;
-
-    ncw_open(fname, NC_NOWRITE, &ncid);
-    iswritten = ncw_var_exists(ncid, "estd_orig");
-    ncw_close(ncid);
-
-    return iswritten;
-}
-#endif
-
 #if defined(ENKF_PREP)
 /**
  */
