@@ -942,6 +942,39 @@ void* cast2d(void* p, size_t nj, size_t ni, size_t unitsize)
     return matrix;
 }
 
+/** Wraps a pre-allocated 1D data array into an ni x nj 2D matrix by
+ ** allocating a row-pointer array of size nj. An element (i,j) will be
+ ** accessed as [j][i]. For deallocation of the row-pointer array use free().
+ *
+ * @param data Pre-allocated 1D data block of size nj * ni * unitsize
+ * @param nj Dimension 2
+ * @param ni Dimension 1
+ * @param unitsize Size of one matrix element in bytes
+ * @return Matrix
+ */
+void* wrap2d(void* data, size_t nj, size_t ni, size_t unitsize)
+{
+    char* p = data;
+    void** matrix;
+    size_t i;
+
+    if (data == NULL || ni == 0 || nj == 0 || unitsize == 0)
+        enkf_quit("wrap2d(): invalid argument (data = %p, nj = %zu, ni = %zu, unitsize = %zu)", data, nj, ni, unitsize);
+    if (SIZE_MAX / nj / sizeof(void*) == 0 || SIZE_MAX / nj / ni / unitsize == 0)
+        enkf_quit("wrap2d(): size overflow: nj = %zu, ni = %zu, unitsize = %zu", nj, ni, unitsize);
+
+    if ((matrix = malloc(nj * sizeof(void*))) == NULL) {
+        int errno_saved = errno;
+
+        enkf_quit("wrap2d(): %s", strerror(errno_saved));
+    }
+
+    for (i = 0; i < nj; ++i)
+        matrix[i] = p + i * ni * unitsize;
+
+    return matrix;
+}
+
 /** Copies 2D matrix.
  * @param src Source matrix
  * @param nj Dimension 2

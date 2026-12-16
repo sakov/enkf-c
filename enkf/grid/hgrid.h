@@ -17,6 +17,10 @@
 
 #if !defined(_HGRID_H)
 
+#if defined(USE_SHMEM)
+#include <mpi.h>
+#endif
+
 typedef struct {
     void* parent;
     int type;
@@ -42,6 +46,9 @@ typedef struct {
      * used for calculating forecast obs with finite footprint
      */
     kdtree* nodetreeXYZ;
+#if defined(USE_SHMEM)
+    MPI_Win sm_comm_win_nodetreeXYZ;
+#endif
 #endif
 } hgrid;
 

@@ -48,6 +48,11 @@ struct grid {
      */
     void* numlevels;            /* int** or int* */
     void* depth;                /* float** or float* */
+#if defined(USE_SHMEM)
+    MPI_Win sm_comm_win_numlevels;
+    MPI_Win sm_comm_win_depth;
+    int is2d;
+#endif
 
     /*
      * `stride' for calculating ensemble transforms. "0" means to use the
@@ -108,12 +113,41 @@ static void depth_makepositive(size_t n, float v[], char gname[])
     }
 }
 
+#if defined(USE_SHMEM)
+static void* shmem_alloc_data(size_t nbytes, MPI_Win * win)
+{
+    void* storage = NULL;
+    int ierror;
+
+    if (sm_comm_rank == 0) {
+        ierror = MPI_Win_allocate_shared((MPI_Aint) nbytes, 1, MPI_INFO_NULL, sm_comm, &storage, win);
+        assert(ierror == MPI_SUCCESS);
+        memset(storage, 0, nbytes);
+    } else {
+        MPI_Aint my_size;
+        int disp_unit;
+
+        ierror = MPI_Win_allocate_shared(0, 1, MPI_INFO_NULL, sm_comm, &storage, win);
+        assert(ierror == MPI_SUCCESS);
+        ierror = MPI_Win_shared_query(*win, 0, &my_size, &disp_unit, &storage);
+        assert(ierror == MPI_SUCCESS);
+        assert((size_t) my_size == nbytes);
+    }
+    return storage;
+}
+#endif
+
 /**
  */
 grid* grid_create(void* p, int id, void** grids)
 {
     gridprm* prm = (gridprm*) p;
     grid* g = calloc(1, sizeof(grid));
+
+#if defined(USE_SHMEM)
+    g->sm_comm_win_numlevels = MPI_WIN_NULL;
+    g->sm_comm_win_depth = MPI_WIN_NULL;
+#endif
 
     /*
      * print settings to log
@@ -166,101 +200,194 @@ grid* grid_create(void* p, int id, void** grids)
      */
     g->vgrid = vgrid_create(prm, g);
 
+#if defined(USE_SHMEM)
+    g->is2d = (g->hgrid->type == GRIDHTYPE_RECTANGULAR || g->hgrid->type == GRIDHTYPE_CURVILINEAR || g->hgrid->type == GRIDHTYPE_CURVILINEAR2 || g->hgrid->type == GRIDHTYPE_2D);
+#endif
+
     /*
      * set depth data
      */
     if (prm->depthvarname != NULL) {
         int htype = g->hgrid->type;
-        int ncid, varid;
 
-        ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
-        ncw_inq_varid(ncid, prm->depthvarname, &varid);
         if (htype == GRIDHTYPE_RECTANGULAR || htype == GRIDHTYPE_CURVILINEAR || htype == GRIDHTYPE_CURVILINEAR2 || htype == GRIDHTYPE_2D) {
             int ni, nj;
             float** depth;
 
             grid_getsize(g, &ni, &nj, NULL);
+#if defined(USE_SHMEM)
             {
+                float* data = shmem_alloc_data((size_t) ni * nj * sizeof(float), &g->sm_comm_win_depth);
+
+                depth = wrap2d(data, nj, ni, sizeof(float));
+                if (sm_comm_rank == 0) {
+                    int ncid, varid;
+                    size_t dimlen[2] = { nj, ni };
+
+                    ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                    ncw_inq_varid(ncid, prm->depthvarname, &varid);
+                    ncw_check_vardims(ncid, varid, 2, dimlen);
+                    ncu_readvarfloat(ncid, varid, (size_t) ni * nj, depth[0]);
+                    ncw_close(ncid);
+                    depth_makepositive((size_t) ni * nj, depth[0], g->name);
+                }
+                MPI_Win_fence(0, g->sm_comm_win_depth);
+            }
+#else
+            {
+                int ncid, varid;
                 size_t dimlen[2] = { nj, ni };
 
+                ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                ncw_inq_varid(ncid, prm->depthvarname, &varid);
                 ncw_check_vardims(ncid, varid, 2, dimlen);
+                depth = alloc2d(nj, ni, sizeof(float));
+                ncu_readvarfloat(ncid, varid, (size_t) ni * nj, depth[0]);
+                ncw_close(ncid);
+                depth_makepositive((size_t) ni * nj, depth[0], g->name);
             }
-            depth = alloc2d(nj, ni, sizeof(float));
-            ncu_readvarfloat(ncid, varid, (size_t) ni * nj, depth[0]);
+#endif
             g->depth = depth;
-            depth_makepositive((size_t) ni * nj, depth[0], g->name);
         } else if (htype == GRIDHTYPE_UNSTRUCTURED || htype == GRIDHTYPE_1D) {
             int ni;
 
             grid_getsize(g, &ni, NULL, NULL);
-            {
+#if defined(USE_SHMEM)
+            g->depth = shmem_alloc_data((size_t) ni * sizeof(float), &g->sm_comm_win_depth);
+            if (sm_comm_rank == 0) {
+                int ncid, varid;
                 size_t dimlen = ni;
 
+                ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                ncw_inq_varid(ncid, prm->depthvarname, &varid);
                 ncw_check_vardims(ncid, varid, 1, &dimlen);
+                ncu_readvarfloat(ncid, varid, ni, g->depth);
+                ncw_close(ncid);
+                depth_makepositive(ni, g->depth, g->name);
             }
-            g->depth = calloc(ni, sizeof(float));
-            ncu_readvarfloat(ncid, varid, ni, g->depth);
-            depth_makepositive(ni, g->depth, g->name);
+            MPI_Win_fence(0, g->sm_comm_win_depth);
+#else
+            {
+                int ncid, varid;
+                size_t dimlen = ni;
+
+                ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                ncw_inq_varid(ncid, prm->depthvarname, &varid);
+                ncw_check_vardims(ncid, varid, 1, &dimlen);
+                g->depth = calloc(ni, sizeof(float));
+                ncu_readvarfloat(ncid, varid, ni, g->depth);
+                ncw_close(ncid);
+                depth_makepositive(ni, g->depth, g->name);
+            }
+#endif
         } else
             enkf_quit("programming error");
-        ncw_close(ncid);
     }
-
     /*
      * set 3D mask
      */
     if (prm->levelvarname != NULL) {
         int htype = g->hgrid->type;
         int vtype = g->vgrid->type;
-        int ncid, varid;
 
-        ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
-        ncw_inq_varid(ncid, prm->levelvarname, &varid);
         if (htype == GRIDHTYPE_RECTANGULAR || htype == GRIDHTYPE_CURVILINEAR || htype == GRIDHTYPE_CURVILINEAR2 || htype == GRIDHTYPE_2D) {
             int ni, nj, nk;
             int** numlevels;
 
             grid_getsize(g, &ni, &nj, &nk);
+#if defined(USE_SHMEM)
             {
+                int* data = shmem_alloc_data((size_t) ni * nj * sizeof(int), &g->sm_comm_win_numlevels);
+
+                numlevels = wrap2d(data, nj, ni, sizeof(int));
+                if (sm_comm_rank == 0) {
+                    int ncid, varid;
+                    size_t dimlen[2] = { nj, ni };
+
+                    ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                    ncw_inq_varid(ncid, prm->levelvarname, &varid);
+                    ncw_check_vardims(ncid, varid, 2, dimlen);
+                    ncw_get_var_int(ncid, varid, numlevels[0]);
+                    ncw_close(ncid);
+                    if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
+                        int i;
+
+                        for (i = 0; i < ni * nj; ++i)
+                            if (numlevels[0][i] != 0)
+                                numlevels[0][i] = nk;
+                    }
+                }
+                MPI_Win_fence(0, g->sm_comm_win_numlevels);
+            }
+#else
+            {
+                int ncid, varid;
                 size_t dimlen[2] = { nj, ni };
 
+                ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                ncw_inq_varid(ncid, prm->levelvarname, &varid);
                 ncw_check_vardims(ncid, varid, 2, dimlen);
-            }
-            numlevels = alloc2d(nj, ni, sizeof(int));
-            ncw_get_var_int(ncid, varid, numlevels[0]);
-            if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
-                int i;
+                numlevels = alloc2d(nj, ni, sizeof(int));
+                ncw_get_var_int(ncid, varid, numlevels[0]);
+                ncw_close(ncid);
+                if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
+                    int i;
 
-                for (i = 0; i < ni * nj; ++i) {
-                    if (numlevels[0][i] != 0)
-                        numlevels[0][i] = nk;
+                    for (i = 0; i < ni * nj; ++i)
+                        if (numlevels[0][i] != 0)
+                            numlevels[0][i] = nk;
                 }
             }
+#endif
             g->numlevels = numlevels;
         } else if (htype == GRIDHTYPE_1D || htype == GRIDHTYPE_UNSTRUCTURED) {
             int ni, nk;
             int* numlevels;
 
             grid_getsize(g, &ni, NULL, &nk);
-            {
+#if defined(USE_SHMEM)
+            numlevels = shmem_alloc_data((size_t) ni * sizeof(int), &g->sm_comm_win_numlevels);
+            if (sm_comm_rank == 0) {
+                int ncid, varid;
                 size_t dimlen = ni;
 
+                ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                ncw_inq_varid(ncid, prm->levelvarname, &varid);
                 ncw_check_vardims(ncid, varid, 1, &dimlen);
-            }
-            numlevels = calloc(ni, sizeof(int));
-            ncw_get_var_int(ncid, varid, numlevels);
-            if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
-                int i;
+                ncw_get_var_int(ncid, varid, numlevels);
+                ncw_close(ncid);
+                if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
+                    int i;
 
-                for (i = 0; i < ni; ++i) {
-                    if (numlevels[i] != 0)
-                        numlevels[i] = nk;
+                    for (i = 0; i < ni; ++i)
+                        if (numlevels[i] != 0)
+                            numlevels[i] = nk;
                 }
             }
+            MPI_Win_fence(0, g->sm_comm_win_numlevels);
+#else
+            {
+                int ncid, varid;
+                size_t dimlen = ni;
+
+                ncw_open(prm->gdatafname, NC_NOWRITE, &ncid);
+                ncw_inq_varid(ncid, prm->levelvarname, &varid);
+                ncw_check_vardims(ncid, varid, 1, &dimlen);
+                numlevels = calloc(ni, sizeof(int));
+                ncw_get_var_int(ncid, varid, numlevels);
+                ncw_close(ncid);
+                if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
+                    int i;
+
+                    for (i = 0; i < ni; ++i)
+                        if (numlevels[i] != 0)
+                            numlevels[i] = nk;
+                }
+            }
+#endif
             g->numlevels = numlevels;
         } else
             enkf_quit("programming error");
-        ncw_close(ncid);
     }
 
     /*
@@ -276,28 +403,39 @@ grid* grid_create(void* p, int id, void** grids)
             int i, j;
 
             grid_getsize(g, &ni, &nj, &nk);
-            numlevels = alloc2d(nj, ni, sizeof(int));
-            if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
-                for (j = 0; j < nj; ++j)
-                    for (i = 0; i < ni; ++i)
-                        if (g->depth == NULL || ((float**) g->depth)[j][i] > 0.0)
-                            numlevels[j][i] = nk;
-            } else {
-                if (g->depth != NULL) {
-                    for (j = 0; j < nj; ++j) {
-                        for (i = 0; i < ni; ++i) {
-                            double depth = ((float**) g->depth)[j][i];
+#if defined(USE_SHMEM)
+            numlevels = wrap2d(shmem_alloc_data((size_t) ni * nj * sizeof(int), &g->sm_comm_win_numlevels), nj, ni, sizeof(int));
 
-                            if (depth > 0.0)
-                                numlevels[j][i] = depth2numlevels(g, j * ni + i, depth);
-                        }
-                    }
-                } else {
+            if (sm_comm_rank == 0)
+#else
+            numlevels = alloc2d(nj, ni, sizeof(int));
+#endif
+            {
+                if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
                     for (j = 0; j < nj; ++j)
                         for (i = 0; i < ni; ++i)
-                            numlevels[j][i] = nk;
+                            if (g->depth == NULL || ((float**) g->depth)[j][i] > 0.0)
+                                numlevels[j][i] = nk;
+                } else {
+                    if (g->depth != NULL) {
+                        for (j = 0; j < nj; ++j) {
+                            for (i = 0; i < ni; ++i) {
+                                double depth = ((float**) g->depth)[j][i];
+
+                                if (depth > 0.0)
+                                    numlevels[j][i] = depth2numlevels(g, j * ni + i, depth);
+                            }
+                        }
+                    } else {
+                        for (j = 0; j < nj; ++j)
+                            for (i = 0; i < ni; ++i)
+                                numlevels[j][i] = nk;
+                    }
                 }
             }
+#if defined(USE_SHMEM)
+            MPI_Win_fence(0, g->sm_comm_win_numlevels);
+#endif
             g->numlevels = numlevels;
         } else if (htype == GRIDHTYPE_1D || htype == GRIDHTYPE_UNSTRUCTURED) {
             int* numlevels;
@@ -305,24 +443,34 @@ grid* grid_create(void* p, int id, void** grids)
             int i;
 
             grid_getsize(g, &ni, NULL, &nk);
+#if defined(USE_SHMEM)
+            numlevels = shmem_alloc_data((size_t) ni * sizeof(int), &g->sm_comm_win_numlevels);
+            if (sm_comm_rank == 0)
+#else
             numlevels = calloc(ni, sizeof(int));
-            if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
-                for (i = 0; i < ni; ++i)
-                    if (g->depth == NULL || ((float*) g->depth)[i] > 0.0)
-                        numlevels[i] = nk;
-            } else {
-                if (g->depth != NULL) {
-                    for (i = 0; i < ni; ++i) {
-                        double depth = ((float*) g->depth)[i];
-
-                        if (depth > 0.0)
-                            numlevels[i] = depth2numlevels(g, i, depth);
-                    }
-                } else {
+#endif
+            {
+                if (vtype == GRIDVTYPE_SIGMA || vtype == GRIDVTYPE_HYBRID) {
                     for (i = 0; i < ni; ++i)
-                        numlevels[i] = nk;
+                        if (g->depth == NULL || ((float*) g->depth)[i] > 0.0)
+                            numlevels[i] = nk;
+                } else {
+                    if (g->depth != NULL) {
+                        for (i = 0; i < ni; ++i) {
+                            double depth = ((float*) g->depth)[i];
+
+                            if (depth > 0.0)
+                                numlevels[i] = depth2numlevels(g, i, depth);
+                        }
+                    } else {
+                        for (i = 0; i < ni; ++i)
+                            numlevels[i] = nk;
+                    }
                 }
             }
+#if defined(USE_SHMEM)
+            MPI_Win_fence(0, g->sm_comm_win_numlevels);
+#endif
             g->numlevels = numlevels;
         } else if (vtype != GRIDVTYPE_NONE)
             enkf_quit("programming error");
@@ -347,8 +495,25 @@ void grid_destroy(grid* g)
     if (g->aliasid < 0)
         hgrid_destroy(g->hgrid);
 
+#if defined(USE_SHMEM)
+    if (g->sm_comm_win_numlevels != MPI_WIN_NULL) {
+        if (g->is2d)
+            free(g->numlevels);
+        MPI_Win_free(&g->sm_comm_win_numlevels);
+    } else
+        free(g->numlevels);
+
+    if (g->sm_comm_win_depth != MPI_WIN_NULL) {
+        if (g->is2d)
+            free(g->depth);
+        MPI_Win_free(&g->sm_comm_win_depth);
+    } else
+        free(g->depth);
+#else
     free(g->numlevels);
     free(g->depth);
+#endif
+
     free(g->zints);
     free(g);
 }

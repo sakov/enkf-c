@@ -144,6 +144,9 @@ hgrid* hgrid_create(void* p, void* g)
     size_t ni = 0, nj = 0;
 
     hg = calloc(1, sizeof(hgrid));
+#if defined(ENKF_CALC) && defined(USE_SHMEM)
+    hg->sm_comm_win_nodetreeXYZ = MPI_WIN_NULL;
+#endif
     hg->type = gridprm_gethtype(prm);
     hg->parent = g;
     hg->lonbase = NAN;
@@ -314,8 +317,7 @@ void hgrid_destroy(hgrid* hg)
     else if (hg->type == GRIDHTYPE_1D || hg->type == GRIDHTYPE_2D)
         free(hg->gxy);
 #if defined(ENKF_CALC)
-    if (hg->nodetreeXYZ != NULL)
-        kd_destroy(hg->nodetreeXYZ);
+    hgrid_destroytreeXYZ(hg);
 #endif
     free(hg);
 }
@@ -520,150 +522,167 @@ void hgrid_ij2xy(hgrid* hg, int* ij, double* x, double* y)
 }
 #endif
 
-/**
- */
 #if defined(ENKF_CALC)
 kdtree* hgrid_gettreeXYZ(hgrid* hg, int createifnull)
 {
     char name[MAXSTRLEN];
     kdtree* tree;
+    size_t n = 0;
 
     if (!createifnull || hg->nodetreeXYZ != NULL)
         return hg->nodetreeXYZ;
 
     snprintf(name, MAXSTRLEN - 4, "%s_XYZ", grid_getname(hg->parent));
     tree = kd_create(name, 3);
-    if (hg->type == GRIDHTYPE_RECTANGULAR) {
-        double* x = gxy_rect_getx(hg->gxy);
-        double* y = gxy_rect_gety(hg->gxy);
+
+    /*
+     * Count wet nodes first so shared memory size can be determined on all ranks
+     */
+    if (hg->type == GRIDHTYPE_RECTANGULAR || hg->type == GRIDHTYPE_CURVILINEAR || hg->type == GRIDHTYPE_CURVILINEAR2) {
         int** numlevels = grid_getnumlevels(hg->parent);
-        size_t* ids;
-        size_t ii, n;
+        double** x = (hg->type == GRIDHTYPE_CURVILINEAR) ? gxy_curv_getx(hg->gxy) : (hg->type == GRIDHTYPE_CURVILINEAR2) ? gxy_curv2_getx(hg->gxy) : NULL;
+        size_t ii, nij = (size_t) hg->ni * hg->nj;
 
-        ids = malloc(hg->ni * hg->nj * sizeof(size_t));
-
-        for (ii = 0, n = 0; ii < hg->ni * hg->nj; ++ii) {
+        for (ii = 0; ii < nij; ++ii) {
             if (numlevels[0][ii] == 0)
                 continue;
-            ids[n] = ii;
-            n++;
-        }
-        shuffle(n, ids);
-        if (hg->geographic) {
-            for (ii = 0; ii < n; ++ii) {
-                size_t id = ids[ii];
-                double ll[2] = { x[id % hg->ni], y[id / hg->ni] };
-                double xyz[3];
-
-                ll2xyz(ll, xyz);
-                kd_insertnode(tree, xyz, id);
-            }
-        } else {
-            for (ii = 0; ii < n; ++ii) {
-                size_t id = ids[ii];
-                double xyz[3] = { x[id % hg->ni], y[id / hg->ni], 0.0 };
-
-                kd_insertnode(tree, xyz, id);
-            }
-        }
-        free(ids);
-    } else if (hg->type == GRIDHTYPE_CURVILINEAR) {
-        double** x = gxy_curv_getx(hg->gxy);
-        double** y = gxy_curv_gety(hg->gxy);
-        int** numlevels = grid_getnumlevels(hg->parent);
-        size_t* ids;
-        size_t ii, n;
-
-        ids = malloc(hg->ni * hg->nj * sizeof(size_t));
-
-        for (ii = 0, n = 0; ii < hg->ni * hg->nj; ++ii) {
-            if (numlevels[0][ii] == 0 || isnan(x[0][ii]))
+            if (x != NULL && isnan(x[0][ii]))
                 continue;
-            ids[n] = ii;
             n++;
         }
-        shuffle(n, ids);
-        if (hg->geographic) {
-            for (ii = 0; ii < n; ++ii) {
-                size_t id = ids[ii];
-                double ll[2] = { x[0][id], y[0][id] };
-                double xyz[3];
-
-                ll2xyz(ll, xyz);
-                kd_insertnode(tree, xyz, id);
-            }
-        } else {
-            for (ii = 0; ii < n; ++ii) {
-                size_t id = ids[ii];
-                double xyz[3] = { x[0][id], y[0][id], 0.0 };
-
-                kd_insertnode(tree, xyz, id);
-            }
-        }
-        free(ids);
-    } else if (hg->type == GRIDHTYPE_CURVILINEAR2) {
-        double** x = gxy_curv2_getx(hg->gxy);
-        double** y = gxy_curv2_gety(hg->gxy);
-        int** numlevels = grid_getnumlevels(hg->parent);
-        size_t* ids;
-        size_t ii, n;
-
-        ids = malloc(hg->ni * hg->nj * sizeof(size_t));
-
-        for (ii = 0, n = 0; ii < hg->ni * hg->nj; ++ii) {
-            if (numlevels[0][ii] == 0 || isnan(x[0][ii]))
-                continue;
-            ids[n] = ii;
-            n++;
-        }
-        shuffle(n, ids);
-        for (ii = 0; ii < n; ++ii) {
-            size_t id = ids[ii];
-            double ll[2], xyz[3];
-
-            ll[0] = x[0][id];
-            ll[1] = y[0][id];
-            ll2xyz(ll, xyz);
-            kd_insertnode(tree, xyz, id);
-        }
-        free(ids);
     } else if (hg->type == GRIDHTYPE_UNSTRUCTURED) {
         int* numlevels = grid_getnumlevels(hg->parent);
-        size_t* ids;
-        size_t ii, n;
+        size_t ii;
 
-        ids = malloc(hg->ni * sizeof(size_t));
-
-        for (ii = 0, n = 0; ii < hg->ni; ++ii) {
-            if (numlevels[ii] == 0)
-                continue;
-            ids[n] = ii;
-            n++;
-        }
-        shuffle(n, ids);
-        if (hg->geographic) {
-            for (ii = 0; ii < n; ++ii) {
-                size_t id = ids[ii];
-                point* p = gxy_unstr_getpoint(hg->gxy, id);
-                double ll[2] = { p->x, p->y };
-                double xyz[3];
-
-                ll2xyz(ll, xyz);
-                kd_insertnode(tree, xyz, id);
-            }
-        } else {
-            for (ii = 0; ii < n; ++ii) {
-                size_t id = ids[ii];
-                point* p = gxy_unstr_getpoint(hg->gxy, id);
-                double xyz[3] = { p->x, p->y, 0.0 };
-
-                kd_insertnode(tree, xyz, id);
-            }
-        }
-        free(ids);
+        for (ii = 0; ii < (size_t) hg->ni; ++ii)
+            if (numlevels[ii] != 0)
+                n++;
     } else
         enkf_quit("programming error");
-    kd_finalise(tree);
+
+#if defined(USE_SHMEM)
+    {
+        size_t kdsize = kd_getstoragesize(tree, n);
+        void* storage = NULL;
+        int ierror;
+
+        assert(sizeof(MPI_Aint) == sizeof(size_t));
+        if (sm_comm_rank == 0) {
+            ierror = MPI_Win_allocate_shared(kdsize, sizeof(double), MPI_INFO_NULL, sm_comm, &storage, &hg->sm_comm_win_nodetreeXYZ);
+            assert(ierror == MPI_SUCCESS);
+            kd_setstorage(tree, n, storage, 1);
+        } else {
+            MPI_Aint my_size;
+            int disp_unit;
+
+            ierror = MPI_Win_allocate_shared(0, sizeof(double), MPI_INFO_NULL, sm_comm, &storage, &hg->sm_comm_win_nodetreeXYZ);
+            assert(ierror == MPI_SUCCESS);
+            ierror = MPI_Win_shared_query(hg->sm_comm_win_nodetreeXYZ, 0, &my_size, &disp_unit, &storage);
+            assert(ierror == MPI_SUCCESS);
+            assert((size_t) my_size == kdsize);
+            kd_setstorage(tree, n, storage, 0);
+            kd_syncsize(tree);
+        }
+    }
+    if (sm_comm_rank == 0)
+#endif
+    {
+        size_t* ids = malloc(n * sizeof(size_t));
+        double* coords[3];
+        size_t ii, k = 0;
+
+        coords[0] = malloc(n * sizeof(double));
+        coords[1] = malloc(n * sizeof(double));
+        coords[2] = malloc(n * sizeof(double));
+
+        if (hg->type == GRIDHTYPE_RECTANGULAR) {
+            double* x = gxy_rect_getx(hg->gxy);
+            double* y = gxy_rect_gety(hg->gxy);
+            int** numlevels = grid_getnumlevels(hg->parent);
+            size_t nij = (size_t) hg->ni * hg->nj;
+
+            for (ii = 0; ii < nij; ++ii) {
+                if (numlevels[0][ii] == 0)
+                    continue;
+                ids[k] = ii;
+                if (hg->geographic) {
+                    double ll[2] = { x[ii % hg->ni], y[ii / hg->ni] };
+                    double xyz[3];
+
+                    ll2xyz(ll, xyz);
+                    coords[0][k] = xyz[0];
+                    coords[1][k] = xyz[1];
+                    coords[2][k] = xyz[2];
+                } else {
+                    coords[0][k] = x[ii % hg->ni];
+                    coords[1][k] = y[ii / hg->ni];
+                    coords[2][k] = 0.0;
+                }
+                k++;
+            }
+        } else if (hg->type == GRIDHTYPE_CURVILINEAR || hg->type == GRIDHTYPE_CURVILINEAR2) {
+            double** x = (hg->type == GRIDHTYPE_CURVILINEAR) ? gxy_curv_getx(hg->gxy) : gxy_curv2_getx(hg->gxy);
+            double** y = (hg->type == GRIDHTYPE_CURVILINEAR) ? gxy_curv_gety(hg->gxy) : gxy_curv2_gety(hg->gxy);
+            int** numlevels = grid_getnumlevels(hg->parent);
+            size_t nij = (size_t) hg->ni * hg->nj;
+            int isgeo = (hg->type == GRIDHTYPE_CURVILINEAR2) ? 1 : hg->geographic;
+
+            for (ii = 0; ii < nij; ++ii) {
+                if (numlevels[0][ii] == 0 || isnan(x[0][ii]))
+                    continue;
+                ids[k] = ii;
+                if (isgeo) {
+                    double ll[2] = { x[0][ii], y[0][ii] };
+                    double xyz[3];
+
+                    ll2xyz(ll, xyz);
+                    coords[0][k] = xyz[0];
+                    coords[1][k] = xyz[1];
+                    coords[2][k] = xyz[2];
+                } else {
+                    coords[0][k] = x[0][ii];
+                    coords[1][k] = y[0][ii];
+                    coords[2][k] = 0.0;
+                }
+                k++;
+            }
+        } else if (hg->type == GRIDHTYPE_UNSTRUCTURED) {
+            int* numlevels = grid_getnumlevels(hg->parent);
+
+            for (ii = 0; ii < (size_t) hg->ni; ++ii) {
+                point* p;
+
+                if (numlevels[ii] == 0)
+                    continue;
+                p = gxy_unstr_getpoint(hg->gxy, ii);
+                ids[k] = ii;
+                if (hg->geographic) {
+                    double ll[2] = { p->x, p->y };
+                    double xyz[3];
+
+                    ll2xyz(ll, xyz);
+                    coords[0][k] = xyz[0];
+                    coords[1][k] = xyz[1];
+                    coords[2][k] = xyz[2];
+                } else {
+                    coords[0][k] = p->x;
+                    coords[1][k] = p->y;
+                    coords[2][k] = 0.0;
+                }
+                k++;
+            }
+        }
+        assert(k == n);
+        kd_insertnodes(tree, n, coords, ids, NULL, 1);
+        free(coords[0]);
+        free(coords[1]);
+        free(coords[2]);
+        free(ids);
+        kd_finalise(tree);
+    }
+#if defined(USE_SHMEM)
+    MPI_Win_fence(0, hg->sm_comm_win_nodetreeXYZ);
+#endif
     hg->nodetreeXYZ = tree;
 
     return hg->nodetreeXYZ;
@@ -675,7 +694,16 @@ kdtree* hgrid_gettreeXYZ(hgrid* hg, int createifnull)
 #if defined(ENKF_CALC)
 void hgrid_destroytreeXYZ(hgrid* hg)
 {
+    if (hg->nodetreeXYZ == NULL)
+        return;
     kd_destroy(hg->nodetreeXYZ);
     hg->nodetreeXYZ = NULL;
+#if defined(USE_SHMEM)
+    if (hg->sm_comm_win_nodetreeXYZ != MPI_WIN_NULL) {
+        MPI_Win_fence(0, hg->sm_comm_win_nodetreeXYZ);
+        MPI_Win_free(&hg->sm_comm_win_nodetreeXYZ);
+        assert(hg->sm_comm_win_nodetreeXYZ == MPI_WIN_NULL);
+    }
+#endif
 }
 #endif
