@@ -157,6 +157,32 @@ void das_getHE(dasystem* das)
     distribute_iterations(0, nmem - 1, nprocesses, "    ");
 
     /*
+     * Pre-build nodetreeXYZ collectively across ranks for any grid used by
+     * observations with finite footprint (required for
+     * MPI_Win_allocate_shared).
+     */
+    {
+        int ngrid = model_getngrid(das->m);
+        int* built = calloc(ngrid, sizeof(int));
+        int nbuilt = 0;
+
+        for (i = 0; i < obs->nobs && nbuilt < ngrid; ++i) {
+            if (obs->data[i].footprint > 0.0) {
+                int gid = obs->obstypes[obs->data[i].type].gridid;
+
+                if (!built[gid]) {
+                    void* g = model_getgridbyid(das->m, gid);
+
+                    (void) grid_gettreeXYZ(g, 1);
+                    built[gid] = 1;
+                    nbuilt++;
+                }
+            }
+        }
+        free(built);
+    }
+
+    /*
      * The main cycle: fill HE (das->S).
      *
      * Note that in the case (das->mode == MODE_ENOI && enkf_fstatonly) to make
@@ -820,6 +846,16 @@ void das_standardise(dasystem* das)
         }
 #if defined(USE_SHMEM)
     MPI_Win_fence(0, das->sm_comm_win_S);
+    if (das->St != NULL) {
+        if (sm_comm_rank == 0)
+            for (e = 0; e < das->nmem; ++e) {
+                float* Se = das->S[e];
+
+                for (i = 0; i < obs->nobs; ++i)
+                    das->St[i][e] = Se[i];
+            }
+        MPI_Win_fence(0, das->sm_comm_win_St);
+    }
 #endif
     if (das->s_f != NULL) {
         for (i = 0; i < obs->nobs; ++i) {

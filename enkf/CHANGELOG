@@ -1,3 +1,10 @@
+v2.51.11
+   PS 20261217
+   -- Two modifications (in das_calctransforms() and das_stadardise()) under
+      USE_SHMEM to improve cache locality during local-observation gathering in
+      das_calctransforms() by reading contiguous ensemble vectors from the
+      transposed observation-ensemble matrix das->St([nobs][nmem]) instead of
+      performing strided reads across das->S([nmem][nobs]).
 v2.51.10
    PS 20261216
    -- Modified int das_getmemberfname_async() so that the search of an ensemble

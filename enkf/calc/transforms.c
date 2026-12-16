@@ -799,13 +799,24 @@ void das_calctransforms(dasystem* das)
                     plobs = malloc(ploc * sizeof(int));
 #endif
 
-                    for (e = 0; e < nmem; ++e) {
-                        float* Se = das->S[e];
-                        double* Sloce = Sloc[e];
+#if defined(USE_SHMEM)
+                    if (das->St != NULL) {
+                        for (o = 0; o < ploc; ++o) {
+                            float* Sto = das->St[lobs[o]];
+                            double c = lcoeffs[o];
 
-                        for (o = 0; o < ploc; ++o)
-                            Sloce[o] = (double) Se[lobs[o]] * lcoeffs[o];
-                    }
+                            for (e = 0; e < nmem; ++e)
+                                Sloc[e][o] = (double) Sto[e] * c;
+                        }
+                    } else
+#endif
+                        for (e = 0; e < nmem; ++e) {
+                            float* Se = das->S[e];
+                            double* Sloce = Sloc[e];
+
+                            for (o = 0; o < ploc; ++o)
+                                Sloce[o] = (double) Se[lobs[o]] * lcoeffs[o];
+                        }
                     for (o = 0; o < ploc; ++o)
                         sloc[o] = das->s_f[lobs[o]] * lcoeffs[o];
 
@@ -1256,13 +1267,24 @@ void das_calctransforms(dasystem* das)
                 plobs = malloc(ploc * sizeof(int));
 #endif
 
-                for (e = 0; e < nmem; ++e) {
-                    float* Se = das->S[e];
-                    double* Sloce = Sloc[e];
+#if defined(USE_SHMEM)
+                if (das->St != NULL) {
+                    for (o = 0; o < ploc; ++o) {
+                        float* Sto = das->St[lobs[o]];
+                        double c = lcoeffs[o];
 
-                    for (o = 0; o < ploc; ++o)
-                        Sloce[o] = (double) Se[lobs[o]] * lcoeffs[o];
-                }
+                        for (e = 0; e < nmem; ++e)
+                            Sloc[e][o] = (double) Sto[e] * c;
+                    }
+                } else
+#endif
+                    for (e = 0; e < nmem; ++e) {
+                        float* Se = das->S[e];
+                        double* Sloce = Sloc[e];
+
+                        for (o = 0; o < ploc; ++o)
+                            Sloce[o] = (double) Se[lobs[o]] * lcoeffs[o];
+                    }
                 for (o = 0; o < ploc; ++o)
                     sloc[o] = das->s_f[lobs[o]] * lcoeffs[o];
 
