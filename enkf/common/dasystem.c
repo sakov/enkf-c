@@ -730,8 +730,20 @@ int das_getmemberfname_async(dasystem* das, obstype* ot, int memid, int t, char 
 
     if (!find_files(fname2, &nf, &fnames)) {
         if (isstatic) {
-            snprintf(fname, MAXSTRLEN, "%s/mem%03d_%s.nc", dir, memid, alias);
-            return 0;
+            char fname3[MAXSTRLEN];
+            char fname4[MAXSTRLEN];
+
+            snprintf(fname3, MAXSTRLEN, "%s/mem%03d_%s.nc", dir, memid, alias);
+            if (file_exists(fname3)) {
+                strncpy(fname, fname3, MAXSTRLEN);
+                return 0;
+            }
+            snprintf(fname4, MAXSTRLEN, "%s/mem%03d_%s.nc", dir, memid, ot->varnames[0]);
+            if (file_exists(fname4)) {
+                strncpy(fname, fname4, MAXSTRLEN);
+                return 0;
+            }
+            enkf_quit("could not find file \"%s\", \"%s\", \"%s\", or \"%s\" to match observations of type \"%s\"\n", fname3, fname4, fname1, fname2, ot->name);
         } else
             enkf_quit("could not find file \"%s\" or \"%s\" to match binned observations of type \"%s\"\n", fname1, fname2, ot->name);
     }
