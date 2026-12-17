@@ -21,7 +21,12 @@ typedef struct model model;
 struct variable;
 typedef struct variable variable;
 
+#if defined(ENKF_PREP)
+#include "obstypes.h"
+model* model_create(enkfprm* prm, int nobstypes, obstype* types);
+#else
 model* model_create(enkfprm* prm);
+#endif
 void model_destroy(model* m);
 void model_destroygrids(model* m);
 

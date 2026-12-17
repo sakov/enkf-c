@@ -110,19 +110,27 @@ static void model_checkvars(model* m, char* modelprm)
 
 /**
  */
+#if defined(ENKF_PREP)
+model* model_create(enkfprm* prm, int nobstypes, obstype* types)
+#else
 model* model_create(enkfprm* prm)
+#endif
 {
     model* m = calloc(1, sizeof(model));
     char* modelprm = prm->modelprm;
+    gridprm* gprm = NULL;
+    char** gridnames = NULL;
     int i;
 
-    grids_create(prm, &m->ngrid, &m->grids);
-
+    gridprm_create(prm, &m->ngrid, &gprm);
     assert(m->ngrid > 0);
 
+    gridnames = malloc(m->ngrid * sizeof(char*));
     m->domains = st_create("domains");
-    for (i = 0; i < m->ngrid; ++i)
-        st_add_ifabsent(m->domains, grid_getdomainname(m->grids[i]), -1);
+    for (i = 0; i < m->ngrid; ++i) {
+        gridnames[i] = strdup(gprm[i].name);
+        st_add_ifabsent(m->domains, gprm[i].domainname, -1);
+    }
 
     /*
      * read model parameter file
@@ -173,7 +181,7 @@ model* model_create(enkfprm* prm)
                 if ((token = strtok(NULL, seps)) == NULL)
                     enkf_quit("%s, l.%d: GRID not specified", modelprm, line);
                 for (i = 0; i < m->ngrid; ++i)
-                    if (strcmp(token, grid_getname(m->grids[i])) == 0) {
+                    if (strcmp(token, gridnames[i]) == 0) {
                         now->gridid = i;
                         break;
                     }
@@ -261,6 +269,55 @@ model* model_create(enkfprm* prm)
 
     model_checkvars(m, modelprm);
 
+#if defined(ENKF_PREP)
+    {
+        int* needed = calloc(m->ngrid, sizeof(int));
+        int changed = 1;
+
+        for (i = 0; i < nobstypes; ++i) {
+            obstype* ot = &types[i];
+            int mvid = model_getvarid(m, ot->varnames[0], 1);
+
+            needed[m->vars[mvid].gridid] = 1;
+            if (ot->mld_varname != NULL) {
+                int vid2 = model_getvarid(m, ot->mld_varname, 0);
+
+                if (vid2 >= 0)
+                    needed[m->vars[vid2].gridid] = 1;
+            }
+            if (ot->offset_varname != NULL) {
+                int vid2 = model_getvarid(m, ot->offset_varname, 0);
+
+                if (vid2 >= 0)
+                    needed[m->vars[vid2].gridid] = 1;
+            }
+        }
+        while (changed) {
+            changed = 0;
+            for (i = 0; i < m->ngrid; ++i) {
+                if (needed[i] && gprm[i].aliasname != NULL) {
+                    int j;
+
+                    for (j = 0; j < m->ngrid; ++j)
+                        if (strcmp(gprm[j].name, gprm[i].aliasname) == 0 && !needed[j]) {
+                            needed[j] = 1;
+                            changed = 1;
+                        }
+                }
+            }
+        }
+        grids_create_needed(prm, m->ngrid, gprm, needed, &m->grids);
+        free(needed);
+    }
+#else
+    grids_create_needed(prm, m->ngrid, gprm, NULL, &m->grids);
+#endif
+
+    for (i = 0; i < m->ngrid; ++i)
+        free(gridnames[i]);
+    free(gridnames);
+    gridprm_destroy(m->ngrid, gprm);
+
     model_print(m, "  ");
 
     return m;
@@ -330,9 +387,13 @@ void model_print(model* m, char offset[])
     enkf_printf("%s  %d variables:\n", offset, m->nvar);
     for (i = 0; i < m->nvar; ++i) {
         variable* v = &m->vars[i];
+        grid* g = model_getgridbyid(m, v->gridid);
 
         enkf_printf("%s    %s:\n", offset, v->name);
-        enkf_printf("%s      grid = \"%s\"\n", offset, grid_getname(model_getgridbyid(m, v->gridid)));
+        if (g != NULL)
+            enkf_printf("%s      grid = \"%s\"\n", offset, grid_getname(g));
+        else
+            enkf_printf("%s      grid = <not created>\n", offset);
 #if defined(ENKF_UPDATE)
         if (isnan(v->inf_ratio))
             enkf_printf("%s      inflation = %.3f PLAIN\n", offset, v->inflation);
@@ -618,7 +679,7 @@ int model_hasunstructured(model* m)
     int i;
 
     for (i = 0; i < m->ngrid; ++i)
-        if (!grid_isstructured(m->grids[i]))
+        if (m->grids[i] != NULL && !grid_isstructured(m->grids[i]))
             return 1;
 
     return 0;

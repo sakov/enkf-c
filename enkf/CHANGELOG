@@ -1,3 +1,8 @@
+v2.51.14
+   PS 20261217
+   -- In enkf_prep, create only the model grids referenced by the configured
+      observation types (including HGRIDFROM parent grids), skipping unused
+      grids to reduce startup time and memory footprint.
 v2.51.13
    PS 20261217
    -- Modified enkf_prep.c and obs_superob() to precompute a compact sort key.

@@ -373,8 +373,8 @@ int main(int argc, char* argv[])
     obsprm_read(prm->obsprm, &nsection, &sections);
 
     enkf_printf("  creating model and observations:\n");
-    m = model_create(prm);
     obs = obs_create_fromprm(prm);
+    m = model_create(prm, obs->nobstypes, obs->obstypes);
     obstypes_set(obs->nobstypes, obs->obstypes, m);
     obs->allobs = (write_orig_obs == WRITEORIGOBS_ALL) ? 1 : 0;
     obs->model = m;

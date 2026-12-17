@@ -17,6 +17,7 @@
 
 #if !defined(_GRID_H)
 #include "kdtree.h"
+#include "gridprm.h"
 
 #define GRIDHTYPE_UNDEFINED 0
 /*
@@ -98,6 +99,7 @@ void grid_destroytreeXYZ(grid* g);
  * stuff to handle an array of grids
  */
 void grids_create(enkfprm* prm, int* ngrid, void*** grids);
+void grids_create_needed(enkfprm* prm, int ngrid, gridprm* gprm, int* needed, void*** grids);
 void grids_destroy(int ngrid, void** grids);
 
 #if defined(ENKF_CALC)

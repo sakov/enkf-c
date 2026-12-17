@@ -488,6 +488,9 @@ grid* grid_create(void* p, int id, void** grids)
  */
 void grid_destroy(grid* g)
 {
+    if (g == NULL)
+        return;
+
     free(g->name);
     free(g->domainname);
     vgrid_destroy(g->vgrid);
@@ -1010,6 +1013,24 @@ void grids_create(enkfprm* prm, int* ngrid, void*** grids)
 
 /**
  */
+void grids_create_needed(enkfprm* prm, int ngrid, gridprm* gprm, int* needed, void*** grids)
+{
+    int i;
+
+    *grids = calloc(ngrid, sizeof(void*));
+    for (i = 0; i < ngrid; ++i) {
+        if (needed != NULL && !needed[i]) {
+            enkf_printf("    grid \"%s\" not needed -> skipping\n", gprm[i].name);
+            continue;
+        }
+        (*grids)[i] = grid_create(&gprm[i], i, *grids);
+        if (grid_getstride((*grids)[i]) == 0)
+            ((grid*) (*grids)[i])->stride = prm->stride;
+    }
+}
+
+/**
+ */
 void grids_destroy(int ngrid, void** grids)
 {
     int i;
@@ -1017,7 +1038,8 @@ void grids_destroy(int ngrid, void** grids)
     if (ngrid == 0)
         return;
     for (i = 0; i < ngrid; ++i)
-        grid_destroy(grids[i]);
+        if (grids[i] != NULL)
+            grid_destroy(grids[i]);
     free(grids);
 }
 
