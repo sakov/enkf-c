@@ -151,7 +151,7 @@ static void das_getfname_transformstile(dasystem* das, int gridid, int r, char f
 
 /**
  */
-static void nc_createtransformstile(dasystem* das, int gridid, int ni)
+static int nc_createtransformstile(dasystem* das, int gridid, int ni)
 {
     char fname[MAXSTRLEN];
     int ncid;
@@ -173,23 +173,18 @@ static void nc_createtransformstile(dasystem* das, int gridid, int ni)
     if (das->nccompression > 0)
         ncw_def_deflate(ncid, 0, 1, das->nccompression);
 #endif
-    ncw_close(ncid);
+    ncw_enddef(ncid);
+
+    return ncid;
 }
 
 /**
  */
-static void nc_writetransformstile(dasystem* das, int gridid, int iter, int ni, float* Tj, float* wj)
+static void nc_writetransformstile(dasystem* das, int ncid, int nr, int iter, int ni, float* Tj, float* wj)
 {
-    char fname[MAXSTRLEN];
-    int ncid;
     int varid_T, varid_w, varid_j;
     size_t start[4], count[4];
-    int nr;
 
-    das_getfname_transformstile(das, gridid, rank, fname);
-    ncw_open(fname, NC_WRITE, &ncid);
-
-    nr = ncw_inq_nrecords(ncid);
     start[0] = nr;
     start[1] = 0;
     start[2] = 0;
@@ -211,7 +206,6 @@ static void nc_writetransformstile(dasystem* das, int gridid, int iter, int ni, 
 
     ncw_inq_varid(ncid, "j", &varid_j);
     ncw_put_vara_int(ncid, varid_j, start, count, &iter);
-    ncw_close(ncid);
 }
 
 /**
@@ -314,7 +308,7 @@ static void das_getfname_diagtile(dasystem* das, int gridid, int r, char fname[]
 
 /**
  */
-static void nc_creatediagtile(dasystem* das, int gridid, int ni)
+static int nc_creatediagtile(dasystem* das, int gridid, int ni)
 {
     char fname[MAXSTRLEN];
     int ncid;
@@ -328,22 +322,18 @@ static void nc_creatediagtile(dasystem* das, int gridid, int ni)
     ncw_def_var(ncid, "pnlobs", NC_INT, 2, &dimids[0], NULL);
     ncw_def_var(ncid, "pdfs", NC_FLOAT, 2, &dimids[0], NULL);
     ncw_def_var(ncid, "psrf", NC_FLOAT, 2, &dimids[0], NULL);
-    ncw_close(ncid);
+    ncw_enddef(ncid);
+
+    return ncid;
 }
 
 /**
  */
-static void nc_writediagtile(dasystem* das, int gridid, int ni, int j, int*** pnlobs, float*** pdfs, float*** psrf)
+static void nc_writediagtile(dasystem* das, int ncid, int nr, int ni, int j, int*** pnlobs, float*** pdfs, float*** psrf)
 {
-    char fname[MAXSTRLEN];
-    int ncid;
     size_t start[2], count[2];
-    int varid, nr;
+    int varid;
 
-    das_getfname_diagtile(das, gridid, rank, fname);
-    ncw_open(fname, NC_WRITE | das->ncformat, &ncid);
-
-    nr = ncw_inq_nrecords(ncid);
     start[0] = nr;
     start[1] = 0;
 
@@ -361,8 +351,6 @@ static void nc_writediagtile(dasystem* das, int gridid, int ni, int j, int*** pn
 
     ncw_inq_varid(ncid, "psrf", &varid);
     ncw_put_vara_float(ncid, varid, start, count, psrf[0][0]);
-
-    ncw_close(ncid);
 }
 #endif
 
@@ -704,6 +692,10 @@ void das_calctransforms(dasystem* das)
         if (rank == 0)
             mpiqueue_manage(queue);
         else {
+            int ncid_trans = -1;
+            int ncid_diag = -1;
+            int nr = 0;
+
             if (das->nmem_dynamic > 1) {
                 Tj = alloc3d(ni, nmem_dynamic, nmem, sizeof(float));
                 T = alloc2d(nmem, nmem, sizeof(double));
@@ -714,8 +706,8 @@ void das_calctransforms(dasystem* das)
             pdfs = alloc3d(obs->nobstypes + 1, 1, ni, sizeof(float));
             psrf = alloc3d(obs->nobstypes + 1, 1, ni, sizeof(float));
 
-            nc_createtransformstile(das, gid, ni);
-            nc_creatediagtile(das, gid, ni);
+            ncid_trans = nc_createtransformstile(das, gid, ni);
+            ncid_diag = nc_creatediagtile(das, gid, ni);
 
             while ((jj = mpiqueue_getjob(queue)) >= 0) {
                 /*
@@ -919,13 +911,16 @@ void das_calctransforms(dasystem* das)
                 }               /* for ii */
 
                 if (das->nmem_dynamic > 1)
-                    nc_writetransformstile(das, gid, jj, ni, Tj[0][0], wj[0]);
+                    nc_writetransformstile(das, ncid_trans, nr, jj, ni, Tj[0][0], wj[0]);
                 else
-                    nc_writetransformstile(das, gid, jj, ni, NULL, wj[0]);
-                nc_writediagtile(das, gid, ni, jj, pnlobs, pdfs, psrf);
+                    nc_writetransformstile(das, ncid_trans, nr, jj, ni, NULL, wj[0]);
+                nc_writediagtile(das, ncid_diag, nr, ni, jj, pnlobs, pdfs, psrf);
+                nr++;
 
                 mpiqueue_reportjob(queue, jj);
             }                   /* while (jj >= 0) */
+            ncw_close(ncid_trans);
+            ncw_close(ncid_diag);
             free(pnlobs);
             free(pdfs);
             free(psrf);
@@ -1060,6 +1055,11 @@ void das_calctransforms(dasystem* das)
         size_t* jpool = NULL;
         int i, j, ii, jj, ot, jjj;
 
+#if defined(TW_VIAFILE)
+        int ncid_trans = -1;
+        int nr = 0;
+#endif
+
         if (grid_getaliasid(g) >= 0)
             continue;
 
@@ -1107,7 +1107,7 @@ void das_calctransforms(dasystem* das)
 #if defined(MPI)
             MPI_Barrier(MPI_COMM_WORLD);
 #endif
-            nc_createtransformstile(das, gid, ni);
+            ncid_trans = nc_createtransformstile(das, gid, ni);
 #endif
             Tj = alloc3d(ni, nmem_dynamic, nmem, sizeof(float));
             T = alloc2d(nmem, nmem, sizeof(double));
@@ -1121,7 +1121,7 @@ void das_calctransforms(dasystem* das)
 #if defined(MPI)
             MPI_Barrier(MPI_COMM_WORLD);
 #endif
-            nc_createtransformstile(das, gid, ni);
+            ncid_trans = nc_createtransformstile(das, gid, ni);
 #endif
         }
         wj = alloc2d(ni, nmem, sizeof(float));
@@ -1424,7 +1424,8 @@ void das_calctransforms(dasystem* das)
                     }
                 }
 #else                           /* TW_VIAFILE */
-                nc_writetransformstile(das, gid, jpool[jj], ni, Tj[0][0], wj[0]);
+                nc_writetransformstile(das, ncid_trans, nr, jpool[jj], ni, Tj[0][0], wj[0]);
+                nr++;
 #endif
             } else {
 #if !defined(TW_VIAFILE)
@@ -1457,7 +1458,8 @@ void das_calctransforms(dasystem* das)
                     }
                 }
 #else                           /* TW_VIAFILE */
-                nc_writetransformstile(das, gid, jpool[jj], ni, NULL, wj[0]);
+                nc_writetransformstile(das, ncid_trans, nr, jpool[jj], ni, NULL, wj[0]);
+                nr++;
 #endif
             }
 #else                           /* no MPI */
@@ -1469,6 +1471,7 @@ void das_calctransforms(dasystem* das)
         }                       /* for jj */
 
 #if defined(TW_VIAFILE)
+        ncw_close(ncid_trans);
 #if defined(MPI)
         MPI_Barrier(MPI_COMM_WORLD);
 #endif
