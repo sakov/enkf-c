@@ -1,3 +1,14 @@
+v2.51.13
+   PS 20261217
+   -- Modified enkf_prep.c and obs_superob() to precompute a compact sort key.
+      This speeds up observation sorting and superobservation grouping on
+      large observation datasets by avoiding repeated floor(), get_tshift(),
+      and isnan() evaluations inside qsort_r.
+v2.51.12
+   PS 20261217
+   -- Modified transforms.c to eliminate per-row NetCDF/HDF5 open and close
+      overhead on parallel filesystems (such as Lustre) when writing transform
+      and diagnostic tile files during das_calctransforms().
 v2.51.11
    PS 20261217
    -- Two modifications (in das_calctransforms() and das_stadardise()) under

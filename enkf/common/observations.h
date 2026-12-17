@@ -167,7 +167,7 @@ void obs_find_bytypeandtime(observations* obs, int type, int time, int* nobs, in
 void obs_printob(observations* obs, int id);
 
 #if defined(ENKF_PREP)
-void obs_superob(observations* obs, __compar_d_fn_t cmp_obs, observations** sobs, int sobid, int do_thin);
+void obs_superob(observations* obs, int* groupid, observations** sobs, int sobid, int do_thin);
 #endif
 #if defined(ENKF_CALC)
 void obs_createkdtrees(observations* obs);

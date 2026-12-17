@@ -1219,7 +1219,7 @@ static int cmp_xy(const void* p1, const void* p2)
 
 /**
  */
-void obs_superob(observations* obs, __compar_d_fn_t cmp_obs, observations** sobs, int sobid, int do_thin)
+void obs_superob(observations* obs, int* groupid, observations** sobs, int sobid, int do_thin)
 {
     int i1 = 0, i2 = 0;
     int nsobs = 0;
@@ -1239,11 +1239,11 @@ void obs_superob(observations* obs, __compar_d_fn_t cmp_obs, observations** sobs
         /*
          * identify obs that will be combined into this superob 
          */
-        while (i2 + 1 < obs->ngood && cmp_obs(&data[i1], &data[i2 + 1], obs) == 0)
+        while (i2 + 1 < obs->ngood && groupid[i1] == groupid[i2 + 1])
             i2++;
 
         /*
-         * Thin observations with identical positions (these are supposedly
+         * thin observations with identical positions (these are supposedly
          * coming from high-frequency instruments)
          */
         if (i2 > i1 && do_thin && obs->obstypes[data[i1].type].can_thin) {

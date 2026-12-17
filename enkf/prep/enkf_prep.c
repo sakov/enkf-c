@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <limits.h>
 #include <math.h>
 #include "version.h"
 #include "global.h"
@@ -185,113 +186,162 @@ static void parse_commandline(int argc, char* argv[], char** fname)
         enkf_quit("command line: parameter file not specified");
 }
 
+typedef struct {
+    int idx;
+    int type;
+    int inst;
+    int batch;
+    int tshift;
+    float footprint;
+    int cell[3];
+} obssortkey;
+
 /**
  */
-static int cmp_obs(const void* p1, const void* p2, void* p)
+static int cmp_sortkey(const void* p1, const void* p2)
 {
-    observation* o1 = (observation*) p1;
-    observation* o2 = (observation*) p2;
-    observations* obs = (observations*) p;
-    obstype* ot = &obs->obstypes[o1->type];
-    int stride = ot->sob_stride;
-    int i1, i2;
+    obssortkey* k1 = (obssortkey *) p1;
+    obssortkey* k2 = (obssortkey *) p2;
 
-    if (o1->type > o2->type)
+    if (k1->type > k2->type)
         return 1;
-    if (o1->type < o2->type)
+    if (k1->type < k2->type)
         return -1;
 
-    if (!do_superob_acrossinst) {
-        if (o1->instrument > o2->instrument)
-            return 1;
-        if (o1->instrument < o2->instrument)
-            return -1;
-    }
-
-    if (!do_superob_acrossbatches) {
-        if (o1->batch > o2->batch)
-            return 1;
-        if (o1->batch < o2->batch)
-            return -1;
-    }
-
-    if (ot->isasync) {
-        i1 = get_tshift(o1->time, ot->async_tstep, ot->async_centred);
-        i2 = get_tshift(o2->time, ot->async_tstep, ot->async_centred);
-        if (i1 > i2)
-            return 1;
-        if (i2 > i1)
-            return -1;
-    }
-
-    if (o1->footprint > o2->footprint)
+    if (k1->inst > k2->inst)
         return 1;
-    else if (o1->footprint < o2->footprint)
+    if (k1->inst < k2->inst)
         return -1;
 
-    if (stride == 0) {          /* no superobing on this grid */
-        if (o1->id > o2->id)
-            return 1;
-        else if (o1->id < o2->id)
-            return -1;
-        return 0;
-    }
-
-    if (isnan(o1->fij[2])) {    /* structured grid */
-        /*
-         * The offset below is supposed to align the superobservation cell
-         * boundaries with the cell boundaries.
-         */
-        double offset = (double) (stride % 2) / 2.0;
-
-        i1 = (int) floor((o1->fij[0] + offset) / stride);
-        i2 = (int) floor((o2->fij[0] + offset) / stride);
-        if (i1 > i2)
-            return 1;
-        if (i1 < i2)
-            return -1;
-
-        i1 = (int) floor((o1->fij[1] + offset) / stride);
-        i2 = (int) floor((o2->fij[1] + offset) / stride);
-        if (i1 > i2)
-            return 1;
-        if (i1 < i2)
-            return -1;
-    } else {                    /* unstructured grid */
-        int i;
-
-        /*
-         * if points belong to the same triangle then vertex ids (the integer
-         * parts of fij[0]@3) are the same for each vertex
-         */
-        for (i = 0; i < 3; ++i) {
-            i1 = (int) floor(o1->fij[i]);
-            i2 = (int) floor(o2->fij[i]);
-            if (i1 > i2)
-                return 1;
-            if (i1 < i2)
-                return -1;
-        }
-    }
-
-    /*
-     * fk can be NaN; put such obs after those with finite fk
-     */
-    if (isnan(o1->fk) || isnan(o2->fk)) {
-        if (!isnan(o1->fk))
-            return -1;
-        if (!isnan(o2->fk))
-            return 1;
-        return 0;
-    }
-    i1 = (int) floor(o1->fk + 0.5);
-    i2 = (int) floor(o2->fk + 0.5);
-    if (i1 > i2)
+    if (k1->batch > k2->batch)
         return 1;
-    if (i1 < i2)
+    if (k1->batch < k2->batch)
+        return -1;
+
+    if (k1->tshift > k2->tshift)
+        return 1;
+    if (k1->tshift < k2->tshift)
+        return -1;
+
+    if (k1->footprint > k2->footprint)
+        return 1;
+    if (k1->footprint < k2->footprint)
+        return -1;
+
+    if (k1->cell[0] > k2->cell[0])
+        return 1;
+    if (k1->cell[0] < k2->cell[0])
+        return -1;
+
+    if (k1->cell[1] > k2->cell[1])
+        return 1;
+    if (k1->cell[1] < k2->cell[1])
+        return -1;
+
+    if (k1->cell[2] > k2->cell[2])
+        return 1;
+    if (k1->cell[2] < k2->cell[2])
+        return -1;
+
+    if (k1->idx > k2->idx)
+        return 1;
+    if (k1->idx < k2->idx)
         return -1;
 
     return 0;
+}
+
+/**
+ */
+static int cmp_superobkey(obssortkey * k1, obssortkey * k2)
+{
+    if (k1->type != k2->type)
+        return 1;
+    if (k1->inst != k2->inst)
+        return 1;
+    if (k1->batch != k2->batch)
+        return 1;
+    if (k1->tshift != k2->tshift)
+        return 1;
+    if (k1->footprint != k2->footprint)
+        return 1;
+    if (k1->cell[0] != k2->cell[0] || k1->cell[1] != k2->cell[1] || k1->cell[2] != k2->cell[2])
+        return 1;
+    return 0;
+}
+
+/**
+ */
+static int* obs_sort_for_superob(observations* obs)
+{
+    int n = obs->ngood;
+    obssortkey* keys;
+    int* groupid;
+    int i;
+
+    if (n == 0)
+        return NULL;
+
+    keys = malloc((size_t) n * sizeof(obssortkey));
+    for (i = 0; i < n; ++i) {
+        observation* o = &obs->data[i];
+        obstype* ot = &obs->obstypes[o->type];
+        int stride = ot->sob_stride;
+        obssortkey* k = &keys[i];
+
+        k->idx = i;
+        k->type = o->type;
+        k->inst = (do_superob_acrossinst) ? 0 : o->instrument;
+        k->batch = (do_superob_acrossbatches) ? 0 : o->batch;
+        k->tshift = (ot->isasync) ? get_tshift(o->time, ot->async_tstep, ot->async_centred) : 0;
+        k->footprint = o->footprint;
+
+        if (stride == 0) {
+            k->cell[0] = o->id;
+            k->cell[1] = 0;
+            k->cell[2] = 0;
+        } else if (isnan(o->fij[2])) {
+            double offset = (double) (stride % 2) / 2.0;
+
+            k->cell[0] = (int) floor((o->fij[0] + offset) / stride);
+            k->cell[1] = (int) floor((o->fij[1] + offset) / stride);
+            k->cell[2] = (isnan(o->fk)) ? INT_MAX : (int) floor(o->fk + 0.5);
+        } else {
+            k->cell[0] = (int) floor(o->fij[0]);
+            k->cell[1] = (int) floor(o->fij[1]);
+            k->cell[2] = (int) floor(o->fij[2]);
+        }
+    }
+
+    qsort(keys, (size_t) n, sizeof(obssortkey), cmp_sortkey);
+
+    /*
+     * assign sequential superob group IDs and permute obs->data in place
+     */
+    groupid = malloc((size_t) n * sizeof(int));
+    groupid[0] = 0;
+    for (i = 1; i < n; ++i)
+        groupid[i] = groupid[i - 1] + (cmp_superobkey(&keys[i - 1], &keys[i]) != 0);
+
+    for (i = 0; i < n; ++i) {
+        if (keys[i].idx != i) {
+            observation tmp = obs->data[i];
+            int curr = i;
+
+            while (keys[curr].idx != i) {
+                int next = keys[curr].idx;
+
+                obs->data[curr] = obs->data[next];
+                keys[curr].idx = curr;
+                curr = next;
+            }
+            obs->data[curr] = tmp;
+            keys[curr].idx = curr;
+        }
+    }
+    free(keys);
+
+    return groupid;
 }
 
 /**
@@ -352,15 +402,17 @@ int main(int argc, char* argv[])
 
     if (do_superob) {
         int ngood0 = obs->ngood;
+        int* groupid = NULL;
 
         enkf_printtime("  ");
         enkf_printf("  sorting:\n");
         enkf_flush();
-        qsort_r(obs->data, obs->ngood, sizeof(observation), cmp_obs, obs);
+        groupid = obs_sort_for_superob(obs);
         enkf_printtime("  ");
         enkf_printf("  superobing:\n");
         enkf_flush();
-        obs_superob(obs, cmp_obs, &sobs, describe_superob_id, do_thin);
+        obs_superob(obs, groupid, &sobs, describe_superob_id, do_thin);
+        free(groupid);
 
         if (describe_superob_id >= 0)
             goto finalise;
