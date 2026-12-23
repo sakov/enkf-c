@@ -959,7 +959,7 @@ static size_t obs_ijkey(const observation* o, dasystem* das, const size_t grid_o
             i = 0;
         else if (i > grid_ni[gid])
             i = grid_ni[gid];
-        idx = (size_t) j * (size_t) (grid_ni[gid] + 1) + (size_t) i;
+        idx = (size_t) (grid_ni[gid] + 1) * j + i;
     } else {
         double ii0, ii1, ii2;
         double ff0 = modf(o->fij[0], &ii0);
@@ -1021,7 +1021,9 @@ static void sort_obsdata_countingsort(dasystem* das)
         if (counts == NULL || keys == NULL || sorted == NULL)
             enkf_quit("sort_obsdata_countingsort(): could not allocate memory");
 
-        /* Pass 1: compute keys and count bucket frequencies */
+        /*
+         * Pass 1: compute keys and count bucket frequencies
+         */
         for (o = 0; o < nobs; ++o) {
             uint32_t k = (uint32_t) obs_ijkey(&obs->data[o], das, grid_offsets, grid_ni, grid_nj);
 
@@ -1029,7 +1031,9 @@ static void sort_obsdata_countingsort(dasystem* das)
             counts[k]++;
         }
 
-        /* Pass 2: prefix sum to turn counts into starting offsets */
+        /*
+         * Pass 2: prefix sum to turn counts into starting offsets 
+         */
         total = 0;
         for (o = 0; o < nkeys; ++o) {
             uint32_t c = counts[o];
@@ -1039,7 +1043,9 @@ static void sort_obsdata_countingsort(dasystem* das)
         }
         assert(total == nobs);
 
-        /* Pass 3: stable scatter into sorted buffer */
+        /*
+         * Pass 3: stable scatter into sorted buffer
+         */
         for (o = 0; o < nobs; ++o) {
             uint32_t dst = counts[keys[o]]++;
 

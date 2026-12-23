@@ -361,7 +361,9 @@ void obs_inorder(observations* obs)
     if (nobs <= 1)
         return;
 
-    /* check if ids form a dense 0 .. nobs - 1 permutation */
+    /*
+     * check if ids form a dense 0 .. nobs - 1 permutation
+     */
     for (i = 0; i < nobs; ++i)
         if (obs->data[i].id < 0 || obs->data[i].id >= nobs) {
             qsort(obs->data, nobs, sizeof(observation), comp_obsid);
