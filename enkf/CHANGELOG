@@ -1,3 +1,11 @@
+v2.51.15
+   PS 20261223
+   -- Replaced O(N log N) qsort_r() in das_sortobs_byij() (calc/ensobs.c) with a
+      stable O(N) counting sort on integer grid cell keys (gridid, j, i) to
+      eliminate multi-minute sorting overhead on large observation sets.
+   -- Replaced O(N log N) qsort() in obs_inorder() (common/observations.c) with
+      an O(N) direct scatter by observation ID (with fallback to qsort() for
+      non-contiguous IDs).
 v2.51.14
    PS 20261217
    -- In enkf_prep, create only the model grids referenced by the configured

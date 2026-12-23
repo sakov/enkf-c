@@ -354,7 +354,31 @@ static int comp_obsid(const void* p1, const void* p2)
  */
 void obs_inorder(observations* obs)
 {
-    qsort(obs->data, obs->nobs, sizeof(observation), comp_obsid);
+    int nobs = obs->nobs;
+    observation* sorted;
+    int i;
+
+    if (nobs <= 1)
+        return;
+
+    /* check if ids form a dense 0 .. nobs - 1 permutation */
+    for (i = 0; i < nobs; ++i)
+        if (obs->data[i].id < 0 || obs->data[i].id >= nobs) {
+            qsort(obs->data, nobs, sizeof(observation), comp_obsid);
+            return;
+        }
+
+    sorted = malloc((size_t) nobs * sizeof(observation));
+    if (sorted == NULL) {
+        qsort(obs->data, nobs, sizeof(observation), comp_obsid);
+        return;
+    }
+
+    for (i = 0; i < nobs; ++i)
+        sorted[obs->data[i].id] = obs->data[i];
+
+    memcpy(obs->data, sorted, (size_t) nobs * sizeof(observation));
+    free(sorted);
 }
 
 /**

@@ -27,6 +27,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <assert.h>
+#include <stdint.h>
 #include <limits.h>
 #include <math.h>
 #include "distribute.h"
@@ -883,64 +884,6 @@ void das_standardise(dasystem* das)
 
 /**
  */
-static int cmp_obs_byij(const void* p1, const void* p2, void* p)
-{
-    observation* o1 = (observation*) p1;
-    observation* o2 = (observation*) p2;
-    dasystem* das = (dasystem*) p;
-    obstype* obstypes = das->obs->obstypes;
-    int gid1 = obstypes[o1->type].gridid;
-    int gid2 = obstypes[o2->type].gridid;
-    int i1, i2;
-
-    if (gid1 > gid2)
-        return 1;
-    if (gid1 < gid2)
-        return -1;
-
-    if (grid_isstructured(model_getgridbyid(das->m, gid1))) {
-        i1 = (int) floor(o1->fij[1] + 0.5);
-        i2 = (int) floor(o2->fij[1] + 0.5);
-        if (i1 > i2)
-            return 1;
-        if (i1 < i2)
-            return -1;
-
-        i1 = (int) floor(o1->fij[0] + 0.5);
-        i2 = (int) floor(o2->fij[0] + 0.5);
-    } else {
-        double ii0, ii1, ii2;
-        double ff0, ff1, ff2;
-
-        /*
-         * use ID of the vertex with largest barycentric coordinate value
-         */
-        ff0 = modf(o1->fij[0], &ii0);
-        ff1 = modf(o1->fij[1], &ii1);
-        ff2 = modf(o1->fij[2], &ii2);
-        if (ff0 > ff1)
-            i1 = (ff0 > ff2) ? (int) ii0 : (int) ii2;
-        else
-            i1 = (ff1 > ff2) ? (int) ii1 : (int) ii2;
-
-        ff0 = modf(o2->fij[0], &ii0);
-        ff1 = modf(o2->fij[1], &ii1);
-        ff2 = modf(o2->fij[2], &ii2);
-        if (ff0 > ff1)
-            i2 = (ff0 > ff2) ? (int) ii0 : (int) ii2;
-        else
-            i2 = (ff1 > ff2) ? (int) ii1 : (int) ii2;
-    }
-
-    if (i1 > i2)
-        return 1;
-    if (i1 < i2)
-        return -1;
-    return 0;
-}
-
-/**
- */
 void das_destandardise(dasystem* das)
 {
     observations* obs = das->obs;
@@ -995,6 +938,126 @@ void das_destandardise(dasystem* das)
 
 }
 
+/** Computes a monotonic integer sort key for observation `o` matching
+ ** cmp_obs_byij(): ordered by (gridid, j, i) on structured grids and
+ ** (gridid, vertex_id) on unstructured grids.
+ */
+static size_t obs_ijkey(const observation* o, dasystem* das, const size_t grid_offsets[], const int grid_ni[], const int grid_nj[])
+{
+    int gid = das->obs->obstypes[o->type].gridid;
+    size_t idx;
+
+    if (grid_nj[gid] > 0) {
+        int j = (int) floor(o->fij[1] + 0.5);
+        int i = (int) floor(o->fij[0] + 0.5);
+
+        if (j < 0)
+            j = 0;
+        else if (j > grid_nj[gid])
+            j = grid_nj[gid];
+        if (i < 0)
+            i = 0;
+        else if (i > grid_ni[gid])
+            i = grid_ni[gid];
+        idx = (size_t) j * (size_t) (grid_ni[gid] + 1) + (size_t) i;
+    } else {
+        double ii0, ii1, ii2;
+        double ff0 = modf(o->fij[0], &ii0);
+        double ff1 = modf(o->fij[1], &ii1);
+        double ff2 = modf(o->fij[2], &ii2);
+        int v;
+
+        if (ff0 > ff1)
+            v = (ff0 > ff2) ? (int) ii0 : (int) ii2;
+        else
+            v = (ff1 > ff2) ? (int) ii1 : (int) ii2;
+        if (v < 0)
+            v = 0;
+        else if (v > grid_ni[gid])
+            v = grid_ni[gid];
+        idx = (size_t) v;
+    }
+
+    return grid_offsets[gid] + idx;
+}
+
+/** Sorts obs->data in O(N) time using counting sort on (gridid, j, i).
+ */
+static void sort_obsdata_countingsort(dasystem* das)
+{
+    observations* obs = das->obs;
+    size_t nobs = obs->nobs;
+    int ngrid = model_getngrid(das->m);
+    size_t* grid_offsets = malloc((ngrid + 1) * sizeof(size_t));
+    int* grid_ni = malloc(ngrid * sizeof(int));
+    int* grid_nj = malloc(ngrid * sizeof(int));
+    size_t nkeys = 0;
+    int gid;
+
+    for (gid = 0; gid < ngrid; ++gid) {
+        void* g = model_getgridbyid(das->m, gid);
+        int ni, nj;
+
+        grid_getsize(g, &ni, &nj, NULL);
+        grid_offsets[gid] = nkeys;
+        if (grid_isstructured(g)) {
+            grid_ni[gid] = ni;
+            grid_nj[gid] = nj;
+            nkeys += (size_t) (nj + 1) * (size_t) (ni + 1);
+        } else {
+            grid_ni[gid] = ni;
+            grid_nj[gid] = 0;
+            nkeys += (size_t) (ni + 1);
+        }
+    }
+    grid_offsets[ngrid] = nkeys;
+
+    {
+        uint32_t* counts = calloc(nkeys, sizeof(uint32_t));
+        uint32_t* keys = malloc(nobs * sizeof(uint32_t));
+        observation* sorted = malloc(nobs * sizeof(observation));
+        size_t o, total;
+
+        if (counts == NULL || keys == NULL || sorted == NULL)
+            enkf_quit("sort_obsdata_countingsort(): could not allocate memory");
+
+        /* Pass 1: compute keys and count bucket frequencies */
+        for (o = 0; o < nobs; ++o) {
+            uint32_t k = (uint32_t) obs_ijkey(&obs->data[o], das, grid_offsets, grid_ni, grid_nj);
+
+            keys[o] = k;
+            counts[k]++;
+        }
+
+        /* Pass 2: prefix sum to turn counts into starting offsets */
+        total = 0;
+        for (o = 0; o < nkeys; ++o) {
+            uint32_t c = counts[o];
+
+            counts[o] = (uint32_t) total;
+            total += c;
+        }
+        assert(total == nobs);
+
+        /* Pass 3: stable scatter into sorted buffer */
+        for (o = 0; o < nobs; ++o) {
+            uint32_t dst = counts[keys[o]]++;
+
+            sorted[dst] = obs->data[o];
+        }
+
+        memcpy(obs->data, sorted, nobs * sizeof(observation));
+
+        free(sorted);
+        free(keys);
+        free(counts);
+    }
+
+    free(grid_nj);
+    free(grid_ni);
+    free(grid_offsets);
+}
+
 /** Sorts all observations by j,i so that they can be processed in a single
  * cycle over horizontal grid cells.
  */
@@ -1012,7 +1075,7 @@ static void das_sortobs_byij(dasystem* das)
 #if defined(USE_SHMEM)
     if (sm_comm_rank == 0)
 #endif
-        qsort_r(obs->data, obs->nobs, sizeof(observation), cmp_obs_byij, das);
+        sort_obsdata_countingsort(das);
 #if defined(USE_SHMEM)
     if (das->obs->sm_comm_win_data != MPI_WIN_NULL)
         MPI_Win_fence(0, das->obs->sm_comm_win_data);
