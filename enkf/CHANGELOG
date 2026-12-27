@@ -1,3 +1,6 @@
+v2.51.16
+   PS 20261227
+   -- Fixed missing transpose of G in calc_G() when p < m.
 v2.51.15
    PS 20261223
    -- Replaced O(N log N) qsort_r() in das_sortobs_byij() (calc/ensobs.c) with a

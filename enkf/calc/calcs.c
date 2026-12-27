@@ -128,13 +128,21 @@ void calc_G(int m, int p, double** Min, double** S, double** G)
             enkf_quit("dpotrf(): lapack_info = %d", lapack_info);
 
         /*
-         * Solve M * G' = S in place (Fortran views S[m][p] and G[p][m] as p
-         * x m). 
+         * Solve M * G' = S in place (Fortran views S[m][p] as p x m), then
+         * transpose G'[m][p] into G[p][m] (Fortran m x p).
          */
-        memcpy(G[0], S[0], (size_t) m * (size_t) p * sizeof(double));
-        dpotrs_(&uplo, &p, &m, M[0], &p, G[0], &p, &lapack_info);
-        if (lapack_info != 0)
-            enkf_quit("dpotrs(): lapack_info = %d", lapack_info);
+        {
+            double** Gt = alloc2d(m, p, sizeof(double));
+
+            memcpy(Gt[0], S[0], (size_t) m * (size_t) p * sizeof(double));
+            dpotrs_(&uplo, &p, &m, M[0], &p, Gt[0], &p, &lapack_info);
+            if (lapack_info != 0)
+                enkf_quit("dpotrs(): lapack_info = %d", lapack_info);
+            for (i = 0; i < p; ++i)
+                for (j = 0; j < m; ++j)
+                    G[i][j] = Gt[j][i];
+            free(Gt);
+        }
     } else {
         M = (Min != NULL) ? cast2d(Min, m, m, sizeof(double)) : alloc2d(m, m, sizeof(double));
         /*
