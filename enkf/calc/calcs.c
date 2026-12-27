@@ -132,7 +132,7 @@ void calc_G(int m, int p, double** Min, double** S, double** G)
          * transpose G'[m][p] into G[p][m] (Fortran m x p).
          */
         {
-            double** Gt = alloc2d(m, p, sizeof(double));
+            double** Gt = (Min != NULL) ? cast2d(&M[0][p * p], m, p, sizeof(double)) : alloc2d(m, p, sizeof(double));
 
             memcpy(Gt[0], S[0], (size_t) m * (size_t) p * sizeof(double));
             dpotrs_(&uplo, &p, &m, M[0], &p, Gt[0], &p, &lapack_info);
@@ -141,7 +141,8 @@ void calc_G(int m, int p, double** Min, double** S, double** G)
             for (i = 0; i < p; ++i)
                 for (j = 0; j < m; ++j)
                     G[i][j] = Gt[j][i];
-            free(Gt);
+            if (Min == NULL)
+                free(Gt);
         }
     } else {
         M = (Min != NULL) ? cast2d(Min, m, m, sizeof(double)) : alloc2d(m, m, sizeof(double));

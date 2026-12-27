@@ -1,3 +1,6 @@
+v2.51.17
+   PS 20261227
+   -- Eliminated allocation/deallocation in calc_G().
 v2.51.16
    PS 20261227
    -- Fixed missing transpose of G in calc_G() when p < m.
