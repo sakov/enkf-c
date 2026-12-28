@@ -1,3 +1,6 @@
+v2.51.18
+   PS 20261229
+   -- Added removing .enkftmp in CALC and UPDATE on startup.
 v2.51.17
    PS 20261227
    -- Eliminated allocation/deallocation in calc_G().
